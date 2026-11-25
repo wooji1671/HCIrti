@@ -72,13 +72,13 @@ src/
   lib/supabase/        browser & server clients, row types
   store/game.ts        zustand store (persisted)
 supabase/migrations/   SQL schema
-public/scenes, avatars, icons   art exported from Figma (empty for now)
+public/scenes, avatars      art exported from Figma; icons/ still empty
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 ```
 
 ## Roadmap
 
-- [ ] Export backgrounds, character sprites and the 16 type avatars from Figma into `public/`
+- [x] Export backgrounds, character sprites and the 16 type avatars from Figma into `public/`
 - [ ] Shareable card (Figma `32:53827`) with QR code → public result page `/r/[id]`
 - [ ] Korean pixel font (e.g. Galmuri, OFL) for the `ko` locale
 - [ ] PWA icons + offline caching

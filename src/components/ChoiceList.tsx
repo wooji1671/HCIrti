@@ -17,7 +17,7 @@ export function ChoiceList({
   onSelect: (choiceId: string) => void;
 }) {
   return (
-    <ul className="flex flex-col gap-3 px-4">
+    <ul className="flex flex-col gap-2.5 px-4">
       {choices.map((c, i) => {
         const isSelected = selected === c.id;
         return (
@@ -26,7 +26,7 @@ export function ChoiceList({
               type="button"
               onClick={() => onSelect(c.id)}
               aria-pressed={isSelected}
-              className={`pixel-border w-full rounded-sm px-4 py-3 text-left text-sm leading-snug transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${COLORS[i % COLORS.length]} ${isSelected ? "ring-purple ring-4" : ""}`}
+              className={`pixel-border w-full rounded-sm px-4 py-2.5 text-left text-[13px] leading-snug transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${COLORS[i % COLORS.length]} ${isSelected ? "ring-purple ring-4" : ""}`}
             >
               {c.text[locale]}
             </button>

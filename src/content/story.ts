@@ -25,7 +25,7 @@ interface SceneBase {
   id: string;
   /** Chapter title from the storyline document. */
   chapter: LocalizedText;
-  /** Background art key under /public/scenes (exported from Figma). */
+  /** File name (without .png) under /public/scenes, exported from Figma. */
   background: string;
   figmaNode?: string;
 }
@@ -54,7 +54,7 @@ export const STORY: readonly Scene[] = [
     id: "lab-intro",
     kind: "narrative",
     chapter: L("1. A Day at the Lab", "1. 연구실의 하루"),
-    background: "scene_04_lab",
+    background: "lab_walk",
     figmaNode: "27:353",
     lines: [
       L(
@@ -67,7 +67,7 @@ export const STORY: readonly Scene[] = [
     id: "q-tablets",
     kind: "question",
     chapter: L("1. A Day at the Lab", "1. 연구실의 하루"),
-    background: "scene_03_lab_colleague",
+    background: "lab_colleague",
     figmaNode: "27:365",
     speaker: L("Labmate", "연구 동료"),
     prompt: L(
@@ -87,7 +87,7 @@ export const STORY: readonly Scene[] = [
     id: "juniors-intro",
     kind: "narrative",
     chapter: L("2. The Juniors Need Help", "2. 후배들의 부탁"),
-    background: "scene_juniors",
+    background: "lab_juniors",
     figmaNode: "27:477",
     speaker: L("Junior A & B", "연구실 후배 A, B"),
     lines: [
@@ -99,7 +99,7 @@ export const STORY: readonly Scene[] = [
     id: "q-coauthor",
     kind: "question",
     chapter: L("2. The Juniors Need Help", "2. 후배들의 부탁"),
-    background: "scene_juniors",
+    background: "lab_juniors",
     figmaNode: "27:477",
     prompt: L(
       "Two juniors are researching devices for family communication. Whose project would you rather co-author?",
@@ -116,7 +116,7 @@ export const STORY: readonly Scene[] = [
     id: "q-reading-group",
     kind: "question",
     chapter: L("3. Paper Reading Day", "3. 논문 읽기 모임"),
-    background: "scene_desk_thinking",
+    background: "desk_thinking",
     figmaNode: "27:31248",
     prompt: L(
       "It's my turn to pick a paper for this week's lab reading group. What should I share?",
@@ -133,7 +133,7 @@ export const STORY: readonly Scene[] = [
     id: "q-next-topic",
     kind: "question",
     chapter: L("4. My Next Research Topic", "4. 다음 연구 주제"),
-    background: "scene_desk_thinking",
+    background: "desk_thinking",
     figmaNode: "27:36493",
     prompt: L(
       "Technology keeps advancing. What direction should my next research take?",
@@ -150,7 +150,7 @@ export const STORY: readonly Scene[] = [
     id: "ai-intro",
     kind: "narrative",
     chapter: L("5. AI Stole My Idea!", "5. AI가 내 아이디어를!"),
-    background: "scene_desk_happy",
+    background: "desk_happy",
     figmaNode: "3:68",
     lines: [
       L("I've picked my topic! Let's get to work! Oh, but...", "앗 연구주제가 떠올랐다. 히히 열심히해봐야지! 앗 그런데..."),
@@ -160,7 +160,7 @@ export const STORY: readonly Scene[] = [
     id: "q-ai",
     kind: "question",
     chapter: L("5. AI Stole My Idea!", "5. AI가 내 아이디어를!"),
-    background: "scene_desk_frustrated",
+    background: "desk_frustrated",
     figmaNode: "29:40898",
     prompt: L(
       "I've picked my topic, but AI solved it overnight! What's next?",
@@ -177,7 +177,7 @@ export const STORY: readonly Scene[] = [
     id: "call-intro",
     kind: "narrative",
     chapter: L("6. A Late-Night Call", "6. 새벽의 전화"),
-    background: "scene_phone_ringing",
+    background: "desk_phone_ringing",
     figmaNode: "3:73",
     lines: [
       L("Research is tough... I guess I'm not alone. Ring ring!", "ㅠㅠ AI가 내 연구주제를 풀다니 연구 참 힘들다. 그치만 나만 힘든 건 아닌 것 같다. 띠리링 띠리링"),
@@ -187,7 +187,7 @@ export const STORY: readonly Scene[] = [
     id: "q-call",
     kind: "question",
     chapter: L("6. A Late-Night Call", "6. 새벽의 전화"),
-    background: "scene_phone_call",
+    background: "desk_phone_call",
     figmaNode: "29:44426",
     speaker: L("Fellow researcher", "연구 동료"),
     prompt: L(

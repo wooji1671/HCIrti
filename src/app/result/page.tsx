@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -45,8 +46,7 @@ export default function ResultPage() {
       </header>
 
       <section className="flex gap-4 px-4">
-        {/* Avatar placeholder: {type.avatar} */}
-        <div className="border-ink/30 h-32 w-28 shrink-0 border-2 border-dashed" />
+        <Image src={type.avatar} alt={type.name.en} width={222} height={286} className="pixel h-36 w-auto shrink-0" priority />
         <p className="text-sm leading-relaxed">{type.description[g.locale]}</p>
       </section>
 
@@ -60,9 +60,10 @@ export default function ResultPage() {
         <h2 className="font-pixel text-purple text-[10px]">Find Your Complementary HCIrti Researcher!</h2>
         <div className="mt-3 flex gap-4">
           <p className="flex-1 text-sm leading-relaxed">{complement.description[g.locale]}</p>
-          <div className="text-center">
-            <div className="border-ink/30 h-28 w-24 border-2 border-dashed" />
+          <div className="flex flex-col items-center">
+            <Image src={complement.avatar} alt={complement.name.en} width={222} height={286} className="pixel h-28 w-auto" />
             <div className="font-pixel text-purple mt-2 text-sm">{complement.code}</div>
+            <div className="mt-1 text-[10px]">{complement.name[g.locale]}</div>
           </div>
         </div>
       </section>
@@ -75,7 +76,8 @@ export default function ResultPage() {
               const t = isTypeCode(s.type_code) ? TYPES[s.type_code] : null;
               return (
                 <li key={s.type_code} className="bg-lavender-deep min-w-28 rounded p-3 text-center">
-                  <div className="font-pixel text-purple text-xs">{s.type_code}</div>
+                  {t && <Image src={t.avatar} alt="" width={222} height={286} className="pixel mx-auto h-16 w-auto" />}
+                  <div className="font-pixel text-purple mt-2 text-xs">{s.type_code}</div>
                   <div className="font-pixel mt-1 text-[8px]">{Math.round(s.share * 100)}%</div>
                   <div className="mt-1 text-[10px]">{t?.name[g.locale]}</div>
                 </li>

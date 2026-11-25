@@ -33,17 +33,18 @@ File: `TASJFCTDYKl0CK7vQjTTmH` ("HCIrti 디자인"), page `0:1`. All phone frame
 | Self trait words             | `24:224`                | `src/content/traits.ts`   |
 | Collaboration trait words    | `24:225`                | `src/content/traits.ts`   |
 
-## Art to export (→ `public/`)
+## Art exported to `public/` (done — re-export only if the design changes)
 
 | Asset                                    | Figma node(s)                       | Target                          |
 | ---------------------------------------- | ----------------------------------- | ------------------------------- |
-| Lab backgrounds (scene_01…04)            | `26:304` – `26:307`                 | `public/scenes/scene_0N_*.png`  |
-| Desk emotions (thinking/happy/…)         | `10:508` – `10:512`                 | `public/scenes/scene_desk_*.png`|
+| Lab: juniors / hallway / colleague / walk | `26:304`, `26:305`, `26:306`, `26:307` | `public/scenes/lab_{juniors,hallway,colleague,walk}.png` |
+| Desk emotions (thinking/happy/frustrated/phone_ringing/phone_call) | `10:508` – `10:512` | `public/scenes/desk_*.png` |
 | CHI arrival / posters / reception / networking | `13:584`, `13:552`, `13:553`, `13:583` | `public/scenes/chi_0N_*.png` |
-| Floor-only variants (for layering sprites) | `27:339` – `27:342`               | `public/scenes/*_floor.png`     |
+| Floor-only variants (for layering sprites) | `27:339` – `27:342`               | not exported yet                |
 | Start hero character                     | `27:346` ("image 49")               | `public/start-hero.png`         |
-| Type avatars (16)                        | result frame `32:53744` children    | `public/avatars/<code>.png`     |
+| 16-type character sheet                  | `1:3` ("image 1", 1774×887, 8×2 grid) | cropped to `public/avatars/<code>.png` |
 | Pixel font samples                       | `6:170` "도트 글씨체 모음"          | reference only                  |
 
-Export with the Figma MCP `download_assets` tool or the Figma UI (PNG @2x, no
-smoothing). Keep file names equal to the `background` keys in `story.ts`.
+Exported with the Figma MCP `download_assets` tool, quantized to 256-colour PNG
+(pixel art loses nothing, files shrink ~7×). Keep file names equal to the
+`background` keys in `story.ts`.

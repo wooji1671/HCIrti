@@ -12,6 +12,6 @@ export function PixelButton({ variant = "primary", className = "", ...rest }: Pr
   const look =
     variant === "primary"
       ? "pixel-border bg-purple text-white"
-      : "text-ink underline-offset-4 hover:underline";
+      : "bg-cream/90 text-ink rounded-sm";
   return <button className={`${base} ${look} ${className}`} {...rest} />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PixelButton } from "@/components/PixelButton";
@@ -28,10 +29,14 @@ export default function StartPage() {
         <p className="font-pixel text-ink text-sm">researcher type?</p>
       </div>
 
-      {/* Character art placeholder — export Figma node 27:346 ("image 49") to /public/start-hero.png */}
-      <div className="border-ink/30 flex h-56 w-56 items-center justify-center border-2 border-dashed text-xs opacity-60">
-        start-hero.png
-      </div>
+      <Image
+        src="/start-hero.png"
+        alt=""
+        width={298}
+        height={325}
+        priority
+        className="pixel h-56 w-auto"
+      />
 
       <label className="w-full max-w-xs">
         <span className="sr-only">Your name</span>
