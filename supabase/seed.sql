@@ -1,0 +1,2 @@
+-- Local development seed. Run automatically by `supabase db reset`.
+-- Nothing yet: results come from playing the game.

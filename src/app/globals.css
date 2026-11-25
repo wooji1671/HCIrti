@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/*
+  Design tokens, taken from the Figma file (pixel-art, pastel palette).
+  Keep colors here; components reference the Tailwind utilities generated
+  from @theme (e.g. bg-lavender, text-ink, border-ink).
+*/
+:root {
+  --color-lavender: #f3efff;     /* page background (result screen) */
+  --color-lavender-deep: #e4dcff;
+  --color-purple: #8b5cf6;       /* primary accent, type code, buttons */
+  --color-purple-dark: #5b3fb8;
+  --color-ink: #1f1a33;          /* text / pixel borders */
+  --color-cream: #fffaf0;        /* dialogue box */
+  --color-choice-orange: #ffd6a5;
+  --color-choice-pink: #f9c6ff;
+  --color-choice-blue: #c5dcff;
+  --color-choice-green: #c9f5c5;
+  --color-axis-tech: #ff9f68;
+  --color-axis-solve: #ff7a9e;
+  --color-axis-validate: #6ad0f5;
+  --color-axis-external: #9b7bff;
+
+  --phone-width: 402px;
+  --phone-height: 874px;
+}
+
+@theme inline {
+  --color-lavender: var(--color-lavender);
+  --color-lavender-deep: var(--color-lavender-deep);
+  --color-purple: var(--color-purple);
+  --color-purple-dark: var(--color-purple-dark);
+  --color-ink: var(--color-ink);
+  --color-cream: var(--color-cream);
+  --color-choice-orange: var(--color-choice-orange);
+  --color-choice-pink: var(--color-choice-pink);
+  --color-choice-blue: var(--color-choice-blue);
+  --color-choice-green: var(--color-choice-green);
+  --color-axis-tech: var(--color-axis-tech);
+  --color-axis-solve: var(--color-axis-solve);
+  --color-axis-validate: var(--color-axis-validate);
+  --color-axis-external: var(--color-axis-external);
+
+  --font-pixel: var(--font-pixel), "Galmuri11", monospace;
+  --font-body: var(--font-body), system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  background: #1a1530; /* letterbox color around the phone frame on desktop */
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pixel art must never be smoothed. */
+img.pixel,
+.pixel img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Chunky 8-bit border used by dialogue boxes, buttons and choice pills. */
+.pixel-border {
+  border: 3px solid var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
