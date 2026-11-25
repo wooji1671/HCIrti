@@ -9,6 +9,7 @@ import { TYPES, isTypeCode } from "@/content/types";
 import { computeResult, isComplete } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
 import { fetchTypeStats, saveResult } from "@/lib/sync";
+import { isSupabaseConfigured } from "@/lib/env";
 import { useGame } from "@/store/game";
 
 export default function ResultPage() {
@@ -24,8 +25,10 @@ export default function ResultPage() {
 
   useEffect(() => {
     if (!result) return;
-    void saveResult({ sessionId: g.sessionId, answers: g.answers });
-    void fetchTypeStats().then(setStats);
+    // Save first so the player's own type is included in the stats.
+    void saveResult({ sessionId: g.sessionId, answers: g.answers })
+      .then(fetchTypeStats)
+      .then(setStats);
     // Save once per completed answer set.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result?.code]);
@@ -79,6 +82,10 @@ export default function ResultPage() {
               );
             })}
           </ul>
+        ) : isSupabaseConfigured ? (
+          <p className="font-pixel mt-3 text-[8px] opacity-60" aria-live="polite">
+            Loading...
+          </p>
         ) : (
           <p className="mt-2 text-xs opacity-60">
             Stats appear once the server is configured (see README).

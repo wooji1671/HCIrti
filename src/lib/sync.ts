@@ -10,6 +10,18 @@ import type { TypeStatRow } from "@/lib/supabase/database.types";
 import type { Answers } from "@/lib/scoring";
 import { computeResult } from "@/lib/scoring";
 
+// Writes are serialized so an insert finishes (and yields its id) before the
+// next update runs. Each call still resolves independently.
+let queue: Promise<unknown> = Promise.resolve();
+/** Last session id the server handed back, in case the store has not caught up yet. */
+let sessionIdHint: string | null = null;
+
+function serialized<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 export async function upsertProfile(displayName: string): Promise<void> {
   const supabase = getSupabase();
   const userId = await ensureAnonymousUser();
@@ -17,12 +29,27 @@ export async function upsertProfile(displayName: string): Promise<void> {
   await supabase.from("profiles").upsert({ id: userId, display_name: displayName });
 }
 
-export async function saveProgress(args: {
+type ProgressArgs = {
   sessionId: string | null;
   currentSceneId: string;
   answers: Answers;
   locale: string;
-}): Promise<string | null> {
+};
+
+// Only the newest progress snapshot matters: when several saves queue up
+// (fast tapping on a slow network) the earlier ones are skipped.
+let latestProgress: ProgressArgs | null = null;
+
+export function saveProgress(args: ProgressArgs): Promise<string | null> {
+  latestProgress = args;
+  return serialized(async () => {
+    if (latestProgress !== args) return sessionIdHint ?? args.sessionId;
+    latestProgress = null;
+    return saveProgressNow(args);
+  });
+}
+
+async function saveProgressNow(args: ProgressArgs): Promise<string | null> {
   const supabase = getSupabase();
   const userId = await ensureAnonymousUser();
   if (!supabase || !userId) return args.sessionId;
@@ -34,18 +61,39 @@ export async function saveProgress(args: {
     locale: args.locale,
     status: "in_progress" as const,
   };
-  const query = args.sessionId
-    ? supabase.from("game_sessions").update(row).eq("id", args.sessionId).select("id").single()
-    : supabase.from("game_sessions").insert(row).select("id").single();
-  const { data, error } = await query;
-  if (error) {
-    console.warn("[supabase] saveProgress failed", error.message);
-    return args.sessionId;
+  // The store may hold a session id from before the server knew this user
+  // (e.g. localStorage restored on another device); fall back to inserting.
+  const sessionId = args.sessionId ?? sessionIdHint;
+  if (sessionId) {
+    const { data, error } = await supabase
+      .from("game_sessions")
+      .update(row)
+      .eq("id", sessionId)
+      .select("id")
+      .maybeSingle();
+    if (error) console.warn("[supabase] saveProgress update failed", error.message);
+    if (data) return (data as { id: string }).id;
   }
-  return (data as { id: string }).id;
+  const { data, error } = await supabase.from("game_sessions").insert(row).select("id").single();
+  if (error) {
+    console.warn("[supabase] saveProgress insert failed", error.message);
+    return sessionId;
+  }
+  sessionIdHint = (data as { id: string }).id;
+  return sessionIdHint;
 }
 
-export async function saveResult(args: {
+export function saveResult(args: {
+  sessionId: string | null;
+  answers: Answers;
+  selfTraits?: string[];
+  collabTraits?: string[];
+  cardMessage?: string;
+}): Promise<void> {
+  return serialized(() => saveResultNow(args));
+}
+
+async function saveResultNow(args: {
   sessionId: string | null;
   answers: Answers;
   selfTraits?: string[];
@@ -56,7 +104,7 @@ export async function saveResult(args: {
   const userId = await ensureAnonymousUser();
   if (!supabase || !userId) return;
 
-  let sessionId = args.sessionId;
+  let sessionId = args.sessionId ?? sessionIdHint;
   if (!sessionId) {
     const { data } = await supabase
       .from("game_sessions")
