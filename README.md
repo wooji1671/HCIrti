@@ -46,7 +46,9 @@ pnpm build         # production build
 2. **Authentication → Providers → Anonymous sign-ins: enable.** Players are never asked to register.
 3. Apply the schema: `supabase link --project-ref <ref>` then `pnpm db:push`
    (or paste `supabase/migrations/20261125000000_init.sql` into the SQL editor).
-4. Put the project URL and anon key into `.env.local` / Vercel env vars.
+4. Put the **Project URL** (Project Settings → Data API) and the **publishable key**
+   (Project Settings → API Keys, `sb_publishable_…`) into `.env.local` / Vercel env vars.
+   The publishable key replaces the legacy anon key; never use the `sb_secret_…` key in the app.
 5. (Optional) `pnpm db:types` to generate `database.generated.ts` and replace the hand-written row types.
 
 Schema summary (see the migration for details):
