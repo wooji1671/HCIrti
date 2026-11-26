@@ -26,7 +26,8 @@ export default function ResultPage() {
 
   useEffect(() => {
     if (!result) return;
-    // Save first so the player's own type is included in the stats.
+    // The loading screen already saved the result; saving again is an idempotent upsert
+    // (covers reloads), and stats are fetched afterwards so the player is counted.
     void saveResult({ sessionId: g.sessionId, answers: g.answers })
       .then(fetchTypeStats)
       .then(setStats);

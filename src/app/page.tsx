@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Logo } from "@/components/LoadingScreen";
 import { PixelButton } from "@/components/PixelButton";
-import { useGame } from "@/store/game";
 import { upsertProfile } from "@/lib/sync";
+import { useGame } from "@/store/game";
 
+/** Figma frame "0": logo, hero, name field, START. */
 export default function StartPage() {
   const router = useRouter();
   const { name, setName, start, locale, setLocale } = useGame();
@@ -23,20 +25,8 @@ export default function StartPage() {
 
   return (
     <form onSubmit={onStart} className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-12">
-      <div className="text-center">
-        <p className="font-pixel text-ink text-sm">What&apos;s your</p>
-        <h1 className="font-pixel text-purple my-2 text-5xl">HCI</h1>
-        <p className="font-pixel text-ink text-sm">researcher type?</p>
-      </div>
-
-      <Image
-        src="/start-hero.png"
-        alt=""
-        width={298}
-        height={325}
-        priority
-        className="pixel h-56 w-auto"
-      />
+      <Logo />
+      <Image src="/start-hero.png" alt="" width={129} height={213} priority className="pixel h-56 w-auto" />
 
       <label className="w-full max-w-xs">
         <span className="sr-only">Your name</span>
@@ -51,7 +41,7 @@ export default function StartPage() {
       </label>
 
       <PixelButton type="submit" disabled={!draft.trim()}>
-        Press start
+        Start
       </PixelButton>
 
       <div className="flex gap-3 text-xs">

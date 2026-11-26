@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { STORY } from "@/content/story";
+import { FIRST_SCREEN_ID } from "@/content/story";
 import type { Answers } from "@/lib/scoring";
 
 export type Locale = "en" | "ko";
@@ -12,9 +12,8 @@ interface GameState {
   name: string;
   /** Supabase game_sessions.id once the server has one. */
   sessionId: string | null;
+  /** Id of the screen in SCENARIO the player is on. */
   currentSceneId: string;
-  /** For narrative scenes: which line is on screen. */
-  lineIndex: number;
   answers: Answers;
   selfTraits: string[];
   collabTraits: string[];
@@ -26,7 +25,6 @@ interface GameState {
   setSessionId: (id: string | null) => void;
   start: () => void;
   goTo: (sceneId: string) => void;
-  nextLine: () => void;
   answer: (sceneId: string, choiceId: string) => void;
   setTraits: (group: "self" | "collab", ids: string[]) => void;
   setCardMessage: (msg: string) => void;
@@ -37,8 +35,7 @@ const initial = {
   locale: "en" as Locale,
   name: "",
   sessionId: null,
-  currentSceneId: STORY[0].id,
-  lineIndex: 0,
+  currentSceneId: FIRST_SCREEN_ID,
   answers: {},
   selfTraits: [],
   collabTraits: [],
@@ -53,9 +50,9 @@ export const useGame = create<GameState>()(
       setLocale: (locale) => set({ locale }),
       setName: (name) => set({ name }),
       setSessionId: (sessionId) => set({ sessionId }),
-      start: () => set({ currentSceneId: STORY[0].id, lineIndex: 0, startedAt: Date.now() }),
-      goTo: (currentSceneId) => set({ currentSceneId, lineIndex: 0 }),
-      nextLine: () => set((s) => ({ lineIndex: s.lineIndex + 1 })),
+      start: () =>
+        set({ currentSceneId: FIRST_SCREEN_ID, answers: {}, sessionId: null, startedAt: Date.now() }),
+      goTo: (currentSceneId) => set({ currentSceneId }),
       answer: (sceneId, choiceId) =>
         set((s) => ({ answers: { ...s.answers, [sceneId]: choiceId } })),
       setTraits: (group, ids) =>
@@ -63,6 +60,6 @@ export const useGame = create<GameState>()(
       setCardMessage: (cardMessage) => set({ cardMessage }),
       reset: () => set({ ...initial }),
     }),
-    { name: "hcirti.game.v1" },
+    { name: "hcirti.game.v2" },
   ),
 );

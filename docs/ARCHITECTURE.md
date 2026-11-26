@@ -4,11 +4,14 @@
 
 ```
 /            Start: name + locale ──► store.start()
-/play        Walks STORY[] in order. Narrative scenes advance on NEXT,
-             question scenes record answers[sceneId] = choiceId.
-             After each scene: saveProgress() (Supabase, if configured).
+/play        Walks SCENARIO[] in order (Figma Flow → 시나리오). A screen advances
+             by NEXT, by picking a choice (answers[questionId] = choiceId), or
+             automatically after its duration; fade-in/out and background
+             cross-fades are flags on the screen. After each screen:
+             saveProgress() (Supabase, if configured).
+             The final "loading" screen saves the result while its bar fills.
 /result      computeResult(answers) → type, complement, axis ratios.
-             saveResult() + fetchTypeStats() for the conference-wide stats.
+             fetchTypeStats() for the conference-wide stats.
 /card        Pick trait words + message; saves onto the result row.
 ```
 

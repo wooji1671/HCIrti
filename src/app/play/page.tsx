@@ -1,94 +1,150 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Caption, NextButton } from "@/components/Caption";
 import { ChoiceList } from "@/components/ChoiceList";
-import { DialogueBox } from "@/components/DialogueBox";
-import { PixelButton } from "@/components/PixelButton";
-import { fill, getScene, nextSceneId } from "@/content/story";
-import { progress } from "@/lib/scoring";
-import { saveProgress } from "@/lib/sync";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { SceneBackground } from "@/components/SceneBackground";
+import { SpeechBubble } from "@/components/SpeechBubble";
+import { fill, getScreen, nextScreenId, type Screen } from "@/content/story";
+import { isComplete } from "@/lib/scoring";
+import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame } from "@/store/game";
+
+const FADE_MS = 500;
 
 export default function PlayPage() {
   const router = useRouter();
   const g = useGame();
-  const scene = getScene(g.currentSceneId);
+  const screen = getScreen(g.currentSceneId);
+  const [fade, setFade] = useState<"in" | "out" | "none">(screen?.advance !== "loading" && screen?.fadeIn ? "in" : "none");
+  const busy = useRef(false);
 
+  // Guard: no name → start screen; unknown screen id (old save) → restart.
   useEffect(() => {
     if (!g.name) router.replace("/");
-  }, [g.name, router]);
+    else if (!screen) g.start();
+  }, [g, g.name, screen, router]);
 
-  if (!scene) return null;
-
-  function advance() {
-    const next = nextSceneId(scene!.id);
-    if (next) {
+  const go = useCallback(
+    (next: string | null) => {
+      if (!next) {
+        router.push("/result");
+        return;
+      }
       g.goTo(next);
-      void saveProgress({
-        sessionId: g.sessionId,
-        currentSceneId: next,
-        answers: g.answers,
-        locale: g.locale,
-      }).then((id) => id && g.setSessionId(id));
+      const target = getScreen(next);
+      setFade(target && target.advance !== "loading" && target.fadeIn ? "in" : "none");
+      busy.current = false;
+      void saveProgress({ sessionId: g.sessionId, currentSceneId: next, answers: g.answers, locale: g.locale })
+        .then((id) => id && g.setSessionId(id));
+    },
+    [g, router],
+  );
+
+  const advance = useCallback(() => {
+    if (!screen || busy.current) return;
+    busy.current = true;
+    const next = nextScreenId(screen.id);
+    if (screen.advance !== "loading" && screen.fadeOut) {
+      setFade("out");
+      setTimeout(() => go(next), FADE_MS);
     } else {
-      router.push("/result");
+      go(next);
     }
+  }, [screen, go]);
+
+  // Fade-in finishes on its own; auto screens advance after their duration.
+  useEffect(() => {
+    if (fade !== "in") return;
+    const t = setTimeout(() => setFade("none"), FADE_MS);
+    return () => clearTimeout(t);
+  }, [fade, screen?.id]);
+
+  useEffect(() => {
+    if (!screen || screen.advance !== "auto") return;
+    const t = setTimeout(advance, screen.durationMs);
+    return () => clearTimeout(t);
+  }, [screen, advance]);
+
+  // Loading: persist the result while the bar fills, then show it.
+  useEffect(() => {
+    if (!screen || screen.advance !== "loading") return;
+    const started = Date.now();
+    const save = isComplete(g.answers)
+      ? saveResult({ sessionId: g.sessionId, answers: g.answers })
+      : Promise.resolve();
+    void save.then(() => {
+      const wait = Math.max(0, screen.durationMs - (Date.now() - started));
+      setTimeout(() => router.push("/result"), wait);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen?.id]);
+
+  if (!screen) return null;
+  if (screen.advance === "loading") return <LoadingScreen durationMs={screen.durationMs} />;
+
+  function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {
+    g.answer(s.questionId, choiceId);
+    setTimeout(advance, 220); // let the selected pill highlight first
   }
 
-  const { answered, total } = progress(g.answers);
+  return (
+    <div className="relative flex min-h-dvh flex-1 flex-col">
+      <SceneBackground name={screen.background} />
 
+      {screen.bubbles?.map((b, i) => (
+        <SpeechBubble key={i} bubble={b} locale={g.locale} />
+      ))}
+
+      {screen.sfx && (
+        <div className="font-pixel absolute top-[38%] right-6 z-10 -rotate-6 text-xl text-[#ffd84d] [text-shadow:2px_2px_0_#1f1a33]">
+          {screen.sfx[g.locale]}
+        </div>
+      )}
+
+      <div className="relative z-10 mt-auto flex flex-col gap-4 pb-4">
+        {screen.caption && <Caption>{fill(screen.caption[g.locale], g.name)}</Caption>}
+
+        {screen.advance === "choice" && (
+          <ChoiceList
+            choices={screen.choices}
+            locale={g.locale}
+            selected={g.answers[screen.questionId]}
+            onSelect={(id) => choose(screen, id)}
+          />
+        )}
+
+        {screen.advance === "next" ? (
+          <NextButton onClick={advance} />
+        ) : (
+          <div className="h-11" aria-hidden />
+        )}
+      </div>
+
+      {/* Fade to / from black between chapters */}
+      <div
+        className="pointer-events-none absolute inset-0 z-20 bg-black transition-opacity ease-in-out"
+        style={{ opacity: fade === "none" ? 0 : fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        data-fade={fade}
+      />
+      {fade === "in" && <FadeInOverlay />}
+    </div>
+  );
+}
+
+/** Starts fully black and fades away once mounted. */
+function FadeInOverlay() {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const t = requestAnimationFrame(() => setOn(false));
+    return () => cancelAnimationFrame(t);
+  }, []);
   return (
     <div
-      className="pixel bg-lavender relative flex min-h-dvh flex-1 flex-col bg-[length:auto_112%] bg-[center_bottom] bg-no-repeat"
-      style={{ backgroundImage: `url(/scenes/${scene.background}.png)` }}
-    >
-      <div className="font-pixel absolute top-3 left-4 text-[8px] text-white drop-shadow-[1px_1px_0_#1f1a33]">
-        {scene.chapter[g.locale]}
-      </div>
-      <div className="font-pixel absolute top-3 right-4 text-[8px] text-white drop-shadow-[1px_1px_0_#1f1a33]">
-        {answered}/{total}
-      </div>
-
-      {scene.kind === "narrative" ? (
-        // Narrative: dialogue sits at the bottom, over the scene.
-        <div className="mt-auto flex flex-col gap-4 pb-6">
-          <DialogueBox speaker={scene.speaker?.[g.locale]}>
-            {fill(scene.lines[Math.min(g.lineIndex, scene.lines.length - 1)][g.locale], g.name)}
-          </DialogueBox>
-          <div className="flex justify-end px-4">
-            <PixelButton
-              variant="ghost"
-              onClick={() => (g.lineIndex + 1 < scene.lines.length ? g.nextLine() : advance())}
-            >
-              Next &gt;&gt;
-            </PixelButton>
-          </div>
-        </div>
-      ) : (
-        // Question: prompt as a speech bubble at the top, choices at the bottom,
-        // characters visible in between (Figma 27:365).
-        <>
-          <div className="pt-10">
-            <DialogueBox speaker={scene.speaker?.[g.locale]}>
-              {fill(scene.prompt[g.locale], g.name)}
-            </DialogueBox>
-          </div>
-          <div className="mt-auto flex flex-col gap-3 pt-24 pb-5">
-            <ChoiceList
-              choices={scene.choices}
-              locale={g.locale}
-              selected={g.answers[scene.id]}
-              onSelect={(choiceId) => g.answer(scene.id, choiceId)}
-            />
-            <div className="flex justify-end px-4">
-              <PixelButton variant="ghost" disabled={!g.answers[scene.id]} onClick={advance}>
-                Next &gt;&gt;
-              </PixelButton>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+      className="pointer-events-none absolute inset-0 z-20 bg-black transition-opacity ease-in-out"
+      style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+    />
   );
 }

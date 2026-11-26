@@ -64,9 +64,9 @@ All tables use row level security; a player can only read/write their own rows.
 
 ```
 src/
-  app/                 routes: / (start) → /play (story) → /result → /card
-  components/          PhoneFrame, DialogueBox, ChoiceList, AxisBar, PixelButton
-  content/             the game's data: axes.ts, story.ts, types.ts, traits.ts  ← edit the story here
+  app/                 routes: / (start) → /play (scenario, 38 screens) → /result → /card
+  components/          PhoneFrame, SceneBackground, SpeechBubble, Caption, ChoiceList, LoadingScreen, AxisBar, PixelButton
+  content/             the game's data: axes.ts, story.ts (SCENARIO), types.ts, traits.ts  ← edit the story here
   lib/scoring.ts       answers → type code, axis ratios, complementary type
   lib/sync.ts          localStorage ⇄ Supabase persistence (no-op without env)
   lib/supabase/        browser & server clients, row types
