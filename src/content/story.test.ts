@@ -11,6 +11,7 @@ describe("scenario integrity", () => {
   it("every screen's background exists in public/scenes", async () => {
     const fs = await import("node:fs");
     for (const s of SCENARIO) {
+      if (s.advance === "loading") continue;
       expect(fs.existsSync(`public/scenes/${s.background}.png`), s.background).toBe(true);
     }
   });
@@ -45,14 +46,18 @@ describe("scenario integrity", () => {
   });
 
   it("fades out of 6-0 and into 6-1 (time passes)", () => {
-    expect(SCENARIO.find((s) => s.id === "6-0a")?.exit).toBe("fade");
-    expect(SCENARIO.find((s) => s.id === "6-1")?.enter).toBe("fade");
+    const a = SCENARIO.find((s) => s.id === "6-0a");
+    const b = SCENARIO.find((s) => s.id === "6-1");
+    expect(a && a.advance !== "loading" && a.exit).toBe("fade");
+    expect(b && b.advance !== "loading" && b.enter).toBe("fade");
     expect(nextScreenId("6-0a")).toBe("6-1");
   });
 
-  it("ends with a fade out after the last question", () => {
-    expect(SCENARIO[SCENARIO.length - 1].id).toBe("13-2");
-    expect(SCENARIO[SCENARIO.length - 1].exit).toBe("fade");
+  it("fades out after the last question into the loading screen", () => {
+    const last = SCENARIO.find((s) => s.id === "13-2");
+    expect(last?.advance === "choice" && last.exit).toBe("fade");
+    expect(nextScreenId("13-2")).toBe("14-loading");
+    expect(SCENARIO[SCENARIO.length - 1].advance).toBe("loading");
   });
 
   it("has unique question ids and one entry per built question", () => {

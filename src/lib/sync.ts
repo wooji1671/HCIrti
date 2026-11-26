@@ -5,7 +5,7 @@
  * configured, so the game stays playable offline / in development.
  */
 import { getSupabase } from "@/lib/supabase/client";
-import type { LoginRow } from "@/lib/supabase/database.types";
+import type { LoginRow, TypeStatRow } from "@/lib/supabase/database.types";
 import type { Answers } from "@/store/game";
 
 export type LoginResult =
@@ -49,4 +49,24 @@ export function saveProgress(token: string | null, scene: string, answers: Answe
   });
   queue = run.catch(() => undefined);
   return run;
+}
+
+/** Store the final type on the account. No-op offline. */
+export async function saveResult(token: string | null, typeCode: string): Promise<void> {
+  const supabase = getSupabase();
+  if (!supabase || !token) return;
+  const { error } = await supabase.rpc("save_result", { p_token: token, p_type: typeCode });
+  if (error) console.warn("[supabase] save_result failed", error.message);
+}
+
+/** Type distribution for "CHI 2027 HCIrti Stats". Null when offline or on error. */
+export async function fetchTypeStats(): Promise<TypeStatRow[] | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("get_type_stats");
+  if (error) {
+    console.warn("[supabase] get_type_stats failed", error.message);
+    return null;
+  }
+  return data as TypeStatRow[];
 }

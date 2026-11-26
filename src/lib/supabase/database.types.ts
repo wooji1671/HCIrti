@@ -7,3 +7,9 @@ export interface LoginRow {
   answers: Record<string, string>;
   is_new: boolean;
 }
+
+export interface TypeStatRow {
+  type_code: string;
+  player_count: number;
+  share: number;
+}

@@ -45,7 +45,8 @@ pnpm build         # production build
 1. Create a project at [supabase.com](https://supabase.com).
 2. Apply the migrations in order (SQL Editor → paste each file → Run):
    `20261125000000_init.sql`, `20261127000000_accounts.sql`,
-   `20261127000100_accounts_search_path.sql` (every file under `supabase/migrations/`).
+   `20261127000100_accounts_search_path.sql`, `20261128000000_results.sql`
+   (every file under `supabase/migrations/`, in order).
 3. Put the Project URL and the publishable key (`sb_publishable_…`) into
    `.env.local` / Vercel env vars. Never use the `sb_secret_…` key in the app.
 
@@ -79,7 +80,7 @@ The repo is connected to Vercel (project `hcirti`).
 
 ```
 src/
-  app/                 routes: / (frame 0, account) → /play (frames 1 … 13-2)
+  app/                 routes: / (frame 0, account) → /play (frames 1 … 14) → /result (15)
   components/          Stage (402×874 frame scaled to the phone), SceneBackground, pixel-ui
   content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
   lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
@@ -92,8 +93,9 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 ## Roadmap
 
-Frames are built in order from the Figma Flow page. Done: 0 … 13-2 (all 11 questions).
-Next: loading (12-1 / 12-2), 13-Result, shareable card.
+Frames are built in order from the Figma Flow page. Done: 0 … 15-Result (all 11 questions, loading, result).
+Next: shareable card.
 
-Axis tags for the poster question (10-2) are not in the Figma storyline; the
-code assumes T/P × S/Q (project / tech view / grandma / what people need).
+Scoring follows the Figma Flow page → "채점 로직" section: 1 vote per pole per
+choice, with 2-2, 4-2 and 6-2 counting double so every axis has 5 votes and
+ties are impossible (`src/lib/scoring.ts`, exhaustively tested).

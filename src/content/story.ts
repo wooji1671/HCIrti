@@ -2,7 +2,7 @@ import type { Pole } from "./axes";
 import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout";
 
 /**
- * The HCIrti scenario, screen by screen — frames 1 … 13-2 of the Figma page
+ * The HCIrti scenario, screen by screen — frames 1 … 14 of the Figma page
  * "Flow", section "시나리오". Frame 0 is the account screen (`/`).
  *
  * How a screen advances:
@@ -76,7 +76,15 @@ export interface ChoiceScreen extends ScreenBase {
   pillYs: readonly number[];
 }
 
-export type Screen = NextScreen | AutoScreen | ChoiceScreen;
+/** Frames 14-1 / 14-2: the result is computed and saved while the bar fills, then /result opens. */
+export interface LoadingScreen {
+  id: string;
+  figma: string;
+  advance: "loading";
+  durationMs: number;
+}
+
+export type Screen = NextScreen | AutoScreen | ChoiceScreen | LoadingScreen;
 
 // Recurring lines ------------------------------------------------------------
 
@@ -259,6 +267,9 @@ export const SCENARIO: readonly Screen[] = [
       { id: "x", poles: ["X"], text: "Being widely cited outside HCI matters more." },
       { id: "n", poles: ["N"], text: "Being widely cited within HCI matters more." },
     ] },
+
+  // 14 · Loading (14-0 transition is the fade-out of 13-2)
+  { id: "14-loading", figma: "14-1 / 14-2 (loading)", advance: "loading", durationMs: 3200 },
 ];
 
 export const FIRST_SCREEN_ID = SCENARIO[0].id;

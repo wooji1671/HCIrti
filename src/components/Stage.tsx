@@ -15,10 +15,14 @@ import { FRAME } from "@/content/layout";
 export function Stage({
   children,
   background = "#000",
+  height = FRAME.h,
 }: {
   children: React.ReactNode;
   background?: string;
+  /** Taller than the frame (the result page): same scale as the play screens, page scrolls. */
+  height?: number;
 }) {
+  const scrolls = height > FRAME.h;
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
@@ -35,13 +39,16 @@ export function Stage({
   }, []);
 
   return (
-    <div className="flex h-dvh w-full items-center justify-center overflow-hidden" style={{ background }}>
-      <div style={{ width: FRAME.w * scale, height: FRAME.h * scale, position: "relative" }}>
+    <div
+      className={`flex w-full justify-center ${scrolls ? "min-h-dvh items-start overflow-y-auto" : "h-dvh items-center overflow-hidden"}`}
+      style={{ background }}
+    >
+      <div style={{ width: FRAME.w * scale, height: height * scale, position: "relative" }}>
         <div
           className="pixel absolute top-0 left-0 overflow-hidden select-none"
           style={{
             width: FRAME.w,
-            height: FRAME.h,
+            height,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
             background,

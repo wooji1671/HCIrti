@@ -17,6 +17,8 @@ interface GameState {
   /** Id of the screen in SCENARIO the player is on. */
   currentSceneId: string;
   answers: Answers;
+  /** Final type code once the loading screen computed it. */
+  typeCode: string | null;
   startedAt: number | null;
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
@@ -24,6 +26,7 @@ interface GameState {
   start: (resume?: { currentSceneId: string | null; answers: Answers }) => void;
   goTo: (sceneId: string) => void;
   answer: (questionId: string, choiceId: string) => void;
+  setResult: (typeCode: string | null) => void;
   signOut: () => void;
 }
 
@@ -33,6 +36,7 @@ const initial = {
   token: null,
   currentSceneId: FIRST_SCREEN_ID,
   answers: {},
+  typeCode: null,
   startedAt: null,
 };
 
@@ -45,11 +49,13 @@ export const useGame = create<GameState>()(
         set({
           currentSceneId: resume?.currentSceneId ?? FIRST_SCREEN_ID,
           answers: resume?.answers ?? {},
+          typeCode: null,
           startedAt: Date.now(),
         }),
       goTo: (currentSceneId) => set({ currentSceneId }),
       answer: (questionId, choiceId) =>
         set((s) => ({ answers: { ...s.answers, [questionId]: choiceId } })),
+      setResult: (typeCode) => set({ typeCode }),
       signOut: () => set({ ...initial }),
     }),
     { name: "hcirti.game.v4" },

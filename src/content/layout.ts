@@ -104,3 +104,42 @@ export const START = {
   passwordPill: { x: 95, y: 695, w: 212, h: 49 },
   start: { x: 244, y: 787, w: 112, h: 41 },
 } as const;
+
+/** Frames 14-1 / 14-2 (loading). */
+export const LOADING = {
+  logo: { x: 27, y: 121.5, w: 355, h: 91 },
+  hero: { x: 39, y: 241, w: 321, h: 351 },
+  text: { x: 29, y: 619, w: 345, h: 24 },
+  blocks: { x: 54, y: 691, size: 24, h: 27, gap: 6, count: 10 },
+} as const;
+
+/** Frame 15-Result (402×1507). */
+export const RESULT = {
+  h: 1507,
+  title: { x: 0, y: 34, w: 402, h: 24 },
+  code: { x: 0, y: 58, w: 402, h: 66 },
+  name: { x: 0, y: 117, w: 402, h: 24 },
+  avatar: { x: 20, y: 176, w: 182, h: 186 },
+  description: { x: 203, y: 191, w: 190, h: 162 },
+  /** One row per axis, in AXES order. Cells are 34×18 at bar.x+14+i·41, bar.y+6. */
+  axes: [
+    { label: { y: 411 }, bar: { x: 108, y: 434, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
+    { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 505 }, right: { x: 382, y: 500 } },
+    { label: { y: 535 }, bar: { x: 108, y: 558, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
+    { label: { y: 599 }, bar: { x: 108, y: 618, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
+  ],
+  cell: { dx: 14, dy: 6, w: 34, h: 18, step: 41, count: 4 },
+  cardButton: { x: 69, y: 697, w: 270, h: 65 },
+  complementTitle: { x: 27, y: 811, w: 332, h: 30 },
+  complementDescription: { x: 28, y: 865, w: 190, h: 162 },
+  complementAvatar: { x: 238, y: 849, w: 145, h: 158 },
+  complementCode: { x: 238, y: 1009, w: 145, h: 33 },
+  statsTitle: { x: 27, y: 1091, w: 213, h: 24 },
+  cards: { x: 20, y: 1128, w: 135, h: 180, gap: 15 },
+  card: { avatar: { x: 17, y: 20, w: 102, h: 104 }, code: { x: 20, y: 128 }, pct: { x: 90, y: 129 }, name: { x: 22, y: 148, w: 93 } },
+  againButton: { x: 69, y: 1357, w: 270, h: 65 },
+} as const;
+
+/** Axis cell colours, in AXES order (T/P, S/Q, V/I, X/N). */
+export const AXIS_COLORS = ["#fd995f", "#e85ffd", "#68ed7e", "#8f5ffd"] as const;
+export const AXIS_EMPTY = "#d9d9d9";
