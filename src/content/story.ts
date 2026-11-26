@@ -182,8 +182,7 @@ export const SCENARIO: readonly Screen[] = [
   // 8 · Dinner
   { id: "8-1", figma: "8-1", background: "desk_thinking", advance: "next",
     bubbles: [{ preset: "desk-dark-short", text: dinnerPrompt }] },
-  // Axis tags for the dinner question are not in the Figma storyline yet; the
-  // pairs below (N/X × V/I) follow the pattern of the other 4-choice questions.
+  // Dinner question: N/X × V/I, confirmed by the designer.
   { id: "8-2", figma: "8-2", background: "desk_thinking", advance: "choice", questionId: "q-dinner",
     bubbles: [{ preset: "desk-dark-short", text: dinnerPrompt }],
     pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [586, 645, 704, 763],
