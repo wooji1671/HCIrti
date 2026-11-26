@@ -67,8 +67,12 @@ The repo is connected to Vercel (project `hcirti`).
 - Preview: every push to any other branch gets its own URL
   (`hcirti-git-<branch>-….vercel.app`), listed under **Deployments** in the
   Vercel dashboard and on the commit's checks on GitHub.
-- Environment variables (Config, all environments): `NEXT_PUBLIC_SUPABASE_URL`,
-  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `NEXT_PUBLIC_SITE_URL` is optional on
+- Environment variables (Config): `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Vercel scopes variables per
+  environment (Settings → Environments → Production / Preview / Development),
+  so set them in **each** environment; a build without them runs the game in
+  offline mode (progress stays on the device). Variables apply to builds
+  started after they were saved. `NEXT_PUBLIC_SITE_URL` is optional on
   Vercel: it defaults to the deployment URL.
 
 ## Project layout
