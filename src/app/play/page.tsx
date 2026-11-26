@@ -25,18 +25,20 @@ export default function PlayPage() {
   const advance = useCallback(() => {
     if (!screen || busy.current) return;
     busy.current = true;
+    // Read the store directly: an answer recorded a moment ago must be in the save.
+    const live = useGame.getState();
     const next = nextScreenId(screen.id);
     if (!next) {
       // Frames after 2-2 are not built yet.
-      void saveProgress(g.token, screen.id, g.answers);
+      void saveProgress(live.token, screen.id, live.answers);
       setEnded(true);
       busy.current = false;
       return;
     }
-    g.goTo(next);
+    live.goTo(next);
     busy.current = false;
-    void saveProgress(g.token, next, g.answers);
-  }, [screen, g]);
+    void saveProgress(live.token, next, live.answers);
+  }, [screen]);
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
