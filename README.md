@@ -60,6 +60,18 @@ Schema summary (see the migration for details):
 
 All tables use row level security; a player can only read/write their own rows.
 
+## Deployment (Vercel)
+
+The repo is connected to Vercel (project `hcirti`).
+
+- Production: `main` → https://hcirti.vercel.app
+- Preview: every push to any other branch gets its own URL
+  (`hcirti-git-<branch>-….vercel.app`), listed under **Deployments** in the
+  Vercel dashboard and on the commit's checks on GitHub.
+- Environment variables (Config, all environments): `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. `NEXT_PUBLIC_SITE_URL` is optional on
+  Vercel: it defaults to the deployment URL.
+
 ## Project layout
 
 ```
