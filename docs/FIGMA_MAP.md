@@ -24,7 +24,8 @@ Silkscreen 16 `#545454` field placeholders; Silkscreen 32 white START).
 | Logo chips           | frame 12-1 render, keyed  | `ui/logo.png`                      |
 | Hero                 | image 49                  | `start-hero.png`                   |
 | Name / password pill | image 65 / image 66       | `ui/name_pill.png`, `ui/password_pill.png` |
-| Lab walk / colleague | scene_04 / scene_03 (up50px) | `scenes/lab_walk.png`, `scenes/lab_colleague.png` |
+| Walk cycle (frame 1) | Asset page section "walk", frame_01…08 (439×439) | `scenes/lab_walk_cycle.png`: 8 frames cropped to 201×437 side by side, shown at exactly 2× |
+| Lab colleague        | scene_03 (up50px)         | `scenes/lab_colleague.png`         |
 | Labmate bubble       | Pixelated Union 306×174   | `ui/bubble_306x174.png`            |
 | Pills (50px)         | Pixelated Group 5/9/6/10  | `ui/pill_{orange,pink,blue,green}_50.png` |
 

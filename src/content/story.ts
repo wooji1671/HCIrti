@@ -36,6 +36,13 @@ interface ScreenBase {
   figma: string;
   /** File under /public/scenes (without .png). */
   background: string;
+  /**
+   * The background is a horizontal sprite strip of `frames` frames, each the
+   * size of the stage, looped at `fps` (Figma Asset page → "walk").
+   */
+  loop?: { frames: number; fps: number };
+  /** Transition played when leaving the screen: dip to black, then the next screen fades in. */
+  exit?: "fade";
   bubbles?: readonly Bubble[];
   /** Narration at the bottom of the screen (Silkscreen, white). */
   caption?: string;
@@ -70,7 +77,10 @@ export const SCENARIO: readonly Screen[] = [
   {
     id: "1",
     figma: "1",
-    background: "lab_walk",
+    // Asset page "walk": 8 frames of the player walking in place, shown at 2x.
+    background: "lab_walk_cycle",
+    loop: { frames: 8, fps: 8 },
+    exit: "fade",
     advance: "next",
     caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research.",
   },

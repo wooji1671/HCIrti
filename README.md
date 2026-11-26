@@ -94,3 +94,7 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 Frames are built in order from the Figma Flow page. Done: 0, 1, 2-1, 2-2.
 Next: 3-0 … 13-Result, loading, shareable card.
+
+Frame 1 plays the 8-frame walk cycle from the Asset page ("walk" section) as a
+looping sprite strip (`loop` in `story.ts`) and leaves with a dip to black
+(`exit: "fade"`).
