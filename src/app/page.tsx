@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { START } from "@/content/layout";
 import { isSupabaseConfigured } from "@/lib/env";
+import { preloadGame } from "@/lib/preload";
 import { login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
@@ -25,13 +26,19 @@ export default function StartPage() {
   const [error, setError] = useState<string | null>(null);
   const ready = name.trim().length > 0 && password.length >= MIN_PASSWORD && !busy;
 
+  // Fetch every play-screen asset while the player types, so the game never
+  // stalls between screens.
+  useEffect(() => {
+    void preloadGame();
+  }, []);
+
   async function onStart(e: React.FormEvent) {
     e.preventDefault();
     if (!ready) return;
     setBusy(true);
     setError(null);
     const trimmed = name.trim();
-    const result = await login(trimmed, password);
+    const [result] = await Promise.all([login(trimmed, password), preloadGame()]);
     if (result.status === "error") {
       setBusy(false);
       setError("Couldn't reach the server. Please try again.");
