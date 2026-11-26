@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { SceneBackground } from "@/components/SceneBackground";
 import { At, Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, SpeechBubble } from "@/components/pixel-ui";
@@ -9,11 +10,15 @@ import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, questionNumber, type Sc
 import { saveProgress } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
+/** Length of an exit animation (see .walk-right in globals.css). */
+const EXIT_MS = 1700;
+
 export default function PlayPage() {
   const router = useRouter();
   const g = useGame();
   const screen = getScreen(g.currentSceneId);
   const [ended, setEnded] = useState(false);
+  const [exiting, setExiting] = useState(false);
   const busy = useRef(false);
 
   // Guard: no account → start screen; unknown screen id (old save) → restart.
@@ -28,6 +33,19 @@ export default function PlayPage() {
     // Read the store directly: an answer recorded a moment ago must be in the save.
     const live = useGame.getState();
     const next = nextScreenId(screen.id);
+    if (screen.exit && !exiting) {
+      // Play the exit animation first, then move on.
+      setExiting(true);
+      setTimeout(() => {
+        setExiting(false);
+        busy.current = false;
+        if (next) {
+          live.goTo(next);
+          void saveProgress(live.token, next, live.answers);
+        }
+      }, EXIT_MS);
+      return;
+    }
     if (!next) {
       // Frames after 2-2 are not built yet.
       void saveProgress(live.token, screen.id, live.answers);
@@ -38,7 +56,7 @@ export default function PlayPage() {
     live.goTo(next);
     busy.current = false;
     void saveProgress(live.token, next, live.answers);
-  }, [screen]);
+  }, [screen, exiting]);
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
@@ -56,6 +74,17 @@ export default function PlayPage() {
   return (
     <Stage background="#2a2238">
       <SceneBackground name={screen.background} />
+      {screen.actor && (
+        <At
+          {...screen.actor.box}
+          className={exiting && screen.exit === "walk-right" ? "walk-right" : ""}
+          style={{ "--walk-ms": `${EXIT_MS - 100}ms` } as React.CSSProperties}
+        >
+          <div className="bob h-full w-full">
+            <Image src={`/sprites/${screen.actor.asset}.png`} alt="" width={283} height={450} className="pixel h-full w-full" priority />
+          </div>
+        </At>
+      )}
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
       {screen.bubbles?.map((b, i) => (
@@ -72,7 +101,7 @@ export default function PlayPage() {
           onSelect={(id) => choose(screen, id)}
         />
       )}
-      {screen.advance === "next" && <NextButton onClick={advance} />}
+      {screen.advance === "next" && !exiting && <NextButton onClick={advance} />}
 
       {ended && <EndOfDemo onRestart={() => { g.start(); setEnded(false); }} onSignOut={() => { g.signOut(); router.replace("/"); }} />}
     </Stage>
