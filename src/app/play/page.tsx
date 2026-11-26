@@ -37,7 +37,7 @@ export default function PlayPage() {
       const target = getScreen(next);
       setFade(target && target.advance !== "loading" && target.fadeIn ? "in" : "none");
       busy.current = false;
-      void saveProgress({ sessionId: g.sessionId, currentSceneId: next, answers: g.answers, locale: g.locale })
+      void saveProgress({ sessionId: g.sessionId, currentSceneId: next, answers: g.answers })
         .then((id) => id && g.setSessionId(id));
     },
     [g, router],
@@ -95,22 +95,21 @@ export default function PlayPage() {
       <SceneBackground name={screen.background} />
 
       {screen.bubbles?.map((b, i) => (
-        <SpeechBubble key={i} bubble={b} locale={g.locale} />
+        <SpeechBubble key={i} bubble={b} />
       ))}
 
       {screen.sfx && (
         <div className="font-pixel absolute top-[38%] right-6 z-10 -rotate-6 text-xl text-[#ffd84d] [text-shadow:2px_2px_0_#1f1a33]">
-          {screen.sfx[g.locale]}
+          {screen.sfx}
         </div>
       )}
 
       <div className="relative z-10 mt-auto flex flex-col gap-4 pb-4">
-        {screen.caption && <Caption>{fill(screen.caption[g.locale], g.name)}</Caption>}
+        {screen.caption && <Caption>{fill(screen.caption, g.name)}</Caption>}
 
         {screen.advance === "choice" && (
           <ChoiceList
             choices={screen.choices}
-            locale={g.locale}
             selected={g.answers[screen.questionId]}
             onSelect={(id) => choose(screen, id)}
           />

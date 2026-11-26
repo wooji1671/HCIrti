@@ -11,7 +11,7 @@ import { useGame } from "@/store/game";
 /** Figma frame "0": logo, hero, name field, START. */
 export default function StartPage() {
   const router = useRouter();
-  const { name, setName, start, locale, setLocale } = useGame();
+  const { name, setName, start } = useGame();
   const [draft, setDraft] = useState(name);
 
   function onStart(e: React.FormEvent) {
@@ -44,18 +44,6 @@ export default function StartPage() {
         Start
       </PixelButton>
 
-      <div className="flex gap-3 text-xs">
-        {(["en", "ko"] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setLocale(l)}
-            className={locale === l ? "font-bold underline" : "opacity-60"}
-          >
-            {l === "en" ? "English" : "한국어"}
-          </button>
-        ))}
-      </div>
     </form>
   );
 }

@@ -33,7 +33,6 @@ type ProgressArgs = {
   sessionId: string | null;
   currentSceneId: string;
   answers: Answers;
-  locale: string;
 };
 
 // Only the newest progress snapshot matters: when several saves queue up
@@ -58,7 +57,6 @@ async function saveProgressNow(args: ProgressArgs): Promise<string | null> {
     user_id: userId,
     current_scene_id: args.currentSceneId,
     answers: { ...args.answers },
-    locale: args.locale,
     status: "in_progress" as const,
   };
   // The store may hold a session id from before the server knew this user

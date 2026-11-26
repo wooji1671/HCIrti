@@ -15,7 +15,7 @@ researcher types ("HCIrti", 4 axes × 2 poles). Design and storyline live in Fig
 - Game content is **data, not JSX**: edit `src/content/*.ts`. `SCENARIO` in `story.ts` mirrors the Figma "Flow → 시나리오" frames one screen per entry (`advance`: `next` | `auto` | `choice` | `loading`). Screen ids, question ids and choice ids are persisted (localStorage + DB) — never rename them, add new ones.
 - `/play` is a single route that renders `SCENARIO[currentSceneId]`; transitions (cross-fade, fade to black, auto-advance) live in `src/app/play/page.tsx` and `SceneBackground.tsx`.
 - Every choice tags one or two poles (`T/P`, `S/Q`, `V/I`, `X/N`). Each axis must receive an odd number of votes so ties cannot occur; `scoring.test.ts` enforces this.
-- All user-facing text is bilingual `{ en, ko }`; the store holds the active `locale`.
+- The game is English-only; copy comes verbatim from the Figma frames. Do not add translations.
 - Supabase is optional. Everything in `src/lib/sync.ts` must be a safe no-op when `isSupabaseConfigured` is false.
 - Schema changes go in a new file under `supabase/migrations/` (never edit an applied migration). Keep RLS: players only touch their own rows; aggregates go through `security definer` functions.
 - Pixel art: use `image-rendering: pixelated` (`.pixel` class); never scale sprites by non-integer factors if avoidable.

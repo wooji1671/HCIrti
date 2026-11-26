@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { Bubble } from "@/content/story";
-import type { Locale } from "@/store/game";
 
 const PLACE: Record<Bubble["placement"], string> = {
   "top-left": "left-4 top-14 max-w-[72%]",
@@ -14,7 +13,7 @@ const TONE: Record<Bubble["tone"], string> = {
   dark: "bg-[#534267] text-white",
 };
 
-export function SpeechBubble({ bubble, locale }: { bubble: Bubble; locale: Locale }) {
+export function SpeechBubble({ bubble }: { bubble: Bubble }) {
   return (
     <div className={`absolute z-10 flex items-start gap-2 ${PLACE[bubble.placement]}`}>
       {bubble.portrait && (
@@ -29,7 +28,7 @@ export function SpeechBubble({ bubble, locale }: { bubble: Bubble; locale: Local
       <div
         className={`font-pixel rounded-xl px-4 py-3 text-[9px] leading-[1.7] shadow-[3px_3px_0_0_#1f1a33] ${TONE[bubble.tone]}`}
       >
-        {bubble.text[locale]}
+        {bubble.text}
       </div>
     </div>
   );

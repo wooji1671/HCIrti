@@ -80,6 +80,5 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 - [x] Export backgrounds, character sprites and the 16 type avatars from Figma into `public/`
 - [ ] Shareable card (Figma `32:53827`) with QR code → public result page `/r/[id]`
-- [ ] Korean pixel font (e.g. Galmuri, OFL) for the `ko` locale
 - [ ] PWA icons + offline caching
 - [ ] Decide: web-only vs. wrapping with Capacitor for app stores (the codebase supports both)

@@ -55,4 +55,3 @@ collection works via QR codes on the shareable card instead.
   exposing only type + traits + message (no email) — add in a new migration.
 - Extra question "Where should HCI conferences go next?" exists in Figma (27:490)
   with no axis tags; left out of the storyline for now.
-- Korean pixel font: Google Fonts has none; self-host Galmuri (OFL) in `public/fonts`.

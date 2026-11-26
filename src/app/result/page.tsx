@@ -43,28 +43,28 @@ export default function ResultPage() {
       <header className="text-center">
         <p className="font-pixel text-[10px]">{g.name || "Your"}&apos;s HCIrti type is...</p>
         <h1 className="font-pixel text-purple mt-3 text-4xl">{type.code}</h1>
-        <p className="font-pixel mt-2 text-[11px] uppercase">{type.name[g.locale]}</p>
+        <p className="font-pixel mt-2 text-[11px] uppercase">{type.name}</p>
       </header>
 
       <section className="flex gap-4 px-4">
-        <Image src={type.avatar} alt={type.name.en} width={222} height={286} className="pixel h-36 w-auto shrink-0" priority />
-        <p className="text-sm leading-relaxed">{type.description[g.locale]}</p>
+        <Image src={type.avatar} alt={type.name} width={222} height={286} className="pixel h-36 w-auto shrink-0" priority />
+        <p className="text-sm leading-relaxed">{type.description}</p>
       </section>
 
       <section className="flex flex-col gap-4">
         {axes.map((a) => (
-          <AxisBar key={a.axis.id} score={a} locale={g.locale} />
+          <AxisBar key={a.axis.id} score={a} />
         ))}
       </section>
 
       <section className="px-4">
         <h2 className="font-pixel text-purple text-[10px]">Find Your Complementary HCIrti Researcher!</h2>
         <div className="mt-3 flex gap-4">
-          <p className="flex-1 text-sm leading-relaxed">{complement.description[g.locale]}</p>
+          <p className="flex-1 text-sm leading-relaxed">{complement.description}</p>
           <div className="flex flex-col items-center">
-            <Image src={complement.avatar} alt={complement.name.en} width={222} height={286} className="pixel h-28 w-auto" />
+            <Image src={complement.avatar} alt={complement.name} width={222} height={286} className="pixel h-28 w-auto" />
             <div className="font-pixel text-purple mt-2 text-sm">{complement.code}</div>
-            <div className="mt-1 text-[10px]">{complement.name[g.locale]}</div>
+            <div className="mt-1 text-[10px]">{complement.name}</div>
           </div>
         </div>
       </section>
@@ -80,7 +80,7 @@ export default function ResultPage() {
                   {t && <Image src={t.avatar} alt="" width={222} height={286} className="pixel mx-auto h-16 w-auto" />}
                   <div className="font-pixel text-purple mt-2 text-xs">{s.type_code}</div>
                   <div className="font-pixel mt-1 text-[8px]">{Math.round(s.share * 100)}%</div>
-                  <div className="mt-1 text-[10px]">{t?.name[g.locale]}</div>
+                  <div className="mt-1 text-[10px]">{t?.name}</div>
                 </li>
               );
             })}

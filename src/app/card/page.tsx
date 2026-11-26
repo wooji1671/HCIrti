@@ -13,13 +13,11 @@ function TraitPicker({
   words,
   selected,
   onChange,
-  locale,
 }: {
   title: string;
   words: readonly TraitWord[];
   selected: string[];
   onChange: (ids: string[]) => void;
-  locale: "en" | "ko";
 }) {
   function toggle(id: string) {
     if (selected.includes(id)) onChange(selected.filter((s) => s !== id));
@@ -42,7 +40,7 @@ function TraitPicker({
               aria-pressed={on}
               className={`border-ink rounded-full border-2 px-3 py-1 text-xs ${on ? "bg-purple text-white" : "bg-white"}`}
             >
-              {w[locale]}
+              {w.label}
             </button>
           );
         })}
@@ -65,20 +63,16 @@ export default function CardPage() {
     <div className="flex flex-col gap-6 py-8">
       <h1 className="font-pixel text-purple px-4 text-sm">Shareable card</h1>
       <TraitPicker
-        title={g.locale === "ko" ? "나를 표현하는 말을 골라주세요" : "Words that describe me"}
+        title="Words that describe me"
         words={SELF_TRAITS}
         selected={g.selfTraits}
         onChange={(ids) => g.setTraits("self", ids)}
-        locale={g.locale}
       />
       <TraitPicker
-        title={
-          g.locale === "ko" ? "동료들과 함께 하는 나를 표현하는 말" : "Words that describe me with collaborators"
-        }
+        title="Words that describe me with collaborators"
         words={COLLAB_TRAITS}
         selected={g.collabTraits}
         onChange={(ids) => g.setTraits("collab", ids)}
-        locale={g.locale}
       />
       <label className="px-4">
         <span className="font-pixel text-[10px]">Message</span>
