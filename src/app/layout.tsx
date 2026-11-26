@@ -3,12 +3,12 @@ import { Jersey_20, Jersey_25, Pixelify_Sans, Press_Start_2P, Silkscreen, VT323 
 import "./globals.css";
 
 // Fonts used in the Figma frames.
-const silkscreen = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-silkscreen" });
-const pixelify = Pixelify_Sans({ weight: "700", subsets: ["latin"], variable: "--font-pixelify" });
-const jersey20 = Jersey_20({ weight: "400", subsets: ["latin"], variable: "--font-jersey20" });
-const jersey25 = Jersey_25({ weight: "400", subsets: ["latin"], variable: "--font-jersey25" });
-const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
-const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press" });
+const silkscreen = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-silkscreen-src" });
+const pixelify = Pixelify_Sans({ weight: "700", subsets: ["latin"], variable: "--font-pixelify-src" });
+const jersey20 = Jersey_20({ weight: "400", subsets: ["latin"], variable: "--font-jersey20-src" });
+const jersey25 = Jersey_25({ weight: "400", subsets: ["latin"], variable: "--font-jersey25-src" });
+const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323-src" });
+const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-src" });
 
 export const metadata: Metadata = {
   title: "HCIrti — What's your HCI researcher type?",

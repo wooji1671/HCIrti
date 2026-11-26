@@ -35,11 +35,13 @@ export interface BubbleSpec {
   color: string;
   lineHeight: number;
   align?: "left" | "center";
+  /** Figma text box wraps inside its width (only the big lab bubble); others are auto-width. */
+  wrap?: boolean;
   portrait?: Rect;
 }
 
 export const BUBBLES: Record<BubblePreset, BubbleSpec> = {
-  "lab-big": { kind: "image", asset: "bubble_306x174", box: { x: 46, y: 177, w: 306, h: 174 }, text: { x: 76, y: 204, w: 263, h: 92 }, font: "jersey20", color: "#798ea5", lineHeight: 1.3 },
+  "lab-big": { kind: "image", asset: "bubble_306x174", box: { x: 46, y: 177, w: 306, h: 174 }, text: { x: 76, y: 204, w: 263, h: 92 }, font: "jersey20", color: "#798ea5", lineHeight: 1.3, wrap: true },
   "junior-main": { kind: "image", asset: "bubble_185x150", box: { x: 195, y: 177, w: 185, h: 150 }, text: { x: 216, y: 205, w: 147, h: 46 }, font: "jersey20", color: "#798ea5", lineHeight: 1.3 },
   "junior-small": { kind: "image", asset: "bubble_106x73", box: { x: 169, y: 295, w: 106, h: 73 }, text: { x: 195, y: 310, w: 53, h: 23 }, font: "jersey20", color: "#798ea5", lineHeight: 1.3 },
   "desk-dark": { kind: "dark", box: { x: 33, y: 138, w: 274, h: 132 }, text: { x: 57, y: 169, w: 242, h: 69 }, font: "jersey20", color: "#ffffff", lineHeight: 1.3 },
@@ -69,6 +71,15 @@ export function pills2(colors: [PillColor, PillColor], ys: [number, number] = [6
 }
 
 export const CAPTION: Rect = { x: 26, y: 655, w: 349, h: 81 };
+
+export type CaptionStyle = "silk-white" | "silk-black" | "jersey-center-624";
+
+export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; color: string; align: "left" | "center"; lineHeight: number }> = {
+  "silk-white": { box: CAPTION, font: "silk", color: "#ffffff", align: "left", lineHeight: 1.5 },
+  "silk-black": { box: CAPTION, font: "silk", color: "#000000", align: "left", lineHeight: 1.5 },
+  // Frames 3-2 / 3-3: Jersey 25, centred, sitting above the two pills.
+  "jersey-center-624": { box: { x: 27, y: 624, w: 349, h: 44 }, font: "jersey25", color: "#ffffff", align: "center", lineHeight: 1.2 },
+};
 export const NEXT: Rect = { x: 269, y: 798, w: 102, h: 31 };
 
 /** "Ring" / "ring!" on frame 7-0. */

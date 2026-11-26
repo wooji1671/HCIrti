@@ -1,5 +1,5 @@
 import type { Pole } from "./axes";
-import type { BubblePreset, PillColor } from "./layout";
+import type { BubblePreset, CaptionStyle, PillColor } from "./layout";
 
 /**
  * The HCIrti scenario, screen by screen.
@@ -41,8 +41,10 @@ interface ScreenBase {
   /** Fade to black before leaving this screen. */
   fadeOut?: boolean;
   bubbles?: readonly Bubble[];
-  /** Narration / caption at the bottom of the screen (pixel font). */
+  /** Narration / caption at the bottom of the screen. */
   caption?: string;
+  /** Caption look, per Figma frame. Default: Silkscreen, white, at y=655. */
+  captionStyle?: CaptionStyle;
   /** Show the "Ring ring!" sound-effect text (layout.SFX). */
   sfx?: boolean;
 }
@@ -89,20 +91,20 @@ const Q = {
     { id: "pi", poles: ["P", "I"], text: "Spend a month chatting with seniors." },
   ],
   coauthor: [
-    { id: "i", poles: ["I"], text: "Study my own family closely and observe their stories over 3 years." },
-    { id: "v", poles: ["V"], text: "Track device usage across 200 families for 3 weeks." },
+    { id: "i", poles: ["I"], text: "Study my own family closely \nand observe their stories over 3 years." },
+    { id: "v", poles: ["V"], text: "Track device usage \nacross 200 families for 3 weeks." },
   ],
   reading: [
     { id: "n", poles: ["N"], text: "A classic HCI essay that feels new every time" },
-    { id: "x", poles: ["X"], text: "An interesting column by a famous scholar from another field" },
+    { id: "x", poles: ["X"], text: "An interesting column \nby a famous scholar from another field" },
   ],
   topic: [
-    { id: "t", poles: ["T"], text: "Study interactions between AI agents, without humans." },
-    { id: "p", poles: ["P"], text: "Ask what people really need. Do we even need technology?" },
+    { id: "t", poles: ["T"], text: "Study interactions between AI agents, \nwithout humans." },
+    { id: "p", poles: ["P"], text: "Ask what people really need. \nDo we even need technology?" },
   ],
   ai: [
-    { id: "s", poles: ["S"], text: "Use AI as a tool and tackle a bigger problem." },
-    { id: "q", poles: ["Q"], text: "Ask what we lose when AI does research for us." },
+    { id: "s", poles: ["S"], text: "Use AI as a tool and \ntackle a bigger problem." },
+    { id: "q", poles: ["Q"], text: "Ask what we lose \nwhen AI does research for us." },
   ],
   call: [
     { id: "sv", poles: ["S", "V"], text: "\"Have you tried exercising and sleeping well?\"" },
@@ -111,8 +113,8 @@ const Q = {
     { id: "qi", poles: ["Q", "I"], text: "\"What's being a researcher all about?\"" },
   ],
   badPaper: [
-    { id: "s", poles: ["S"], text: "A paper that promises solutions but solves nothing." },
-    { id: "q", poles: ["Q"], text: "A paper that solves everything but raises no new questions." },
+    { id: "s", poles: ["S"], text: "A paper that promises solutions \nbut solves nothing." },
+    { id: "q", poles: ["Q"], text: "A paper that solves everything \nbut raises no new questions." },
   ],
   table: [
     { id: "tn", poles: ["T", "N"], text: "HCI researchers discussing new prototypes." },
@@ -128,26 +130,26 @@ const Q = {
 
 // Recurring lines ------------------------------------------------------------
 
-const tabletsPrompt = "We got a project with a senior center. They received 10 tablets, but no one uses them. What should we do?";
+const tabletsPrompt = "We got a project with a senior center. They received 10 tablets, \nbut no one uses them. \nWhat should we do?";
 const juniorBubbles: readonly Bubble[] = [
-  { preset: "junior-main", text: "Research is so hard... Please be my mentor!" },
+  { preset: "junior-main", text: "Research is so hard... \nPlease be my mentor!" },
   { preset: "junior-small", text: "Me too!!" },
 ];
-const coauthorCaption = "Whose family communication device study would you co-author?";
-const readingPrompt = "It's my turn to pick a paper for this week's lab reading group. What should I share?";
-const topicPrompt = "Technology keeps advancing. What direction should my next research take?";
-const aiPrompt = "I've picked my topic, but AI solved it overnight! What's next?";
-const callBubble: Bubble = { preset: "call", text: "“Hey, buddy... Research life has been so hard lately...”" };
-const badPaperBubble: Bubble = { preset: "poster", text: "Hmm... I'm not quite convinced by this paper." };
+const coauthorCaption = "Whose family communication device study \nwould you co-author?";
+const readingPrompt = "It's my turn to pick a paper for \nthis week's lab reading group. \nWhat should I share?";
+const topicPrompt = "Technology keeps advancing. \nWhat direction should \nmy next research take?";
+const aiPrompt = "I've picked my topic, \nbut AI solved it overnight! \nWhat's next?";
+const callBubble: Bubble = { preset: "call", text: "“Hey, buddy... \nResearch life has been \nso hard lately...”" };
+const badPaperBubble: Bubble = { preset: "poster", text: "Hmm... I'm not quite \nconvinced by this paper." };
 const tableBubble: Bubble = { preset: "table", text: "Which table should I join?" };
-const goodPaperBubble: Bubble = { preset: "dinner-main", text: "What do you think makes an HCI paper meaningful?" };
+const goodPaperBubble: Bubble = { preset: "dinner-main", text: "What do you think makes \nan HCI paper meaningful?" };
 
 // The scenario -----------------------------------------------------------------
 
 export const SCENARIO: readonly Screen[] = [
   // 1 · A day at the lab
   { id: "1", figma: "1", background: "lab_walk", advance: "next",
-    caption: "{name}, an HCI researcher, heads to the lab for another day of research." },
+    caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research." },
 
   // 2 · The senior-center tablets
   { id: "2-1a", figma: "2-1", background: "lab_colleague", advance: "auto", durationMs: LINGER,
@@ -161,9 +163,9 @@ export const SCENARIO: readonly Screen[] = [
   { id: "3-0", figma: "3-0", background: "lab_walk", advance: "auto", durationMs: BEAT },
   { id: "3-1", figma: "3-1", background: "lab_juniors", advance: "next",
     caption: "OH? You spot two junior lab members heading your way." },
-  { id: "3-2", figma: "3-2", background: "lab_juniors", advance: "next", bubbles: juniorBubbles, caption: coauthorCaption },
+  { id: "3-2", figma: "3-2", background: "lab_juniors", advance: "next", bubbles: juniorBubbles, caption: coauthorCaption, captionStyle: "jersey-center-624" },
   { id: "3-3", figma: "3-3", background: "lab_juniors", advance: "choice", questionId: "q-coauthor",
-    bubbles: juniorBubbles, caption: coauthorCaption, choices: Q.coauthor, pillColors: ["orange", "blue"], pillYs: [686, 769] },
+    bubbles: juniorBubbles, caption: coauthorCaption, captionStyle: "jersey-center-624", choices: Q.coauthor, pillColors: ["orange", "blue"], pillYs: [686, 769] },
 
   // 4 · Paper reading day
   { id: "4-0", figma: "4-0 (fadeout/fadein)", background: "desk_happy", advance: "auto", durationMs: BEAT, fadeIn: true },
@@ -181,7 +183,7 @@ export const SCENARIO: readonly Screen[] = [
 
   // 6 · AI stole my idea
   { id: "6-0a", figma: "6-0", background: "desk_happy", advance: "next",
-    caption: "this could be an exciting new direction. let's see where it takes me!" },
+    caption: "this could be an exciting new direction.\nlet's see where it takes me!" },
   { id: "6-0b", figma: "6-0 (transition)", background: "desk_happy", advance: "auto", durationMs: BEAT },
   { id: "6-1", figma: "6-1", background: "desk_frustrated", advance: "next",
     bubbles: [{ preset: "desk-dark", text: aiPrompt }] },
@@ -199,9 +201,9 @@ export const SCENARIO: readonly Screen[] = [
   // 8 · Off to CHI
   { id: "8-0", figma: "8-0 (fadein)", background: "chi_01_arrival", advance: "auto", durationMs: BEAT, fadeIn: true },
   { id: "8-1", figma: "8-1", background: "chi_01_arrival", advance: "next",
-    caption: "yay! it's chi time! pittsburgh, here i come!" },
+    caption: "yay! it's chi time!\npittsburgh, here i come!" , captionStyle: "silk-black"},
   { id: "8-2", figma: "8-2", background: "chi_01_arrival", advance: "next",
-    caption: "So much to see! Where should I start?" },
+    caption: "So much to see! Where should I start?" , captionStyle: "silk-black"},
 
   // 9 · A paper I hate
   { id: "9-0", figma: "9-0 (transition)", background: "chi_01_arrival", advance: "auto", durationMs: BEAT },
@@ -212,7 +214,7 @@ export const SCENARIO: readonly Screen[] = [
   // 10 · Conference dinner
   { id: "10-0a", figma: "10-0 (transition)", background: "chi_03_reception", advance: "auto", durationMs: BEAT },
   { id: "10-0b", figma: "10-0", background: "chi_03_reception", advance: "next",
-    caption: "Wow! The room is buzzing with researchers!" },
+    caption: "Wow! The room is buzzing with researchers!" , captionStyle: "silk-black"},
   { id: "10-1", figma: "10-1", background: "chi_03_reception", advance: "next", bubbles: [tableBubble] },
   { id: "10-2", figma: "10-2", background: "chi_03_reception", advance: "choice", questionId: "q-dinner-table",
     bubbles: [tableBubble], choices: Q.table },

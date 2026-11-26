@@ -107,7 +107,7 @@ export default function PlayPage() {
         <SpeechBubble key={`${screen.id}-${i}`} bubble={b} />
       ))}
       {screen.sfx && <RingRing />}
-      {screen.caption && <Caption>{fill(screen.caption, g.name)}</Caption>}
+      {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
 
       {screen.advance === "choice" && (
         <Pills

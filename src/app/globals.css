@@ -26,12 +26,14 @@
   --color-bubble-text: var(--color-bubble-text);
   --color-letterbox: var(--color-letterbox);
 
-  --font-silk: var(--font-silkscreen), monospace;
-  --font-pixelify: var(--font-pixelify), sans-serif;
-  --font-jersey20: var(--font-jersey20), sans-serif;
-  --font-jersey25: var(--font-jersey25), sans-serif;
-  --font-vt323: var(--font-vt323), monospace;
-  --font-press: var(--font-press), monospace;
+  /* next/font sets the *-src variables on <html>; the names differ from the
+     theme keys on purpose (same names would create a circular reference). */
+  --font-silk: var(--font-silkscreen-src), monospace;
+  --font-pixelify: var(--font-pixelify-src), sans-serif;
+  --font-jersey20: var(--font-jersey20-src), sans-serif;
+  --font-jersey25: var(--font-jersey25-src), sans-serif;
+  --font-vt323: var(--font-vt323-src), monospace;
+  --font-press: var(--font-press-src), monospace;
 }
 
 html,

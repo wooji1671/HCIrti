@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { At } from "@/components/Stage";
 import type { Bubble, Choice } from "@/content/story";
-import { BUBBLES, CAPTION, NEXT, SFX, type PillRow, type Rect } from "@/content/layout";
+import { BUBBLES, CAPTION_STYLES, NEXT, SFX, type CaptionStyle, type PillRow, type Rect } from "@/content/layout";
 
 const FONT = { jersey20: "font-jersey20", jersey25: "font-jersey25" } as const;
 
@@ -40,7 +40,7 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
         x={text.x}
         y={text.y}
         w={text.w}
-        className={`${FONT[spec.font]} text-[18px] tracking-[-0.2px] whitespace-pre-wrap ${spec.align === "center" ? "text-center" : ""}`}
+        className={`${FONT[spec.font]} text-[18px] tracking-[-0.2px] ${spec.wrap ? "whitespace-pre-wrap" : "whitespace-pre"} ${spec.align === "center" ? "text-center" : ""}`}
         style={{ color: spec.color, lineHeight: spec.lineHeight }}
       >
         {bubble.text}
@@ -49,10 +49,17 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
   );
 }
 
-/** Bottom narration in Silkscreen (frames 1, 2-1, 3-1, 6-0, 7-3, 8-1, 8-2, 10-0). */
-export function Caption({ children }: { children: React.ReactNode }) {
+/** Bottom narration (frames 1, 2-1, 3-1, 3-2, 6-0, 7-3, 8-1, 8-2, 10-0). */
+export function Caption({ style = "silk-white", children }: { style?: CaptionStyle; children: React.ReactNode }) {
+  const c = CAPTION_STYLES[style];
   return (
-    <At x={CAPTION.x} y={CAPTION.y} w={CAPTION.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] text-white">
+    <At
+      x={c.box.x}
+      y={c.box.y}
+      w={c.box.w}
+      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} text-[18px] tracking-[-0.2px] whitespace-pre-wrap ${c.align === "center" ? "text-center" : ""}`}
+      style={{ color: c.color, lineHeight: c.lineHeight }}
+    >
       {children}
     </At>
   );
@@ -121,7 +128,7 @@ export function Pills({
               priority
             />
             <span
-              className={`font-jersey25 text-ink-soft absolute inset-x-4 flex items-center justify-center text-center text-[18px] tracking-[-0.2px] ${tall ? "leading-[1.2]" : "leading-[1.5]"}`}
+              className={`font-jersey25 text-ink-soft absolute inset-x-2 flex items-center justify-center text-center text-[18px] tracking-[-0.2px] whitespace-pre ${tall ? "leading-[1.2]" : "leading-[1.5]"}`}
               style={{ top: 0, bottom: tall ? 4 : 2 }}
             >
               {c.text}
