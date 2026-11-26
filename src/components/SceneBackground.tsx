@@ -3,11 +3,6 @@
 import { useEffect, useState } from "react";
 import { FRAME } from "@/content/layout";
 
-/**
- * Figma places these fills 50px higher than the frame ("scene_0N_up50px"):
- * the image is scaled to 924px tall and cropped at the top.
- */
-const UP50 = new Set(["lab_walk", "lab_colleague", "lab_juniors"]);
 
 /**
  * Full-frame scene art (402×874) with a short cross-fade whenever it changes.
@@ -47,8 +42,8 @@ function Layer({ name, fadeIn = false }: { name: string; fadeIn?: boolean }) {
       className="absolute inset-0 transition-opacity duration-400"
       style={{
         backgroundImage: `url(/scenes/${name}.png)`,
-        backgroundSize: UP50.has(name) ? `auto ${FRAME.h + 50}px` : `${FRAME.w}px ${FRAME.h}px`,
-        backgroundPosition: UP50.has(name) ? "center -50px" : "0 0",
+        backgroundSize: `${FRAME.w}px ${FRAME.h}px`,
+        backgroundPosition: "0 0",
         opacity: shown ? 1 : 0,
       }}
     />
