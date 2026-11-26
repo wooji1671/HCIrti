@@ -44,8 +44,8 @@ pnpm build         # production build
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Apply the migrations in order (SQL Editor → paste each file → Run):
-   `supabase/migrations/20261125000000_init.sql`, then
-   `supabase/migrations/20261127000000_accounts.sql`.
+   `20261125000000_init.sql`, `20261127000000_accounts.sql`,
+   `20261127000100_accounts_search_path.sql` (every file under `supabase/migrations/`).
 3. Put the Project URL and the publishable key (`sb_publishable_…`) into
    `.env.local` / Vercel env vars. Never use the `sb_secret_…` key in the app.
 
