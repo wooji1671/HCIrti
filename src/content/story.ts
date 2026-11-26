@@ -2,7 +2,7 @@ import type { Pole } from "./axes";
 import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout";
 
 /**
- * The HCIrti scenario, screen by screen — frames 1 … 8-3 of the Figma page
+ * The HCIrti scenario, screen by screen — frames 1 … 13-2 of the Figma page
  * "Flow", section "시나리오". Frame 0 is the account screen (`/`).
  *
  * How a screen advances:
@@ -92,6 +92,11 @@ const topicPrompt = "Technology keeps advancing. \nWhat direction should \nmy ne
 const aiPrompt = "I've picked my topic, \nbut AI solved it overnight! \nWhat's next?";
 const callBubble: Bubble = { preset: "call", text: "“Hey, buddy... \nResearch life has been \nso hard lately...”" };
 const dinnerPrompt = "Phew... I'm getting hungry.\nWhat should I have for dinner?";
+const posterBubble: Bubble = { preset: "poster-right", text: "Wow, great work! \nIs that the author? \nI should go say....." };
+const badPaperBubble: Bubble = { preset: "poster", text: "Hmm... I'm not quite \nconvinced by this paper." };
+const tableBubble: Bubble = { preset: "table", text: "Which table should I join?" };
+const goodPaperBubble: Bubble = { preset: "dinner-main", text: "What do you think makes \nan HCI paper meaningful?" };
+const iThinkBubble: Bubble = { preset: "dinner-small", text: "I think..." };
 
 // The scenario -----------------------------------------------------------------
 
@@ -196,6 +201,64 @@ export const SCENARIO: readonly Screen[] = [
     ] },
   { id: "8-3", figma: "8-3", background: "desk_happy", advance: "auto", durationMs: LINGER, exit: "fade",
     caption: "Another day in the lab, complete!\nLet's keep going until CHI 2027!" },
+
+  // 9 · Off to CHI (9-0 fadeout → fadein)
+  { id: "9-1", figma: "9-0 (fadein) / 9-1", background: "chi_arrival", advance: "next", enter: "fade",
+    caption: "yay! it’s chi time!\npittsburgh, here i come!", captionStyle: "silk-black" },
+  { id: "9-2", figma: "9-2", background: "chi_arrival", advance: "next",
+    caption: "So much to see! Where should I start?", captionStyle: "silk-black" },
+
+  // 10 · The poster session
+  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: BEAT },
+  { id: "10-1", figma: "10-1", background: "chi_posters", advance: "next", bubbles: [posterBubble] },
+  // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
+  { id: "10-2", figma: "10-2", background: "chi_posters", advance: "choice", questionId: "q-poster",
+    bubbles: [posterBubble],
+    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [597, 656, 715, 774],
+    choices: [
+      { id: "ts", poles: ["T", "S"], text: "\"I wanna use what you built in my own project!\"" },
+      { id: "tq", poles: ["T", "Q"], text: "\"Your demo changed how I see this tech.\"" },
+      { id: "ps", poles: ["P", "S"], text: "\"This would really help my grandma!\"" },
+      { id: "pq", poles: ["P", "Q"], text: "\"It made me wonder what people really need.\"" },
+    ] },
+
+  // 11 · A paper I hate
+  { id: "11-1", figma: "11-1", background: "chi_poster2", advance: "next", bubbles: [badPaperBubble] },
+  { id: "11-2", figma: "11-2", background: "chi_poster2", advance: "choice", questionId: "q-bad-paper",
+    bubbles: [badPaperBubble],
+    pillHeight: 65, pillColors: ["pink", "orange"], pillYs: [632, 715],
+    choices: [
+      { id: "s", poles: ["S"], text: "A paper that promises solutions \nbut solves nothing." },
+      { id: "q", poles: ["Q"], text: "A paper that solves everything \nbut raises no new questions." },
+    ] },
+
+  // 12 · The reception (Figma names these frames 12-0, 10-1, 10-2)
+  { id: "12-0a", figma: "12-0 (transition)", background: "chi_crowd", advance: "auto", durationMs: BEAT },
+  { id: "12-0b", figma: "12-0", background: "chi_crowd", advance: "next",
+    caption: "Wow! The room is buzzing with researchers!", captionStyle: "silk-black" },
+  { id: "12-1", figma: "10-1 (reception)", background: "chi_crowd", advance: "next", bubbles: [tableBubble] },
+  { id: "12-2", figma: "10-2 (reception)", background: "chi_crowd", advance: "choice", questionId: "q-dinner-table",
+    bubbles: [tableBubble],
+    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [557, 616, 675, 734],
+    choices: [
+      { id: "tn", poles: ["T", "N"], text: "HCI researchers discussing new prototypes." },
+      { id: "tx", poles: ["T", "X"], text: "Engineers showcasing new gadgets." },
+      { id: "pn", poles: ["P", "N"], text: "HCI researchers sharing interview stories." },
+      { id: "px", poles: ["P", "X"], text: "Practitioners sharing field stories." },
+    ] },
+
+  // 13 · What makes a good HCI paper?
+  { id: "13-0", figma: "13-0 (transition)", background: "chi_group", advance: "auto", durationMs: BEAT },
+  { id: "13-1a", figma: "13-1", background: "chi_group", advance: "next", bubbles: [goodPaperBubble] },
+  { id: "13-1b", figma: "13-1 (I think...)", background: "chi_group", advance: "auto", durationMs: LINGER,
+    bubbles: [goodPaperBubble, iThinkBubble] },
+  { id: "13-2", figma: "13-2", background: "chi_group", advance: "choice", questionId: "q-good-paper", exit: "fade",
+    bubbles: [goodPaperBubble, iThinkBubble],
+    pillHeight: 65, pillColors: ["pink", "orange"], pillYs: [632, 715],
+    choices: [
+      { id: "x", poles: ["X"], text: "Being widely cited outside HCI matters more." },
+      { id: "n", poles: ["N"], text: "Being widely cited within HCI matters more." },
+    ] },
 ];
 
 export const FIRST_SCREEN_ID = SCENARIO[0].id;

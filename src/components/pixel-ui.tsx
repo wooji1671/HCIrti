@@ -49,8 +49,8 @@ export function Caption({ style = "silk-white", children }: { style?: CaptionSty
       x={c.box.x}
       y={c.box.y}
       w={c.box.w}
-      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} text-[18px] tracking-[-0.2px] whitespace-pre-wrap text-white ${c.align === "center" ? "text-center" : ""}`}
-      style={{ lineHeight: c.lineHeight }}
+      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} text-[18px] tracking-[-0.2px] whitespace-pre-wrap ${c.align === "center" ? "text-center" : ""}`}
+      style={{ lineHeight: c.lineHeight, color: c.color }}
     >
       {children}
     </At>

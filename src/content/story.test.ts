@@ -36,6 +36,11 @@ describe("scenario integrity", () => {
     expect(questionNumber("7-3")).toBe(6);
     expect(questionNumber("8-1")).toBe(7);
     expect(questionNumber("8-3")).toBe(7);
+    expect(questionNumber("9-1")).toBe(8);
+    expect(questionNumber("10-1")).toBe(8);
+    expect(questionNumber("11-2")).toBe(9);
+    expect(questionNumber("12-0b")).toBe(10);
+    expect(questionNumber("13-2")).toBe(11);
     expect(nextScreenId(SCENARIO[SCENARIO.length - 1].id)).toBeNull();
   });
 
@@ -45,9 +50,14 @@ describe("scenario integrity", () => {
     expect(nextScreenId("6-0a")).toBe("6-1");
   });
 
+  it("ends with a fade out after the last question", () => {
+    expect(SCENARIO[SCENARIO.length - 1].id).toBe("13-2");
+    expect(SCENARIO[SCENARIO.length - 1].exit).toBe("fade");
+  });
+
   it("has unique question ids and one entry per built question", () => {
     const qids = SCENARIO.filter((s) => s.advance === "choice").map((s) => s.questionId);
     expect(new Set(qids).size).toBe(qids.length);
-    expect(qids).toHaveLength(7);
+    expect(qids).toHaveLength(11);
   });
 });

@@ -11,6 +11,8 @@ describe("preload list", () => {
     expect(urls).toContain("/ui/pill_green_50.png");
     expect(urls).toContain("/ui/pill_green_65.png");
     expect(urls).toContain("/sprites/caller.png");
+    expect(urls).toContain("/scenes/chi_group.png");
+    expect(urls).toContain("/ui/bubble_245x171_flip.png");
     for (const u of urls) expect(fs.existsSync(`public${u}`), u).toBe(true);
   });
 });

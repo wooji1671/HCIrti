@@ -46,6 +46,16 @@ export const BUBBLES = {
   "desk-dark": { ...DARK, asset: "bubble_dark_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, origin: "50% 100%" },
   /** 8-1: the shorter thought bubble (274×114). */
   "desk-dark-short": { ...DARK, asset: "bubble_dark_114.svg", art: { x: 33 - 8.4, y: 156 - 8.4, w: 274 + 16.8, h: 114 + 16.8 }, text: { x: 57, y: 187, w: 242, h: 46 }, origin: "50% 100%" },
+  /** 10-1 / 10-2: at the posters, tail pointing right (Figma node is mirrored; export is pre-flipped). */
+  "poster-right": { ...LIGHT, asset: "bubble_245x171_flip.png", art: { x: 96, y: 226, w: 245, h: 171 }, text: { x: 155, y: 257, w: 131, h: 69 }, origin: "60% 100%" },
+  /** 11-1 / 11-2: at the posters, tail pointing left. */
+  poster: { ...LIGHT, asset: "bubble_245x171.png", art: { x: 111, y: 229, w: 245, h: 171 }, text: { x: 143, y: 272, w: 164, h: 46 }, origin: "45% 100%" },
+  /** 12-1 / 12-2: "Which table should I join?" */
+  table: { ...LIGHT, asset: "bubble_230x98.png", art: { x: 79, y: 247, w: 230, h: 98 }, text: { x: 108, y: 270, w: 168, h: 23 }, origin: "50% 100%" },
+  /** 13-1 / 13-2: the dinner question. */
+  "dinner-main": { ...LIGHT, asset: "bubble_213x173.png", art: { x: 167, y: 160, w: 213, h: 173 }, text: { x: 191, y: 193.7, w: 169, h: 46 }, origin: "45% 100%" },
+  /** 13-1 / 13-2: "I think..." (mirrored node; export is pre-flipped). */
+  "dinner-small": { ...LIGHT, asset: "bubble_106x73_flip.png", art: { x: 61, y: 290, w: 106, h: 73 }, text: { x: 87, y: 305, w: 52, h: 23 }, origin: "70% 100%" },
   /** 7-1 / 7-2: the caller ("Union" 184×259.5 at 186,137 + image 90). */
   call: {
     font: "jersey25",
@@ -68,11 +78,13 @@ export const PILL = { 50: { x: 28, w: 345, h: 50 }, 65: { x: 29, w: 345, h: 65 }
 export type PillHeight = keyof typeof PILL;
 
 export const CAPTION: Rect = { x: 26, y: 655, w: 349, h: 81 };
-export type CaptionStyle = "silk-white" | "jersey-center-624";
-export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; align: "left" | "center"; lineHeight: number }> = {
-  "silk-white": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5 },
+export type CaptionStyle = "silk-white" | "silk-black" | "jersey-center-624";
+export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; align: "left" | "center"; lineHeight: number; color: string }> = {
+  "silk-white": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#ffffff" },
+  /** CHI scenes (9-1, 9-2, 12-0): black on the bright floor. */
+  "silk-black": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#000000" },
   /** 3-2 / 3-3: Jersey 25, centred, just above the two pills. */
-  "jersey-center-624": { box: { x: 27, y: 624, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2 },
+  "jersey-center-624": { box: { x: 27, y: 624, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#ffffff" },
 };
 
 export const NEXT: Rect = { x: 269, y: 798, w: 102, h: 31 };

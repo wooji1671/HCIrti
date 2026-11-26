@@ -148,7 +148,7 @@ function FadeInOverlay() {
   );
 }
 
-/** Placeholder until the frames after 8-3 are implemented. */
+/** Placeholder until the loading and result screens are implemented. */
 function EndOfDemo({ onRestart, onSignOut }: { onRestart: () => void; onSignOut: () => void }) {
   return (
     <div className="absolute inset-0 bg-black/70">
