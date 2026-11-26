@@ -11,9 +11,12 @@ import { SCENARIO } from "@/content/story";
 export function gameImageUrls(): string[] {
   const urls = new Set<string>();
   for (const s of SCENARIO) urls.add(`/scenes/${s.background}.png`);
-  for (const b of Object.values(BUBBLES)) urls.add(`/ui/${b.asset}.png`);
+  for (const b of Object.values(BUBBLES)) {
+    urls.add(`/ui/${b.asset}`);
+    if ("portrait" in b && b.portrait) urls.add(`/sprites/${b.portrait.asset}.png`);
+  }
   for (const s of SCENARIO) {
-    if (s.advance === "choice") for (const c of s.pillColors) urls.add(`/ui/pill_${c}_50.png`);
+    if (s.advance === "choice") for (const c of s.pillColors) urls.add(`/ui/pill_${c}_${s.pillHeight}.png`);
   }
   return [...urls];
 }

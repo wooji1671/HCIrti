@@ -79,7 +79,7 @@ The repo is connected to Vercel (project `hcirti`).
 
 ```
 src/
-  app/                 routes: / (frame 0, account) → /play (frames 1 … 2-2)
+  app/                 routes: / (frame 0, account) → /play (frames 1 … 8-3)
   components/          Stage (402×874 frame scaled to the phone), SceneBackground, pixel-ui
   content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
   lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
@@ -92,5 +92,5 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 ## Roadmap
 
-Frames are built in order from the Figma Flow page. Done: 0, 1, 2-1, 2-2.
-Next: 3-0 … 13-Result, loading, shareable card.
+Frames are built in order from the Figma Flow page. Done: 0 … 8-3.
+Next: 9-0 … 13-Result, loading, shareable card.

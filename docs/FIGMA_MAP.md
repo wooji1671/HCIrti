@@ -11,6 +11,21 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 2-1   | `53:42618` | `2-1a`    | NEXT    | caption                                            |
 | 2-1   | `48:2881`  | `2-1b`    | NEXT    | labmate bubble                                     |
 | 2-2   | `48:31188` | `2-2`     | choice  | 4 pills at y 590/649/708/767, counter 1/11          |
+| 3-0   | `53:44138` | `3-0`     | auto    | bare scene (cross-fade beat)                        |
+| 3-1   | `50:40650` | `3-1`     | NEXT    | caption                                             |
+| 3-2   | `48:7099`  | `3-2`     | NEXT    | two junior bubbles, Jersey caption at y=624         |
+| 3-3   | `48:35410` | `3-3`     | choice  | 2 pills (65px) at 686/769; then 4-0 fadeout         |
+| 4-0 / 4-1 | `53:45909` / `48:10822` | `4-1` | NEXT | fade in from black; dark thought bubble        |
+| 4-2   | `53:44147` | `4-2`     | choice  | 2 pills at 632/715                                  |
+| 5-0 (transition) | `53:49453` | `5-0` | auto | cross-fade beat                                   |
+| 5-1 / 5-2 | `48:12584` / `53:45916` | `5-1`, `5-2` | NEXT, choice |                              |
+| 6-0 / 6-0 (transition) | `53:47678` / `53:47682` | `6-0a`, `6-0b` | NEXT, auto |               |
+| 6-1 / 6-2 | `48:14346` / `53:47691` | `6-1`, `6-2` | NEXT, choice |                              |
+| 7-0   | `48:16108` | `7-0`     | NEXT    | "Ring ring!"                                        |
+| 7-1 / 7-2 | `61:161` / `48:156` | `7-1`, `7-2` | NEXT, choice | caller bubble (SVG) + portrait  |
+| 7-3   | `61:2885`  | `7-3`     | NEXT    | caption                                             |
+| 8-1 / 8-2 | `75:7203` / `75:4485` | `8-1`, `8-2` | NEXT, choice | short thought bubble; dinner question |
+| 8-3   | `75:9925`  | `8-3`     | auto    | caption, then fade out (9-0 fadeout)                |
 
 Text styles come from the text nodes (Silkscreen 18 white captions and
 counter; Jersey 20 18 `#798ea5` bubble text; Jersey 25 18 `#393638` pill labels;

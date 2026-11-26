@@ -26,10 +26,22 @@ describe("scenario integrity", () => {
     }
   });
 
-  it("walks screens in order and counts questions", () => {
+  it("walks screens in order and counts questions like the frames", () => {
     expect(nextScreenId("1")).toBe("2-1a");
     expect(questionNumber("1")).toBe(0);
     expect(questionNumber("2-2")).toBe(1);
+    expect(questionNumber("3-0")).toBe(2);
+    expect(questionNumber("3-3")).toBe(2);
+    expect(questionNumber("4-1")).toBe(3);
+    expect(questionNumber("7-3")).toBe(6);
+    expect(questionNumber("8-1")).toBe(7);
+    expect(questionNumber("8-3")).toBe(7);
     expect(nextScreenId(SCENARIO[SCENARIO.length - 1].id)).toBeNull();
+  });
+
+  it("has unique question ids and one entry per built question", () => {
+    const qids = SCENARIO.filter((s) => s.advance === "choice").map((s) => s.questionId);
+    expect(new Set(qids).size).toBe(qids.length);
+    expect(qids).toHaveLength(7);
   });
 });

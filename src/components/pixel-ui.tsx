@@ -3,22 +3,29 @@
 import Image from "next/image";
 import { At } from "@/components/Stage";
 import type { Bubble, Choice } from "@/content/story";
-import { BUBBLES, CAPTION, COUNTER, NEXT, PILL, type PillColor } from "@/content/layout";
+import { BUBBLES, CAPTION_STYLES, COUNTER, NEXT, PILL, SFX, type BubbleSpec, type CaptionStyle, type PillColor, type PillHeight } from "@/content/layout";
 
-/** Speech bubble: Figma "Pixelated Union" art plus its text block. */
+const FONT = { jersey20: "font-jersey20", jersey25: "font-jersey25" } as const;
+
+/** Speech bubble: the Figma bubble art (2× PNG export) plus its text block. */
 export function SpeechBubble({ bubble }: { bubble: Bubble }) {
-  const spec = BUBBLES[bubble.preset];
-  const { box, text } = spec;
+  const spec: BubbleSpec = BUBBLES[bubble.preset];
+  const { art, text } = spec;
   return (
     <>
-      <At x={box.x} y={box.y} w={box.w} h={box.h}>
-        <Image src={`/ui/${spec.asset}.png`} alt="" width={box.w * 2} height={box.h * 2} className="pixel h-full w-full" priority />
+      <At x={art.x} y={art.y} w={art.w} h={art.h} style={spec.flip ? { transform: "scaleX(-1)" } : undefined}>
+        <Image src={`/ui/${spec.asset}`} alt="" width={Math.round(art.w * 2)} height={Math.round(art.h * 2)} className={`h-full w-full ${spec.asset.endsWith(".png") ? "pixel" : ""}`} priority />
       </At>
+      {spec.portrait && (
+        <At x={spec.portrait.x} y={spec.portrait.y} w={spec.portrait.w} h={spec.portrait.h}>
+          <Image src={`/sprites/${spec.portrait.asset}.png`} alt="" width={400} height={355} className="pixel h-full w-full object-contain" />
+        </At>
+      )}
       <At
         x={text.x}
         y={text.y}
         w={text.w}
-        className="font-jersey20 text-[18px] tracking-[-0.2px] whitespace-pre-wrap"
+        className={`${FONT[spec.font]} text-[18px] tracking-[-0.2px] ${spec.wrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
         style={{ color: spec.color, lineHeight: spec.lineHeight }}
       >
         {bubble.text}
@@ -27,10 +34,17 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
   );
 }
 
-/** Bottom narration in Silkscreen (frames 1, 2-1). */
-export function Caption({ children }: { children: React.ReactNode }) {
+/** Bottom narration (Silkscreen white by default; 3-2 / 3-3 use Jersey 25 centred). */
+export function Caption({ style = "silk-white", children }: { style?: CaptionStyle; children: React.ReactNode }) {
+  const c = CAPTION_STYLES[style];
   return (
-    <At x={CAPTION.x} y={CAPTION.y} w={CAPTION.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap text-white">
+    <At
+      x={c.box.x}
+      y={c.box.y}
+      w={c.box.w}
+      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} text-[18px] tracking-[-0.2px] whitespace-pre-wrap text-white ${c.align === "center" ? "text-center" : ""}`}
+      style={{ lineHeight: c.lineHeight }}
+    >
       {children}
     </At>
   );
@@ -59,20 +73,37 @@ export function NextButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** "Ring ring!" on frame 7-0. */
+export function RingRing() {
+  return (
+    <>
+      {SFX.map((s) => (
+        <At key={s.text} x={s.box.x} y={s.box.y} w={s.box.w} className="font-silk text-[20px] leading-[1.5] font-bold tracking-[-0.2px] whitespace-nowrap text-[#f9d782]">
+          {s.text}
+        </At>
+      ))}
+    </>
+  );
+}
+
 /** Choice pills: Figma "Pixelated Group" art with the label centred on top. */
 export function Pills({
   choices,
+  height,
   colors,
   ys,
   selected,
   onSelect,
 }: {
   choices: readonly Choice[];
+  height: PillHeight;
   colors: readonly PillColor[];
   ys: readonly number[];
   selected?: string;
   onSelect: (choiceId: string) => void;
 }) {
+  const p = PILL[height];
+  const tall = height === 65;
   return (
     <>
       {choices.map((c, i) => (
@@ -82,17 +113,12 @@ export function Pills({
           onClick={() => onSelect(c.id)}
           aria-pressed={selected === c.id}
           className={`absolute cursor-pointer transition-transform active:translate-y-[2px] ${selected === c.id ? "brightness-95" : ""}`}
-          style={{ left: PILL.x, top: ys[i], width: PILL.w, height: PILL.h }}
+          style={{ left: p.x, top: ys[i], width: p.w, height: p.h }}
         >
-          <Image
-            src={`/ui/pill_${colors[i]}_50.png`}
-            alt=""
-            width={PILL.w * 2}
-            height={PILL.h * 2}
-            className="pixel absolute inset-0 h-full w-full"
-            priority
-          />
-          <span className="font-jersey25 text-ink-soft absolute inset-x-2 top-0 bottom-[2px] flex items-center justify-center text-center text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre">
+          <Image src={`/ui/pill_${colors[i]}_${height}.png`} alt="" width={p.w * 2} height={p.h * 2} className="pixel absolute inset-0 h-full w-full" priority />
+          <span
+            className={`font-jersey25 text-ink-soft absolute inset-x-2 top-0 flex items-center justify-center text-center text-[18px] tracking-[-0.2px] whitespace-pre ${tall ? "bottom-[4px] leading-[1.2]" : "bottom-[2px] leading-[1.5]"}`}
+          >
             {c.text}
           </span>
         </button>
