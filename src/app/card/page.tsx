@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Stage } from "@/components/Stage";
 import { COLLAB_TRAITS, MAX_TRAITS_PER_GROUP, SELF_TRAITS, type TraitWord } from "@/content/traits";
-import { PixelButton } from "@/components/PixelButton";
 import { isComplete } from "@/lib/scoring";
 import { saveResult } from "@/lib/sync";
 import { useGame } from "@/store/game";
@@ -24,9 +24,9 @@ function TraitPicker({
     else if (selected.length < MAX_TRAITS_PER_GROUP) onChange([...selected, id]);
   }
   return (
-    <section className="px-4">
-      <h2 className="font-pixel text-[10px]">{title}</h2>
-      <p className="mt-1 text-[10px] opacity-60">
+    <section>
+      <h2 className="font-silk text-ink text-[14px]">{title}</h2>
+      <p className="font-jersey25 mt-1 text-[14px] opacity-60">
         {selected.length}/{MAX_TRAITS_PER_GROUP}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -38,7 +38,7 @@ function TraitPicker({
               type="button"
               onClick={() => toggle(w.id)}
               aria-pressed={on}
-              className={`border-ink rounded-full border-2 px-3 py-1 text-xs ${on ? "bg-purple text-white" : "bg-white"}`}
+              className={`font-jersey25 rounded-full border-2 border-[#393638] px-3 py-1 text-[16px] ${on ? "bg-purple text-white" : "bg-white"}`}
             >
               {w.label}
             </button>
@@ -49,6 +49,10 @@ function TraitPicker({
   );
 }
 
+/**
+ * Card builder. Not yet designed in the Flow page (see Asset page 32:53766 /
+ * 32:53827), so this is a plain layout inside the stage for now.
+ */
 export default function CardPage() {
   const router = useRouter();
   const g = useGame();
@@ -60,34 +64,26 @@ export default function CardPage() {
   if (!complete) return null;
 
   return (
-    <div className="flex flex-col gap-6 py-8">
-      <h1 className="font-pixel text-purple px-4 text-sm">Shareable card</h1>
-      <TraitPicker
-        title="Words that describe me"
-        words={SELF_TRAITS}
-        selected={g.selfTraits}
-        onChange={(ids) => g.setTraits("self", ids)}
-      />
-      <TraitPicker
-        title="Words that describe me with collaborators"
-        words={COLLAB_TRAITS}
-        selected={g.collabTraits}
-        onChange={(ids) => g.setTraits("collab", ids)}
-      />
-      <label className="px-4">
-        <span className="font-pixel text-[10px]">Message</span>
-        <textarea
-          value={g.cardMessage}
-          onChange={(e) => g.setCardMessage(e.target.value)}
-          maxLength={120}
-          rows={3}
-          placeholder="Hi, I'm ... nice to meet you!"
-          className="pixel-border mt-2 w-full bg-white p-3 text-sm"
-        />
-      </label>
-      {/* TODO: render the card (Figma 32:53827) with a QR code to the player's public result, then export via html-to-image. */}
-      <div className="flex justify-center">
-        <PixelButton
+    <Stage height={1500} background="#fef4ff">
+      <div className="absolute inset-0 flex flex-col gap-6 px-6 py-8">
+        <h1 className="font-press text-purple text-[18px]">Shareable card</h1>
+        <TraitPicker title="Words that describe me" words={SELF_TRAITS} selected={g.selfTraits} onChange={(ids) => g.setTraits("self", ids)} />
+        <TraitPicker title="Words that describe me with collaborators" words={COLLAB_TRAITS} selected={g.collabTraits} onChange={(ids) => g.setTraits("collab", ids)} />
+        <label>
+          <span className="font-silk text-ink text-[14px]">Message</span>
+          <textarea
+            value={g.cardMessage}
+            onChange={(e) => g.setCardMessage(e.target.value)}
+            maxLength={120}
+            rows={3}
+            placeholder="Hi, I'm ... nice to meet you!"
+            className="font-jersey25 mt-2 w-full border-2 border-[#393638] bg-white p-3 text-[16px]"
+          />
+        </label>
+        {/* TODO: render the card (Figma 32:53827) with a QR code to the player's public result, then export via html-to-image. */}
+        <button
+          type="button"
+          className="font-silk bg-purple self-center px-6 py-3 text-[16px] text-white"
           onClick={() =>
             void saveResult({
               sessionId: g.sessionId,
@@ -99,8 +95,8 @@ export default function CardPage() {
           }
         >
           Save card
-        </PixelButton>
+        </button>
       </div>
-    </div>
+    </Stage>
   );
 }

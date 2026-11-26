@@ -1,68 +1,51 @@
 @import "tailwindcss";
 
 /*
-  Design tokens, taken from the Figma file (pixel-art, pastel palette).
-  Keep colors here; components reference the Tailwind utilities generated
-  from @theme (e.g. bg-lavender, text-ink, border-ink).
+  Design tokens from the Figma file (Flow → 시나리오 frames).
+  The game is laid out in a fixed 402×874 frame (see components/Stage.tsx)
+  and scaled to the device, so sizes below are Figma pixels.
 */
 :root {
-  --color-lavender: #f3efff;     /* page background (result screen) */
-  --color-lavender-deep: #e4dcff;
-  --color-purple: #8b5cf6;       /* primary accent, type code, buttons */
-  --color-purple-dark: #5b3fb8;
-  --color-ink: #1f1a33;          /* text / pixel borders */
-  --color-cream: #fffaf0;        /* dialogue box */
-  --color-choice-orange: #ffd6a5;
-  --color-choice-pink: #f9c6ff;
-  --color-choice-blue: #c5dcff;
-  --color-choice-green: #c9f5c5;
-  --color-axis-tech: #ff9f68;
-  --color-axis-solve: #ff7a9e;
-  --color-axis-validate: #6ad0f5;
-  --color-axis-external: #9b7bff;
-
-  --phone-width: 402px;
-  --phone-height: 874px;
+  --color-lavender: #fef4ff;     /* loading / result page background */
+  --color-lavender-deep: #e3d7fd;
+  --color-purple: #785ce2;       /* type code, headings, result button */
+  --color-purple-bright: #8f5ffd;
+  --color-ink: #1e1e1e;
+  --color-ink-soft: #393638;     /* pill labels */
+  --color-bubble-text: #798ea5;  /* light speech bubbles */
+  --color-letterbox: #1a1530;
 }
 
 @theme inline {
   --color-lavender: var(--color-lavender);
   --color-lavender-deep: var(--color-lavender-deep);
   --color-purple: var(--color-purple);
-  --color-purple-dark: var(--color-purple-dark);
+  --color-purple-bright: var(--color-purple-bright);
   --color-ink: var(--color-ink);
-  --color-cream: var(--color-cream);
-  --color-choice-orange: var(--color-choice-orange);
-  --color-choice-pink: var(--color-choice-pink);
-  --color-choice-blue: var(--color-choice-blue);
-  --color-choice-green: var(--color-choice-green);
-  --color-axis-tech: var(--color-axis-tech);
-  --color-axis-solve: var(--color-axis-solve);
-  --color-axis-validate: var(--color-axis-validate);
-  --color-axis-external: var(--color-axis-external);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-bubble-text: var(--color-bubble-text);
+  --color-letterbox: var(--color-letterbox);
 
-  --font-pixel: var(--font-pixel), "Galmuri11", monospace;
-  --font-body: var(--font-body), system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-silk: var(--font-silkscreen), monospace;
+  --font-pixelify: var(--font-pixelify), sans-serif;
+  --font-jersey20: var(--font-jersey20), sans-serif;
+  --font-jersey25: var(--font-jersey25), sans-serif;
+  --font-vt323: var(--font-vt323), monospace;
+  --font-press: var(--font-press), monospace;
 }
 
 html,
 body {
   height: 100%;
-  background: #1a1530; /* letterbox color around the phone frame on desktop */
+  background: var(--color-letterbox);
   color: var(--color-ink);
-  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
 }
 
 /* Pixel art must never be smoothed. */
-img.pixel,
+.pixel,
 .pixel img {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-
-/* Chunky 8-bit border used by dialogue boxes, buttons and choice pills. */
-.pixel-border {
-  border: 3px solid var(--color-ink);
-  box-shadow: 4px 4px 0 0 var(--color-ink);
 }

@@ -2,46 +2,41 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-
-const BLOCKS = 10;
+import { At, Stage } from "@/components/Stage";
+import { LOADING } from "@/content/layout";
 
 /** Figma 12-1 / 12-2 (loading): logo, hero and a 10-block progress bar. */
 export function LoadingScreen({ durationMs }: { durationMs: number }) {
+  const { blocks } = LOADING;
   const [filled, setFilled] = useState(1);
   useEffect(() => {
-    const step = durationMs / BLOCKS;
-    const t = setInterval(() => setFilled((f) => Math.min(BLOCKS, f + 1)), step);
+    const t = setInterval(() => setFilled((f) => Math.min(blocks.count, f + 1)), durationMs / blocks.count);
     return () => clearInterval(t);
-  }, [durationMs]);
+  }, [durationMs, blocks.count]);
 
   return (
-    <div className="bg-lavender flex min-h-dvh flex-1 flex-col items-center justify-center gap-10 px-6">
-      <Logo />
-      <Image src="/start-hero.png" alt="" width={129} height={213} className="pixel h-44 w-auto" priority />
-      <div className="w-full max-w-xs">
-        <p className="font-pixel text-purple-dark text-center text-[9px] uppercase">
-          reviewing your researcher type...
-        </p>
-        <div className="mt-4 flex justify-center gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={BLOCKS} aria-valuenow={filled}>
-          {Array.from({ length: BLOCKS }, (_, i) => (
-            <span key={i} className={`h-5 w-5 ${i < filled ? "bg-purple" : "bg-lavender-deep"}`} />
-          ))}
-        </div>
+    <Stage background="#fef4ff">
+      <At {...LOADING.logo}>
+        <Image src="/ui/logo.png" alt="HCI — What's your researcher type?" width={710} height={182} className="pixel h-full w-full" priority />
+      </At>
+      <At {...LOADING.hero}>
+        <Image src="/start-hero.png" alt="" width={642} height={702} className="pixel h-full w-full" priority />
+      </At>
+      <At {...LOADING.text} className="font-silk text-purple text-center text-[16px] leading-[1.5] tracking-[-0.2px]">
+        reviewing your researcher type...
+      </At>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={blocks.count} aria-valuenow={filled}>
+        {Array.from({ length: blocks.count }, (_, i) => (
+          <At
+            key={i}
+            x={blocks.x + i * (blocks.size + blocks.gap)}
+            y={blocks.y}
+            w={blocks.size}
+            h={blocks.h}
+            style={{ background: i < filled ? "#8f5ffd" : "#e3d7fd" }}
+          />
+        ))}
       </div>
-    </div>
-  );
-}
-
-/** "HCI" + "What's your researcher type?" chips, as on the start and loading screens. */
-export function Logo() {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="font-pixel bg-purple rounded-sm px-3 py-2 text-2xl text-white">HCI</span>
-      <span className="font-pixel rounded-sm bg-[#5fd3c8] px-3 py-2 text-[10px] leading-[1.6] text-white">
-        What&apos;s your
-        <br />
-        researcher type?
-      </span>
-    </div>
+    </Stage>
   );
 }

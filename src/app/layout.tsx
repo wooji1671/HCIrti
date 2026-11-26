@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Press_Start_2P, Nunito } from "next/font/google";
+import { Jersey_20, Jersey_25, Pixelify_Sans, Press_Start_2P, Silkscreen, VT323 } from "next/font/google";
 import "./globals.css";
-import { PhoneFrame } from "@/components/PhoneFrame";
 
-const pixel = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-pixel" });
-const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
+// Fonts used in the Figma frames.
+const silkscreen = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-silkscreen" });
+const pixelify = Pixelify_Sans({ weight: "700", subsets: ["latin"], variable: "--font-pixelify" });
+const jersey20 = Jersey_20({ weight: "400", subsets: ["latin"], variable: "--font-jersey20" });
+const jersey25 = Jersey_25({ weight: "400", subsets: ["latin"], variable: "--font-jersey25" });
+const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" });
+const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press" });
 
 export const metadata: Metadata = {
   title: "HCIrti — What's your HCI researcher type?",
   description:
     "A story-driven quiz for CHI 2027: discover your HCI researcher type and find complementary collaborators.",
   applicationName: "HCIrti",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "HCIrti" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "HCIrti" },
 };
 
 export const viewport: Viewport = {
@@ -19,15 +23,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#f3efff",
+  themeColor: "#1a1530",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const fonts = [silkscreen, pixelify, jersey20, jersey25, vt323, pressStart].map((f) => f.variable).join(" ");
   return (
-    <html lang="en" className={`${pixel.variable} ${body.variable} h-full`}>
-      <body className="min-h-full">
-        <PhoneFrame>{children}</PhoneFrame>
-      </body>
+    <html lang="en" className={`${fonts} h-full`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

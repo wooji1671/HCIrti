@@ -1,4 +1,5 @@
 import type { Pole } from "./axes";
+import type { BubblePreset, PillColor } from "./layout";
 
 /**
  * The HCIrti scenario, screen by screen.
@@ -25,12 +26,8 @@ export interface Choice {
 
 export interface Bubble {
   text: string;
-  /** Dark bubble = the player's thoughts (desk scenes); light = spoken dialogue. */
-  tone: "dark" | "light";
-  /** Where the bubble floats over the scene. */
-  placement: "top-left" | "top-right" | "top-center" | "mid-left";
-  /** Optional portrait shown beside the bubble (e.g. the caller), under /public/sprites. */
-  portrait?: string;
+  /** Which Figma bubble (art + position) to use; see content/layout.ts. */
+  preset: BubblePreset;
 }
 
 interface ScreenBase {
@@ -46,8 +43,8 @@ interface ScreenBase {
   bubbles?: readonly Bubble[];
   /** Narration / caption at the bottom of the screen (pixel font). */
   caption?: string;
-  /** Large floating sound effect text ("Ring ring!"). */
-  sfx?: string;
+  /** Show the "Ring ring!" sound-effect text (layout.SFX). */
+  sfx?: boolean;
 }
 
 export interface NextScreen extends ScreenBase {
@@ -64,6 +61,10 @@ export interface ChoiceScreen extends ScreenBase {
   /** Which question this screen answers; several screens never share one. */
   questionId: string;
   choices: readonly Choice[];
+  /** Pill colours for two-choice screens, top to bottom (Figma "Pixelated Group" per frame). */
+  pillColors?: [PillColor, PillColor];
+  /** Pill y positions when they differ from the default two-choice layout. */
+  pillYs?: [number, number];
 }
 
 export interface LoadingScreen {
@@ -129,22 +130,17 @@ const Q = {
 
 const tabletsPrompt = "We got a project with a senior center. They received 10 tablets, but no one uses them. What should we do?";
 const juniorBubbles: readonly Bubble[] = [
-  { tone: "light", placement: "top-right", text: "Research is so hard... Please be my mentor!" },
-  { tone: "light", placement: "mid-left", text: "Me too!!" },
+  { preset: "junior-main", text: "Research is so hard... Please be my mentor!" },
+  { preset: "junior-small", text: "Me too!!" },
 ];
 const coauthorCaption = "Whose family communication device study would you co-author?";
 const readingPrompt = "It's my turn to pick a paper for this week's lab reading group. What should I share?";
 const topicPrompt = "Technology keeps advancing. What direction should my next research take?";
 const aiPrompt = "I've picked my topic, but AI solved it overnight! What's next?";
-const callBubble: Bubble = {
-  tone: "light",
-  placement: "top-right",
-  portrait: "caller",
-  text: "“Hey, buddy... Research life has been so hard lately...”",
-};
-const badPaperBubble: Bubble = { tone: "light", placement: "top-left", text: "Hmm... I'm not quite convinced by this paper." };
-const tableBubble: Bubble = { tone: "light", placement: "top-center", text: "Which table should I join?" };
-const goodPaperBubble: Bubble = { tone: "light", placement: "top-right", text: "What do you think makes an HCI paper meaningful?" };
+const callBubble: Bubble = { preset: "call", text: "“Hey, buddy... Research life has been so hard lately...”" };
+const badPaperBubble: Bubble = { preset: "poster", text: "Hmm... I'm not quite convinced by this paper." };
+const tableBubble: Bubble = { preset: "table", text: "Which table should I join?" };
+const goodPaperBubble: Bubble = { preset: "dinner-main", text: "What do you think makes an HCI paper meaningful?" };
 
 // The scenario -----------------------------------------------------------------
 
@@ -157,9 +153,9 @@ export const SCENARIO: readonly Screen[] = [
   { id: "2-1a", figma: "2-1", background: "lab_colleague", advance: "auto", durationMs: LINGER,
     caption: "hmm... something tells you today's going to be busy day..." },
   { id: "2-1b", figma: "2-1", background: "lab_colleague", advance: "next",
-    bubbles: [{ tone: "light", placement: "top-left", text: tabletsPrompt }] },
+    bubbles: [{ preset: "lab-big", text: tabletsPrompt }] },
   { id: "2-2", figma: "2-2", background: "lab_colleague", advance: "choice", questionId: "q-tablets",
-    bubbles: [{ tone: "light", placement: "top-left", text: tabletsPrompt }], choices: Q.tablets },
+    bubbles: [{ preset: "lab-big", text: tabletsPrompt }], choices: Q.tablets },
 
   // 3 · The juniors
   { id: "3-0", figma: "3-0", background: "lab_walk", advance: "auto", durationMs: BEAT },
@@ -167,33 +163,33 @@ export const SCENARIO: readonly Screen[] = [
     caption: "OH? You spot two junior lab members heading your way." },
   { id: "3-2", figma: "3-2", background: "lab_juniors", advance: "next", bubbles: juniorBubbles, caption: coauthorCaption },
   { id: "3-3", figma: "3-3", background: "lab_juniors", advance: "choice", questionId: "q-coauthor",
-    bubbles: juniorBubbles, caption: coauthorCaption, choices: Q.coauthor },
+    bubbles: juniorBubbles, caption: coauthorCaption, choices: Q.coauthor, pillColors: ["orange", "blue"], pillYs: [686, 769] },
 
   // 4 · Paper reading day
   { id: "4-0", figma: "4-0 (fadeout/fadein)", background: "desk_happy", advance: "auto", durationMs: BEAT, fadeIn: true },
   { id: "4-1", figma: "4-1", background: "desk_happy", advance: "next",
-    bubbles: [{ tone: "dark", placement: "top-left", text: readingPrompt }] },
+    bubbles: [{ preset: "desk-dark", text: readingPrompt }] },
   { id: "4-2", figma: "4-2", background: "desk_happy", advance: "choice", questionId: "q-reading-group",
-    bubbles: [{ tone: "dark", placement: "top-left", text: readingPrompt }], choices: Q.reading },
+    bubbles: [{ preset: "desk-dark", text: readingPrompt }], choices: Q.reading, pillColors: ["orange", "blue"] },
 
   // 5 · My next research topic
   { id: "5-0", figma: "5-0 (transition)", background: "desk_thinking", advance: "auto", durationMs: BEAT },
   { id: "5-1", figma: "5-1", background: "desk_thinking", advance: "next",
-    bubbles: [{ tone: "dark", placement: "top-left", text: topicPrompt }] },
+    bubbles: [{ preset: "desk-dark", text: topicPrompt }] },
   { id: "5-2", figma: "5-2", background: "desk_thinking", advance: "choice", questionId: "q-next-topic",
-    bubbles: [{ tone: "dark", placement: "top-left", text: topicPrompt }], choices: Q.topic },
+    bubbles: [{ preset: "desk-dark", text: topicPrompt }], choices: Q.topic, pillColors: ["green", "pink"] },
 
   // 6 · AI stole my idea
   { id: "6-0a", figma: "6-0", background: "desk_happy", advance: "next",
     caption: "this could be an exciting new direction. let's see where it takes me!" },
   { id: "6-0b", figma: "6-0 (transition)", background: "desk_happy", advance: "auto", durationMs: BEAT },
   { id: "6-1", figma: "6-1", background: "desk_frustrated", advance: "next",
-    bubbles: [{ tone: "dark", placement: "top-left", text: aiPrompt }] },
+    bubbles: [{ preset: "desk-dark", text: aiPrompt }] },
   { id: "6-2", figma: "6-2", background: "desk_frustrated", advance: "choice", questionId: "q-ai",
-    bubbles: [{ tone: "dark", placement: "top-left", text: aiPrompt }], choices: Q.ai },
+    bubbles: [{ preset: "desk-dark", text: aiPrompt }], choices: Q.ai, pillColors: ["pink", "green"] },
 
   // 7 · A late-night call
-  { id: "7-0", figma: "7-0", background: "desk_phone_ringing", advance: "next", sfx: "Ring ring!" },
+  { id: "7-0", figma: "7-0", background: "desk_phone_ringing", advance: "next", sfx: true },
   { id: "7-1", figma: "7-1", background: "desk_phone_call", advance: "next", bubbles: [callBubble] },
   { id: "7-2", figma: "7-2", background: "desk_phone_call", advance: "choice", questionId: "q-call",
     bubbles: [callBubble], choices: Q.call },
@@ -211,7 +207,7 @@ export const SCENARIO: readonly Screen[] = [
   { id: "9-0", figma: "9-0 (transition)", background: "chi_01_arrival", advance: "auto", durationMs: BEAT },
   { id: "9-1", figma: "9-1", background: "chi_02_posters", advance: "next", bubbles: [badPaperBubble] },
   { id: "9-2", figma: "9-2", background: "chi_02_posters", advance: "choice", questionId: "q-bad-paper",
-    bubbles: [badPaperBubble], choices: Q.badPaper },
+    bubbles: [badPaperBubble], choices: Q.badPaper, pillColors: ["pink", "orange"] },
 
   // 10 · Conference dinner
   { id: "10-0a", figma: "10-0 (transition)", background: "chi_03_reception", advance: "auto", durationMs: BEAT },
@@ -225,9 +221,9 @@ export const SCENARIO: readonly Screen[] = [
   { id: "11-0", figma: "11-0 (transition)", background: "chi_04_networking", advance: "auto", durationMs: BEAT },
   { id: "11-1a", figma: "11-1", background: "chi_04_networking", advance: "next", bubbles: [goodPaperBubble] },
   { id: "11-1b", figma: "11-1", background: "chi_04_networking", advance: "auto", durationMs: LINGER,
-    bubbles: [goodPaperBubble, { tone: "light", placement: "mid-left", text: "I think..." }] },
+    bubbles: [goodPaperBubble, { preset: "dinner-small", text: "I think..." }] },
   { id: "11-2", figma: "11-2", background: "chi_04_networking", advance: "choice", questionId: "q-good-paper",
-    bubbles: [goodPaperBubble, { tone: "light", placement: "mid-left", text: "I think..." }], choices: Q.goodPaper },
+    bubbles: [goodPaperBubble, { preset: "dinner-small", text: "I think..." }], choices: Q.goodPaper, pillColors: ["pink", "orange"] },
 
   // 12 · Loading
   { id: "12-0", figma: "12-0 (transition)", background: "chi_04_networking", advance: "auto", durationMs: BEAT, fadeOut: true },

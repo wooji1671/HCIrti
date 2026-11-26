@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Caption, NextButton } from "@/components/Caption";
-import { ChoiceList } from "@/components/ChoiceList";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { SceneBackground } from "@/components/SceneBackground";
-import { SpeechBubble } from "@/components/SpeechBubble";
+import { Stage } from "@/components/Stage";
+import { Caption, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
+import { PILLS_4, pills2 } from "@/content/layout";
 import { fill, getScreen, nextScreenId, type Screen } from "@/content/story";
 import { isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
@@ -18,7 +18,9 @@ export default function PlayPage() {
   const router = useRouter();
   const g = useGame();
   const screen = getScreen(g.currentSceneId);
-  const [fade, setFade] = useState<"in" | "out" | "none">(screen?.advance !== "loading" && screen?.fadeIn ? "in" : "none");
+  const [fade, setFade] = useState<"in" | "out" | "none">(
+    screen?.advance !== "loading" && screen?.fadeIn ? "in" : "none",
+  );
   const busy = useRef(false);
 
   // Guard: no name → start screen; unknown screen id (old save) → restart.
@@ -37,8 +39,9 @@ export default function PlayPage() {
       const target = getScreen(next);
       setFade(target && target.advance !== "loading" && target.fadeIn ? "in" : "none");
       busy.current = false;
-      void saveProgress({ sessionId: g.sessionId, currentSceneId: next, answers: g.answers })
-        .then((id) => id && g.setSessionId(id));
+      void saveProgress({ sessionId: g.sessionId, currentSceneId: next, answers: g.answers }).then(
+        (id) => id && g.setSessionId(id),
+      );
     },
     [g, router],
   );
@@ -55,7 +58,6 @@ export default function PlayPage() {
     }
   }, [screen, go]);
 
-  // Fade-in finishes on its own; auto screens advance after their duration.
   useEffect(() => {
     if (fade !== "in") return;
     const t = setTimeout(() => setFade("none"), FADE_MS);
@@ -87,53 +89,46 @@ export default function PlayPage() {
 
   function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {
     g.answer(s.questionId, choiceId);
-    setTimeout(advance, 220); // let the selected pill highlight first
+    setTimeout(advance, 180);
   }
 
+  const pillRows =
+    screen.advance === "choice"
+      ? screen.choices.length > 2
+        ? PILLS_4
+        : pills2(screen.pillColors ?? ["orange", "blue"], screen.pillYs)
+      : [];
+
   return (
-    <div className="relative flex min-h-dvh flex-1 flex-col">
+    <Stage>
       <SceneBackground name={screen.background} />
 
       {screen.bubbles?.map((b, i) => (
-        <SpeechBubble key={i} bubble={b} />
+        <SpeechBubble key={`${screen.id}-${i}`} bubble={b} />
       ))}
+      {screen.sfx && <RingRing />}
+      {screen.caption && <Caption>{fill(screen.caption, g.name)}</Caption>}
 
-      {screen.sfx && (
-        <div className="font-pixel absolute top-[38%] right-6 z-10 -rotate-6 text-xl text-[#ffd84d] [text-shadow:2px_2px_0_#1f1a33]">
-          {screen.sfx}
-        </div>
+      {screen.advance === "choice" && (
+        <Pills
+          rows={pillRows}
+          choices={screen.choices}
+          selected={g.answers[screen.questionId]}
+          onSelect={(id) => choose(screen, id)}
+        />
       )}
+      {screen.advance === "next" && <NextButton onClick={advance} />}
 
-      <div className="relative z-10 mt-auto flex flex-col gap-4 pb-4">
-        {screen.caption && <Caption>{fill(screen.caption, g.name)}</Caption>}
-
-        {screen.advance === "choice" && (
-          <ChoiceList
-            choices={screen.choices}
-            selected={g.answers[screen.questionId]}
-            onSelect={(id) => choose(screen, id)}
-          />
-        )}
-
-        {screen.advance === "next" ? (
-          <NextButton onClick={advance} />
-        ) : (
-          <div className="h-11" aria-hidden />
-        )}
-      </div>
-
-      {/* Fade to / from black between chapters */}
+      {/* Figma "Rectangle 50": fade to / from black between chapters */}
       <div
-        className="pointer-events-none absolute inset-0 z-20 bg-black transition-opacity ease-in-out"
-        style={{ opacity: fade === "none" ? 0 : fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
-        data-fade={fade}
+        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
+        style={{ opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {fade === "in" && <FadeInOverlay />}
-    </div>
+    </Stage>
   );
 }
 
-/** Starts fully black and fades away once mounted. */
 function FadeInOverlay() {
   const [on, setOn] = useState(true);
   useEffect(() => {
@@ -142,7 +137,7 @@ function FadeInOverlay() {
   }, []);
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-20 bg-black transition-opacity ease-in-out"
+      className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
       style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
   );
