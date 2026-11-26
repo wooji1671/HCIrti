@@ -86,6 +86,8 @@ export default function PlayPage() {
       <SceneBackground name={screen.background} />
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
+      {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
+      <div style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : 0}ms` } as React.CSSProperties}>
       {screen.bubbles?.map((b) => (
         <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
       ))}
@@ -105,6 +107,7 @@ export default function PlayPage() {
       {screen.advance === "choice" && !interactive && (
         <Pills choices={screen.choices} height={screen.pillHeight} colors={screen.pillColors} ys={screen.pillYs} selected={g.answers[screen.questionId]} onSelect={() => {}} />
       )}
+      </div>
       {screen.advance === "next" && interactive && <NextButton onClick={advance} />}
 
       {/* Figma "Rectangle 50": dip to black between chapters */}

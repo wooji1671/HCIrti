@@ -37,12 +37,19 @@ function Layer({ name, fadeIn = false }: { name: string; fadeIn?: boolean }) {
     const t = requestAnimationFrame(() => setShown(true));
     return () => cancelAnimationFrame(t);
   }, [shown]);
+  // Some source images carry a 1–2px light fringe on one edge; drawing the
+  // fill 2px larger than the frame (as Figma effectively does) hides it.
+  const BLEED = 2;
   return (
     <div
-      className="absolute inset-0 transition-opacity duration-400"
+      className="absolute transition-opacity duration-400"
       style={{
+        left: -BLEED,
+        top: -BLEED,
+        width: FRAME.w + 2 * BLEED,
+        height: FRAME.h + 2 * BLEED,
         backgroundImage: `url(/scenes/${name}.png)`,
-        backgroundSize: `${FRAME.w}px ${FRAME.h}px`,
+        backgroundSize: `${FRAME.w + 2 * BLEED}px ${FRAME.h + 2 * BLEED}px`,
         backgroundPosition: "0 0",
         opacity: shown ? 1 : 0,
       }}
