@@ -30,7 +30,7 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
 /** Bottom narration in Silkscreen (frames 1, 2-1). */
 export function Caption({ children }: { children: React.ReactNode }) {
   return (
-    <At x={CAPTION.x} y={CAPTION.y} w={CAPTION.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
+    <At x={CAPTION.x} y={CAPTION.y} w={CAPTION.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap text-white">
       {children}
     </At>
   );

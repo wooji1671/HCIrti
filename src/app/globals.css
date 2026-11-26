@@ -51,8 +51,3 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-
-/* Looping sprite strip (SceneBackground `loop`): step through the frames. */
-@keyframes sprite-loop {
-  to { background-position-x: calc(-1 * var(--strip-w)); }
-}

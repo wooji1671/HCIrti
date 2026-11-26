@@ -9,15 +9,11 @@ import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, questionNumber, type Sc
 import { saveProgress } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
-const FADE_MS = 450;
-
 export default function PlayPage() {
   const router = useRouter();
   const g = useGame();
   const screen = getScreen(g.currentSceneId);
   const [ended, setEnded] = useState(false);
-  /** Dip-to-black transition: "out" darkens the current screen, "in" reveals the next. */
-  const [fade, setFade] = useState<"none" | "out" | "in">("none");
   const busy = useRef(false);
 
   // Guard: no account → start screen; unknown screen id (old save) → restart.
@@ -32,17 +28,6 @@ export default function PlayPage() {
     // Read the store directly: an answer recorded a moment ago must be in the save.
     const live = useGame.getState();
     const next = nextScreenId(screen.id);
-    if (screen.exit === "fade" && next && fade === "none") {
-      setFade("out");
-      setTimeout(() => {
-        live.goTo(next);
-        void saveProgress(live.token, next, live.answers);
-        setFade("in");
-        busy.current = false;
-        setTimeout(() => setFade("none"), FADE_MS);
-      }, FADE_MS);
-      return;
-    }
     if (!next) {
       // Frames after 2-2 are not built yet.
       void saveProgress(live.token, screen.id, live.answers);
@@ -53,7 +38,7 @@ export default function PlayPage() {
     live.goTo(next);
     busy.current = false;
     void saveProgress(live.token, next, live.answers);
-  }, [screen, fade]);
+  }, [screen]);
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
@@ -70,7 +55,7 @@ export default function PlayPage() {
 
   return (
     <Stage background="#2a2238">
-      <SceneBackground name={screen.background} loop={screen.loop} />
+      <SceneBackground name={screen.background} />
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
       {screen.bubbles?.map((b, i) => (
@@ -87,32 +72,10 @@ export default function PlayPage() {
           onSelect={(id) => choose(screen, id)}
         />
       )}
-      {screen.advance === "next" && fade === "none" && <NextButton onClick={advance} />}
-
-      {/* Dip to black between screens (exit: "fade") */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-        style={{ opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
-      />
-      {fade === "in" && <FadeInOverlay />}
+      {screen.advance === "next" && <NextButton onClick={advance} />}
 
       {ended && <EndOfDemo onRestart={() => { g.start(); setEnded(false); }} onSignOut={() => { g.signOut(); router.replace("/"); }} />}
     </Stage>
-  );
-}
-
-/** Starts fully black and clears once mounted (second half of the dip). */
-function FadeInOverlay() {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    const t = requestAnimationFrame(() => setOn(false));
-    return () => cancelAnimationFrame(t);
-  }, []);
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-      style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
-    />
   );
 }
 
