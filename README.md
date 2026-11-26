@@ -94,8 +94,3 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 Frames are built in order from the Figma Flow page. Done: 0, 1, 2-1, 2-2.
 Next: 3-0 … 13-Result, loading, shareable card.
-
-Frame 1 → 2-1 plays a walk-off exit (`exit: "walk-right"` in `story.ts`). The
-sprite and the character-less background are placeholders cut from the frame
-art; replace them with a real walk cycle (2–4 frames, same size and foot
-anchor) and a clean background from Figma when available.

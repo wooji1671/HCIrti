@@ -51,18 +51,3 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-
-/* Frame 1 → 2-1: the player walks off to the right (exit: "walk-right"). */
-.walk-right {
-  animation: walk-right-x var(--walk-ms, 1600ms) linear forwards;
-}
-.walk-right > .bob {
-  animation: walk-bob 280ms steps(2, jump-none) infinite;
-}
-@keyframes walk-right-x {
-  to { transform: translateX(420px); }
-}
-@keyframes walk-bob {
-  from { transform: translateY(0) rotate(-1.5deg); }
-  to { transform: translateY(-5px) rotate(1.5deg); }
-}

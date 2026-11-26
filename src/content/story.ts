@@ -30,22 +30,12 @@ export interface Bubble {
   preset: "lab-big";
 }
 
-/** A sprite drawn over the background (e.g. the player, cut out so it can move). */
-export interface Actor {
-  /** File under /public/sprites (without .png). */
-  asset: string;
-  box: { x: number; y: number; w: number; h: number };
-}
-
 interface ScreenBase {
   id: string;
   /** Figma frame name, for cross-referencing the design. */
   figma: string;
   /** File under /public/scenes (without .png). */
   background: string;
-  actor?: Actor;
-  /** Animation played when leaving the screen, before the next one appears. */
-  exit?: "walk-right";
   bubbles?: readonly Bubble[];
   /** Narration at the bottom of the screen (Silkscreen, white). */
   caption?: string;
@@ -80,10 +70,7 @@ export const SCENARIO: readonly Screen[] = [
   {
     id: "1",
     figma: "1",
-    // The player is cut out of the frame's art so they can walk off on NEXT.
-    background: "lab_walk_empty",
-    actor: { asset: "walk", box: { x: 133, y: 365.5, w: 141.5, h: 225 } },
-    exit: "walk-right",
+    background: "lab_walk",
     advance: "next",
     caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research.",
   },
