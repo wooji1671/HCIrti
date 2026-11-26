@@ -42,23 +42,22 @@ pnpm build         # production build
 
 ## Server setup (Supabase)
 
-1. Create a project at [supabase.com](https://supabase.com) (or run `pnpm db:start` for a local stack; needs Docker).
-2. **Authentication → Providers → Anonymous sign-ins: enable.** Players are never asked to register.
-3. Apply the schema: `supabase link --project-ref <ref>` then `pnpm db:push`
-   (or paste `supabase/migrations/20261125000000_init.sql` into the SQL editor).
-4. Put the **Project URL** (Project Settings → Data API) and the **publishable key**
-   (Project Settings → API Keys, `sb_publishable_…`) into `.env.local` / Vercel env vars.
-   The publishable key replaces the legacy anon key; never use the `sb_secret_…` key in the app.
-5. (Optional) `pnpm db:types` to generate `database.generated.ts` and replace the hand-written row types.
+1. Create a project at [supabase.com](https://supabase.com).
+2. Apply the migrations in order (SQL Editor → paste each file → Run):
+   `supabase/migrations/20261125000000_init.sql`, then
+   `supabase/migrations/20261127000000_accounts.sql`.
+3. Put the Project URL and the publishable key (`sb_publishable_…`) into
+   `.env.local` / Vercel env vars. Never use the `sb_secret_…` key in the app.
 
-Schema summary (see the migration for details):
+### Accounts (frame 0)
 
-- `profiles` — one per anonymous auth user: display name, optional email / affiliation / LinkedIn for the card.
-- `game_sessions` — a play-through: current scene, answers `{sceneId: choiceId}`, status.
-- `results` — final type code, pole counts, chosen trait words, card message.
-- `get_type_stats()` — RPC returning the type distribution (latest result per player), used for "CHI 2027 HCIrti Stats".
-
-All tables use row level security; a player can only read/write their own rows.
+There is no e-mail sign-up. **Name + password is the player's account**: the
+same pair resumes the same progress from any device, a different password under
+the same name is a different player. `login(name, password)` (a security-definer
+RPC) finds or creates the row in `accounts`, with the password hashed by
+pgcrypto/bcrypt, and returns a bearer `token`; `save_progress(token, …)` writes
+the current screen and answers. Clients never read or write the table directly
+(row level security, no policies).
 
 ## Deployment (Vercel)
 
@@ -76,21 +75,18 @@ The repo is connected to Vercel (project `hcirti`).
 
 ```
 src/
-  app/                 routes: / (start) → /play (scenario, 38 screens) → /result → /card
-  components/          PhoneFrame, SceneBackground, SpeechBubble, Caption, ChoiceList, LoadingScreen, AxisBar, PixelButton
-  content/             the game's data: axes.ts, story.ts (SCENARIO), types.ts, traits.ts  ← edit the story here
-  lib/scoring.ts       answers → type code, axis ratios, complementary type
-  lib/sync.ts          localStorage ⇄ Supabase persistence (no-op without env)
-  lib/supabase/        browser & server clients, row types
+  app/                 routes: / (frame 0, account) → /play (frames 1 … 2-2)
+  components/          Stage (402×874 frame scaled to the phone), SceneBackground, pixel-ui
+  content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
+  lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
+  lib/supabase/        browser client, RPC row types
   store/game.ts        zustand store (persisted)
-supabase/migrations/   SQL schema
-public/scenes, avatars      art exported from Figma; icons/ still empty
+supabase/migrations/   SQL schema (init + accounts)
+public/scenes, ui      art exported from Figma for the built frames
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 ```
 
 ## Roadmap
 
-- [x] Export backgrounds, character sprites and the 16 type avatars from Figma into `public/`
-- [ ] Shareable card (Figma `32:53827`) with QR code → public result page `/r/[id]`
-- [ ] PWA icons + offline caching
-- [ ] Decide: web-only vs. wrapping with Capacitor for app stores (the codebase supports both)
+Frames are built in order from the Figma Flow page. Done: 0, 1, 2-1, 2-2.
+Next: 3-0 … 13-Result, loading, shareable card.

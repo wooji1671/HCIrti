@@ -4,50 +4,44 @@ import { useEffect, useState } from "react";
 import { FRAME } from "@/content/layout";
 
 /**
- * A 402×874 canvas (the Figma frame size) scaled uniformly to fit the
- * viewport, so every element can use its Figma coordinates verbatim.
+ * A 402×874 canvas (the Figma frame size) scaled uniformly to fit any phone,
+ * so every element can use its Figma coordinates verbatim.
  *
- * `height` > 874 (the result page) switches to "fit width + vertical scroll".
+ * The frame is "contained" in the viewport: on a phone with a different
+ * aspect ratio the leftover space is filled with `background`, never cropped.
+ * `window.innerHeight` (not the visual viewport) is used so the on-screen
+ * keyboard does not rescale the stage while typing.
  */
 export function Stage({
   children,
-  height = FRAME.h,
   background = "#000",
 }: {
   children: React.ReactNode;
-  height?: number;
   background?: string;
 }) {
-  const scrolls = height > FRAME.h;
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
     function update() {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const s = scrolls ? Math.min(vw / FRAME.w, 1.25) : Math.min(vw / FRAME.w, vh / FRAME.h);
-      setScale(s);
+      setScale(Math.min(window.innerWidth / FRAME.w, window.innerHeight / FRAME.h));
     }
     update();
     window.addEventListener("resize", update);
-    window.visualViewport?.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
     return () => {
       window.removeEventListener("resize", update);
-      window.visualViewport?.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
     };
-  }, [scrolls]);
+  }, []);
 
   return (
-    <div
-      className="flex min-h-dvh w-full justify-center"
-      style={{ background, alignItems: scrolls ? "flex-start" : "center" }}
-    >
-      <div style={{ width: FRAME.w * scale, height: height * scale, position: "relative" }}>
+    <div className="flex h-dvh w-full items-center justify-center overflow-hidden" style={{ background }}>
+      <div style={{ width: FRAME.w * scale, height: FRAME.h * scale, position: "relative" }}>
         <div
           className="pixel absolute top-0 left-0 overflow-hidden select-none"
           style={{
             width: FRAME.w,
-            height,
+            height: FRAME.h,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
             background,
@@ -80,11 +74,7 @@ export function At({
   children?: React.ReactNode;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "style" | "className" | "children">) {
   return (
-    <div
-      className={`absolute ${className}`}
-      style={{ left: x, top: y, width: w, height: h, ...style }}
-      {...rest}
-    >
+    <div className={`absolute ${className}`} style={{ left: x, top: y, width: w, height: h, ...style }} {...rest}>
       {children}
     </div>
   );

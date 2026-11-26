@@ -1,57 +1,39 @@
 # Architecture
 
-## Flow
+## Flow (frames built so far)
 
 ```
-/            Start: name + locale ──► store.start()
-/play        Walks SCENARIO[] in order (Figma Flow → 시나리오). A screen advances
-             by NEXT, by picking a choice (answers[questionId] = choiceId), or
-             automatically after its duration; fade-in/out and background
-             cross-fades are flags on the screen. After each screen:
-             saveProgress() (Supabase, if configured).
-             The final "loading" screen saves the result while its bar fills.
-/result      computeResult(answers) → type, complement, axis ratios.
-             fetchTypeStats() for the conference-wide stats.
-/card        Pick trait words + message; saves onto the result row.
+/            Frame 0: name + password → login() RPC (find or create account)
+             → store {name, accountId, token}; resume current_scene_id/answers
+/play        Walks SCENARIO[] (frames 1, 2-1, 2-1, 2-2). NEXT or a choice
+             advances; every step calls save_progress(token, scene, answers).
+             After the last built frame a "to be continued" overlay shows.
 ```
 
-## Scoring
+## Rendering
 
-Each choice carries 1–2 poles. `tally()` counts poles, `scoreAxes()` picks the
-majority pole per axis (ties → left pole: T, S, V, X), and the four winners
-concatenate into the type code. The complementary type flips every pole.
-
-Current storyline vote counts per axis: approach 3, outcome 3, argument 3,
-community 3 → always odd, no ties. If you add questions, keep it odd (tested).
+`<Stage>` is a 402×874 box (the Figma frame) scaled with `transform: scale()`
+to fit `min(innerWidth/402, innerHeight/874)`, centred, with the leftover
+area filled by a background colour. Everything inside uses Figma pixel
+coordinates through `<At x y w h>`, so any phone shows the same composition.
+Pixel art is served unoptimized with `image-rendering: pixelated`.
 
 ## Persistence
 
 ```
-zustand store (localStorage "hcirti.game.v1")
-        │ sync.ts (fire-and-forget, no-op without env)
+zustand store (localStorage "hcirti.game.v4"): name, accountId, token, scene, answers
+        │ sync.ts (no-op without env)
         ▼
-Supabase: auth.users (anonymous) ── profiles
-                                 └─ game_sessions ── results
-                                 get_type_stats()  (security definer RPC)
+Supabase: accounts(name, password_hash, token, current_scene_id, answers)
+          login(name, password)            security definer, bcrypt via pgcrypto
+          save_progress(token, scene, answers)
 ```
 
-Anonymous auth gives each browser a stable `auth.uid()` without sign-up. If the
-player later adds an email on the card screen, that can be linked to the same
-user (Supabase `updateUser`) so the result follows them.
+Progress writes are serialized and coalesced so only the newest snapshot is
+sent when the player taps quickly on a slow connection.
 
-## Why a web app (and how to ship a native app later)
+## Why a web app
 
-Attendees reach the game from a QR code on a badge/poster, so a URL with no
-install step wins. The app ships a web manifest so it is installable to the
-home screen. Should a store listing be wanted, wrap the same Next.js build with
-Capacitor; nothing in the game logic depends on the platform.
-
-Figma design note (node 24:10): NFC is not available to web apps, so friend
-collection works via QR codes on the shareable card instead.
-
-## Open questions
-
-- Public result page `/r/[id]` for the card's QR: needs a `public_results` view
-  exposing only type + traits + message (no email) — add in a new migration.
-- Extra question "Where should HCI conferences go next?" exists in Figma (27:490)
-  with no axis tags; left out of the storyline for now.
+Attendees reach the game from a QR code, so a URL with no install step wins.
+The app ships a web manifest so it is installable to the home screen; the
+same build can be wrapped with Capacitor later if a store listing is wanted.

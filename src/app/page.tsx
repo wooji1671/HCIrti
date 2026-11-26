@@ -5,23 +5,48 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { START } from "@/content/layout";
-import { upsertProfile } from "@/lib/sync";
+import { isSupabaseConfigured } from "@/lib/env";
+import { login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
-/** Figma frame "0": blurred lab, logo, hero, name pill, START. */
+const MIN_PASSWORD = 4;
+
+/**
+ * Figma frame "0": blurred lab, logo, hero, name + password, START.
+ * Name + password is the player's account: the same pair resumes the same
+ * progress on any device.
+ */
 export default function StartPage() {
   const router = useRouter();
-  const { name, setName, start } = useGame();
-  const [draft, setDraft] = useState(name);
-  const ready = draft.trim().length > 0;
+  const g = useGame();
+  const [name, setName] = useState(g.name);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = name.trim().length > 0 && password.length >= MIN_PASSWORD && !busy;
 
-  function onStart(e: React.FormEvent) {
+  async function onStart(e: React.FormEvent) {
     e.preventDefault();
     if (!ready) return;
-    const trimmed = draft.trim();
-    setName(trimmed);
-    start();
-    void upsertProfile(trimmed);
+    setBusy(true);
+    setError(null);
+    const trimmed = name.trim();
+    const result = await login(trimmed, password);
+    if (result.status === "error") {
+      setBusy(false);
+      setError("Couldn't reach the server. Please try again.");
+      console.warn("[login]", result.message);
+      return;
+    }
+    if (result.status === "ok") {
+      const a = result.account;
+      g.setAccount({ name: a.name, accountId: a.account_id, token: a.token });
+      g.start({ currentSceneId: a.current_scene_id, answers: a.answers ?? {} });
+    } else {
+      // No server configured: play locally.
+      g.setAccount({ name: trimmed, accountId: null, token: null });
+      g.start();
+    }
     router.push("/play");
   }
 
@@ -39,30 +64,66 @@ export default function StartPage() {
         <At {...START.hero}>
           <Image src="/start-hero.png" alt="" width={642} height={702} className="pixel h-full w-full" priority />
         </At>
-        <At {...START.namePill}>
-          <Image src="/ui/name_pill.png" alt="" width={424} height={98} className="pixel h-full w-full" />
-          <label className="absolute inset-0">
-            <span className="sr-only">Your name</span>
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="enter your name"
-              maxLength={24}
-              autoComplete="name"
-              enterKeyHint="go"
-              className="font-silk h-full w-full bg-transparent px-5 text-center text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] outline-none placeholder:text-[#545454]"
-            />
-          </label>
-        </At>
+
+        <Field box={START.namePill} asset="name_pill">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="enter your name"
+            maxLength={40}
+            autoComplete="username"
+            enterKeyHint="next"
+            aria-label="Your name"
+            className={inputClass}
+          />
+        </Field>
+        <Field box={START.passwordPill} asset="password_pill">
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="your Password"
+            minLength={MIN_PASSWORD}
+            maxLength={64}
+            autoComplete="current-password"
+            enterKeyHint="go"
+            aria-label="Your password"
+            className={inputClass}
+          />
+        </Field>
+
+        {error && (
+          <At x={26} y={752} w={350} className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#ffb4b4]">
+            {error}
+          </At>
+        )}
+        {!isSupabaseConfigured && (
+          <At x={26} y={752} w={350} className="font-jersey25 text-center text-[14px] leading-[1.3] text-white/60">
+            offline mode: progress is kept on this device only
+          </At>
+        )}
+
         <button
           type="submit"
           disabled={!ready}
           className="font-silk absolute cursor-pointer text-[32px] leading-none text-white transition-opacity disabled:cursor-default disabled:opacity-40"
           style={{ left: START.start.x - 10, top: START.start.y - 10, padding: 10 }}
         >
-          START
+          {busy ? "..." : "START"}
         </button>
       </form>
     </Stage>
+  );
+}
+
+const inputClass =
+  "font-silk h-full w-full bg-transparent px-5 text-center text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] outline-none placeholder:text-[#545454]";
+
+function Field({ box, asset, children }: { box: { x: number; y: number; w: number; h: number }; asset: string; children: React.ReactNode }) {
+  return (
+    <At {...box}>
+      <Image src={`/ui/${asset}.png`} alt="" width={424} height={98} className="pixel h-full w-full" />
+      <div className="absolute inset-0">{children}</div>
+    </At>
   );
 }
