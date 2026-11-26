@@ -51,3 +51,37 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+
+/* Entrance animations ------------------------------------------------------ */
+
+/* Speech bubbles pop in from their anchor (see --pop-origin), text follows. */
+.pop-in {
+  animation: pop-in 240ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  transform-origin: var(--pop-origin, 50% 100%);
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.fade-in-late {
+  animation: fade-in 180ms ease-out both;
+  animation-delay: 120ms;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Choice pills rise in one after another (see --rise-delay). */
+.rise-in {
+  animation: rise-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-in, .fade-in-late, .rise-in { animation: none; }
+}

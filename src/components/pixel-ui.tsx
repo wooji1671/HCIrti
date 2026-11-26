@@ -13,11 +13,18 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
   const { art, text } = spec;
   return (
     <>
-      <At x={art.x} y={art.y} w={art.w} h={art.h} style={spec.flip ? { transform: "scaleX(-1)" } : undefined}>
+      <At
+        x={art.x}
+        y={art.y}
+        w={art.w}
+        h={art.h}
+        className="pop-in"
+        style={{ "--pop-origin": spec.origin ?? "50% 100%", ...(spec.flip ? { transform: "scaleX(-1)" } : {}) } as React.CSSProperties}
+      >
         <Image src={`/ui/${spec.asset}`} alt="" width={Math.round(art.w * 2)} height={Math.round(art.h * 2)} className={`h-full w-full ${spec.asset.endsWith(".png") ? "pixel" : ""}`} priority />
       </At>
       {spec.portrait && (
-        <At x={spec.portrait.x} y={spec.portrait.y} w={spec.portrait.w} h={spec.portrait.h}>
+        <At x={spec.portrait.x} y={spec.portrait.y} w={spec.portrait.w} h={spec.portrait.h} className="pop-in" style={{ "--pop-origin": "50% 100%" } as React.CSSProperties}>
           <Image src={`/sprites/${spec.portrait.asset}.png`} alt="" width={400} height={355} className="pixel h-full w-full object-contain" />
         </At>
       )}
@@ -25,7 +32,7 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
         x={text.x}
         y={text.y}
         w={text.w}
-        className={`${FONT[spec.font]} text-[18px] tracking-[-0.2px] ${spec.wrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
+        className={`fade-in-late ${FONT[spec.font]} text-[18px] tracking-[-0.2px] ${spec.wrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
         style={{ color: spec.color, lineHeight: spec.lineHeight }}
       >
         {bubble.text}
@@ -112,8 +119,8 @@ export function Pills({
           type="button"
           onClick={() => onSelect(c.id)}
           aria-pressed={selected === c.id}
-          className={`absolute cursor-pointer transition-transform active:translate-y-[2px] ${selected === c.id ? "brightness-95" : ""}`}
-          style={{ left: p.x, top: ys[i], width: p.w, height: p.h }}
+          className={`rise-in absolute cursor-pointer active:translate-y-[2px] ${selected === c.id ? "brightness-95" : ""}`}
+          style={{ left: p.x, top: ys[i], width: p.w, height: p.h, "--rise-delay": `${i * 70}ms` } as React.CSSProperties}
         >
           <Image src={`/ui/pill_${colors[i]}_${height}.png`} alt="" width={p.w * 2} height={p.h * 2} className="pixel absolute inset-0 h-full w-full" priority />
           <span

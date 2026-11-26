@@ -39,6 +39,12 @@ describe("scenario integrity", () => {
     expect(nextScreenId(SCENARIO[SCENARIO.length - 1].id)).toBeNull();
   });
 
+  it("fades out of 6-0 and into 6-1 (time passes)", () => {
+    expect(SCENARIO.find((s) => s.id === "6-0a")?.exit).toBe("fade");
+    expect(SCENARIO.find((s) => s.id === "6-1")?.enter).toBe("fade");
+    expect(nextScreenId("6-0a")).toBe("6-1");
+  });
+
   it("has unique question ids and one entry per built question", () => {
     const qids = SCENARIO.filter((s) => s.advance === "choice").map((s) => s.questionId);
     expect(new Set(qids).size).toBe(qids.length);

@@ -11,6 +11,8 @@ import { useGame } from "@/store/game";
 
 /** Dip-to-black halves: `exit: "fade"` darkens over FADE_MS, `enter: "fade"` clears over FADE_MS. */
 const FADE_MS = 500;
+/** How long the screen stays black between the two halves (reads as time passing). */
+const HOLD_MS = 450;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -58,7 +60,7 @@ export default function PlayPage() {
 
     if (screen.exit === "fade") {
       setFade("out");
-      setTimeout(go, FADE_MS);
+      setTimeout(go, FADE_MS + HOLD_MS);
     } else {
       go();
     }
@@ -84,8 +86,8 @@ export default function PlayPage() {
       <SceneBackground name={screen.background} />
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
-      {screen.bubbles?.map((b, i) => (
-        <SpeechBubble key={`${screen.id}-${i}`} bubble={b} />
+      {screen.bubbles?.map((b) => (
+        <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
       ))}
       {screen.sfx && <RingRing />}
       {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}

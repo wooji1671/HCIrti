@@ -28,6 +28,8 @@ export interface BubbleSpec {
   wrap?: boolean;
   /** Portrait drawn next to the bubble (e.g. the caller), under /public/sprites. */
   portrait?: { asset: string } & Rect;
+  /** Where the pop-in animation grows from (CSS transform-origin), i.e. the tail. */
+  origin?: string;
 }
 
 const LIGHT = { font: "jersey20", color: "#798ea5", lineHeight: 1.3 } as const;
@@ -35,15 +37,15 @@ const DARK = { font: "jersey20", color: "#ffffff", lineHeight: 1.3 } as const;
 
 export const BUBBLES = {
   /** 2-1 / 2-2: the labmate. */
-  "lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 177, w: 306, h: 174 }, text: { x: 76, y: 204, w: 263, h: 92 }, wrap: true },
+  "lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 177, w: 306, h: 174 }, text: { x: 76, y: 204, w: 263, h: 92 }, wrap: true, origin: "68% 100%" },
   /** 3-2 / 3-3: junior A. */
-  "junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 177, w: 185, h: 150 }, text: { x: 216, y: 205, w: 147, h: 46 } },
+  "junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 177, w: 185, h: 150 }, text: { x: 216, y: 205, w: 147, h: 46 }, origin: "45% 100%" },
   /** 3-2 / 3-3: junior B ("Me too!!"). */
-  "junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 295, w: 106, h: 73 }, text: { x: 195, y: 310, w: 53, h: 23 } },
+  "junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 295, w: 106, h: 73 }, text: { x: 195, y: 310, w: 53, h: 23 }, origin: "30% 100%" },
   /** 4-1, 5-1, 6-1: the player's thoughts at the desk ("Rectangle 17", 274×132). */
-  "desk-dark": { ...DARK, asset: "bubble_dark_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 } },
+  "desk-dark": { ...DARK, asset: "bubble_dark_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, origin: "50% 100%" },
   /** 8-1: the shorter thought bubble (274×114). */
-  "desk-dark-short": { ...DARK, asset: "bubble_dark_114.svg", art: { x: 33 - 8.4, y: 156 - 8.4, w: 274 + 16.8, h: 114 + 16.8 }, text: { x: 57, y: 187, w: 242, h: 46 } },
+  "desk-dark-short": { ...DARK, asset: "bubble_dark_114.svg", art: { x: 33 - 8.4, y: 156 - 8.4, w: 274 + 16.8, h: 114 + 16.8 }, text: { x: 57, y: 187, w: 242, h: 46 }, origin: "50% 100%" },
   /** 7-1 / 7-2: the caller ("Union" 184×259.5 at 186,137 + image 90). */
   call: {
     font: "jersey25",
@@ -53,6 +55,7 @@ export const BUBBLES = {
     art: { x: 186 - 8.4, y: 137 - 8.4, w: 200.8, h: 276.3 },
     text: { x: 202, y: 181, w: 157, h: 66 },
     portrait: { asset: "caller", x: 293, y: 127, w: 102, h: 92 },
+    origin: "45% 100%",
   },
 } satisfies Record<string, BubbleSpec>;
 

@@ -11,9 +11,11 @@ import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout
  *   - `auto`:   no button; moves on after `durationMs`
  *
  * Transitions between screens:
- *   - default: cross-fade of the background (frames named "(transition)")
+ *   - default: cross-fade of the background (bare "(transition)" frames are
+ *     `auto` beats)
  *   - `exit: "fade"` on the screen being left: dip to black ("(fadeout)")
  *   - `enter: "fade"` on the screen arriving: fade up from black ("(fadein)")
+ *   - both together = a chapter break that reads as time passing
  *
  * Screen ids, question ids and choice ids are persisted (localStorage + DB):
  * never rename them, only add new ones.
@@ -151,10 +153,10 @@ export const SCENARIO: readonly Screen[] = [
     ] },
 
   // 6 · AI stole my idea
-  { id: "6-0a", figma: "6-0", background: "desk_happy", advance: "next",
+  // 6-0 → 6-1: time passes (fade out, fade in), per the designer.
+  { id: "6-0a", figma: "6-0", background: "desk_happy", advance: "next", exit: "fade",
     caption: "this could be an exciting new direction.\nlet’s see where it takes me!" },
-  { id: "6-0b", figma: "6-0 (transition)", background: "desk_happy", advance: "auto", durationMs: BEAT },
-  { id: "6-1", figma: "6-1", background: "desk_frustrated", advance: "next",
+  { id: "6-1", figma: "6-0 (transition) / 6-1", background: "desk_frustrated", advance: "next", enter: "fade",
     bubbles: [{ preset: "desk-dark", text: aiPrompt }] },
   { id: "6-2", figma: "6-2", background: "desk_frustrated", advance: "choice", questionId: "q-ai",
     bubbles: [{ preset: "desk-dark", text: aiPrompt }],

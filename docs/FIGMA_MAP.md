@@ -19,7 +19,7 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 4-2   | `53:44147` | `4-2`     | choice  | 2 pills at 632/715                                  |
 | 5-0 (transition) | `53:49453` | `5-0` | auto | cross-fade beat                                   |
 | 5-1 / 5-2 | `48:12584` / `53:45916` | `5-1`, `5-2` | NEXT, choice |                              |
-| 6-0 / 6-0 (transition) | `53:47678` / `53:47682` | `6-0a`, `6-0b` | NEXT, auto |               |
+| 6-0 / 6-0 (transition) | `53:47678` / `53:47682` | `6-0a`     | NEXT    | fades out; 6-1 fades in (time passes)             |
 | 6-1 / 6-2 | `48:14346` / `53:47691` | `6-1`, `6-2` | NEXT, choice |                              |
 | 7-0   | `48:16108` | `7-0`     | NEXT    | "Ring ring!"                                        |
 | 7-1 / 7-2 | `61:161` / `48:156` | `7-1`, `7-2` | NEXT, choice | caller bubble (SVG) + portrait  |
