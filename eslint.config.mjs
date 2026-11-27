@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright check scripts (CommonJS, run with node directly)
+    "scripts/e2e/**",
   ]),
 ]);
 
