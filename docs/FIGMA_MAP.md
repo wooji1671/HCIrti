@@ -54,6 +54,15 @@ Silkscreen 16 `#545454` field placeholders; Silkscreen 32 white START).
 | Labmate bubble       | Pixelated Union 306×174   | `ui/bubble_306x174.png`            |
 | Pills (50px)         | Pixelated Group 5/9/6/10  | `ui/pill_{orange,pink,blue,green}_50.png` |
 
+Scene fills that Figma crops (image fill scaled and offset inside the frame)
+are pre-composed into `public/scenes/*.png` at 2× (804×1748), exactly as the
+frame shows them: `lab_walk` (frames 1, 3-0) 121.05 % at (−10.28 %, −10.53 %),
+`lab_colleague` (2-1, 2-2) 108.47 % at (−4.23 %, −8.47 %), `lab_juniors`
+(3-1 … 3-3) 108.12 % at (−1.33 %, −8.12 %); `lab_phone_call` (7-3) is
+likewise pre-composited. All other scenes fill the frame at 100 %. Check the
+fill transform with `get_design_context` on the image node whenever a scene
+changes.
+
 Exports come from the Figma MCP `download_assets` tool; PNG exports of the
 pixel groups fill the bounding box with white, which is keyed out from the
 image border inwards.

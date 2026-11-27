@@ -25,6 +25,10 @@ See §4.
   nodes for font/colour) before matching a layout, and compare 1:1 with
   `scripts/e2e/*-1to1.cjs` overlaid on a frame screenshot. Twice we shipped a
   layout from a stale read.
+- **Scene crops**: some frames scale/offset their background image inside the
+  frame; the game draws scenes at 100 %, so those scenes are pre-composed with
+  the crop (see "Scene fills" in `docs/FIGMA_MAP.md`). Compare against the
+  frame render from `download_assets` before shipping a new scene.
 - **Copy is verbatim and English only.** Labels like "Solution",
   "Who Do You Talk To? - in/outside of HCI" came from the frame, not from us.
 - **Avatars**: `public/avatars/<code>.png` are cut out of the sheet
