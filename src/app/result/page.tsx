@@ -84,8 +84,8 @@ export default function ResultPage() {
         {type.name}
       </At>
 
-      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} priority />
-      <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px]">
+      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} priority />
+      <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap">
         <Highlighted text={type.description} phrases={type.highlights} />
       </At>
 
@@ -99,10 +99,10 @@ export default function ResultPage() {
       <At {...R.complementTitle} className="font-jersey25 text-purple text-center text-[20px] leading-[1.5] tracking-[-0.2px]">
         Find Your Complementary HCIrti !
       </At>
-      <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60">
+      <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
         {complement.description}
       </At>
-      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} />
+      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} room={R.avatarRoom.complement} inset={R.avatarInset.complement} />
       <At {...R.complementCode} className="font-press text-purple text-center text-[22px] leading-[1.5] tracking-[-0.2px]">
         {complement.code}
       </At>
@@ -149,7 +149,7 @@ export default function ResultPage() {
   );
 }
 
-/** Description with the Figma-highlighted phrases in purple (#5d359d). */
+/** Description with the Figma-highlighted phrases in purple. */
 function Highlighted({ text, phrases }: { text: string; phrases: readonly string[] }) {
   if (phrases.length === 0) return <>{text}</>;
   const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
@@ -157,7 +157,7 @@ function Highlighted({ text, phrases }: { text: string; phrases: readonly string
     <>
       {text.split(pattern).map((part, i) =>
         phrases.includes(part) ? (
-          <span key={i} className="text-[#5d359d]">
+          <span key={i} className="text-purple">
             {part}
           </span>
         ) : (
@@ -168,12 +168,17 @@ function Highlighted({ text, phrases }: { text: string; phrases: readonly string
   );
 }
 
-/** A character cut-out drawn at one fixed scale (same for all 16 types), bottom-centred in its slot. */
-function Avatar({ type, box, scale, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; priority?: boolean }) {
-  const w = Math.round(type.avatarSize.w * scale);
-  const h = Math.round(type.avatarSize.h * scale);
+/**
+ * A character cut-out drawn at one fixed scale (same for all 16 types),
+ * bottom-centred in its slot; it may overflow upward by `room`, beyond that
+ * it is shrunk to fit.
+ */
+function Avatar({ type, box, scale, room, inset, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; room: number; inset: number; priority?: boolean }) {
+  const s = Math.min(scale, (box.h - inset + room) / type.avatarSize.h);
+  const w = Math.round(type.avatarSize.w * s);
+  const h = Math.round(type.avatarSize.h * s);
   return (
-    <At {...box} className="flex items-end justify-center overflow-visible">
+    <At {...box} className="flex items-end justify-center overflow-visible" style={{ paddingBottom: inset }}>
       <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="pixel block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />
     </At>
   );
@@ -210,10 +215,10 @@ function AxisRow({ score, index }: { score: AxisScore; index: number }) {
       <At x={L.bar.x} y={L.label.y} w={L.bar.w} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e] whitespace-nowrap">
         {axis.question}
       </At>
-      <At x={L.left.x} y={L.left.y} w={84} className={`font-jersey25 text-ink-soft text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "" : "opacity-80"}`}>
+      <At x={L.left.x} y={L.left.y} w={84} className={`font-jersey25 text-ink-soft text-[20px] leading-[1.5] tracking-[-0.22px] whitespace-nowrap ${leftWins ? "" : "opacity-80"}`}>
         {axis.left.label}
       </At>
-      <At x={L.right.x - 84} y={L.right.y} w={84} className={`font-jersey25 text-ink-soft text-right text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "opacity-80" : ""}`}>
+      <At x={L.right.x - 84} y={L.right.y} w={84} className={`font-jersey25 text-ink-soft text-right text-[20px] leading-[1.5] tracking-[-0.22px] whitespace-nowrap ${leftWins ? "opacity-80" : ""}`}>
         {axis.right.label}
       </At>
       <At
@@ -244,11 +249,11 @@ function StatCard({ stat }: { stat: TypeStat }) {
   return (
     <div className="relative shrink-0" style={{ width: R.cards.w, height: R.cards.h }}>
       <Image src="/ui/card_135x180.png" alt="" width={270} height={360} className="pixel absolute inset-0 h-full w-full" />
-      <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} />
+      <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} room={R.avatarRoom.card} inset={R.avatarInset.card} />
       <At x={C.code.x} y={C.code.y} className="font-press text-purple text-[16px] leading-[1.5] tracking-[-0.2px]">
         {stat.code}
       </At>
-      <At x={C.pct.x} y={C.pct.y} className="font-jersey25 text-[16px] leading-[1.5] tracking-[-0.2px] text-[#853c84]">
+      <At x={C.pct.x} y={C.pct.y} className="font-jersey25 text-[16px] leading-[1.5] tracking-[-0.2px] text-[#8f92ad]">
         {Math.round(stat.share * 100)}%
       </At>
       <At x={C.name.x} y={C.name.y} w={C.name.w} className="font-jersey25 text-ink truncate text-[16px] leading-[1.5] tracking-[-0.2px]">

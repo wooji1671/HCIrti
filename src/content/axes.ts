@@ -44,7 +44,7 @@ export const AXES: readonly AxisDef[] = [
     question: "What do you aim to create?",
     left: {
       pole: "S",
-      label: "Solve",
+      label: "Solution",
       description: "Aims to actually solve the problem.",
     },
     right: {
@@ -71,7 +71,7 @@ export const AXES: readonly AxisDef[] = [
   {
     id: "community",
     position: 3,
-    question: "Who do you talk to? (in/outside of HCI)",
+    question: "Who Do You Talk To? - in/outside of HCI",
     left: {
       pole: "X",
       label: "eXternal",

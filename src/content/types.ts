@@ -13,7 +13,8 @@ export interface TypeDef {
   name: string;
   description: string;
   /** Phrases of `description` drawn in purple on the result screen (Figma
-   *  15-Result colours the words that explain the type's poles). */
+   *  15-Result colours the words that explain the type's poles). The
+   *  description may hold "\n" where the Figma text breaks lines. */
   highlights: readonly string[];
   /** Cut-out character under /public/avatars (transparent PNG from the sheet). */
   avatar: string;
@@ -54,7 +55,7 @@ const t = (code: TypeCode, name: string, description: string, highlights: readon
 
 export const TYPES: Record<TypeCode, TypeDef> = {
   TSVN: t("TSVN", "Precision Engineer", "An HCI researcher who pushes existing technologies further and proves their improvements through experiments."),
-  TSVX: t("TSVX", "Tech Integrator", "An HCI researcher who brings technologies from other fields into new systems and proves their performance with metrics.", ["brings technologies from other fields", "proves"]),
+  TSVX: t("TSVX", "Tech Integrator", "An HCI researcher \nwho brings technologies from other fields \ninto new systems and proves their performance with metrics.", ["brings technologies from other fields", "proves"]),
   TSIN: t("TSIN", "Technology Craftsman", "An HCI researcher who carefully shapes technology around human needs, guided by a deep understanding of HCI values."),
   TSIX: t("TSIX", "Crossover Maker", "An HCI researcher who combines ideas from different fields to create new tools and explore their value."),
   TQVN: t("TQVN", "Theory Examiner", "An HCI researcher who revisits established theories through experiments and challenges the community with the findings."),

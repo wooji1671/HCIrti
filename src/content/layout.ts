@@ -120,25 +120,29 @@ export const RESULT = {
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
-  avatar: { x: 20, y: 176, w: 182, h: 186 },
-  /** Sheet-pixel → frame-pixel scale per slot, measured on the Figma frame
-   *  (TSVX 227px tall renders 171px in the main slot; PQIN 209px → 144px in the
-   *  complement slot; TSVX → 96px on a stats card) and eased so the tallest
-   *  cut-out (283px) clears the text above. Bottom-centred, may overflow upward. */
-  avatarScale: { main: 0.72, complement: 0.6, card: 0.43 },
-  description: { x: 203, y: 191, w: 190, h: 162 },
-  /** One row per axis, in AXES order: question label, 10-cell bar, pole names
-   *  (left label x20; right label right-aligned to x382). */
+  avatar: { x: 15, y: 176, w: 182, h: 186 },
+  /** Sheet-pixel → frame-pixel scale per slot, measured on the Figma frame:
+   *  TSVX (227px tall) renders 171px in the main slot, PQIN (209px) 144px in
+   *  the complement slot, TSVX 96px on a stats card. Avatars are bottom-centred
+   *  and may overflow their slot upward by `room`; a cut-out taller than that
+   *  (the four ~280px ones) is shrunk to fit so it never touches the text above. */
+  avatarScale: { main: 0.75, complement: 0.69, card: 0.42 },
+  avatarRoom: { main: 30, complement: 16, card: 20 },
+  /** Gap between the character's feet and the slot bottom in the Figma frame. */
+  avatarInset: { main: 9, complement: 9, card: 5 },
+  description: { x: 198, y: 191, w: 190, h: 162 },
+  /** One row per axis, in AXES order: VT323 question centred over the bar,
+   *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */
   axes: [
-    { label: { y: 411 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
+    { label: { y: 415 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
     { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 505 }, right: { x: 382, y: 500 } },
-    { label: { y: 535 }, bar: { x: 108, y: 560, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
-    { label: { y: 599 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
+    { label: { y: 538 }, bar: { x: 108, y: 560, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
+    { label: { y: 598 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
   ],
   /** 10 cells of 12×18 at bar.x+14+i·16, bar.y+6: five per pole, one per vote. */
   cell: { dx: 14, dy: 6, w: 12, h: 18, step: 16, count: 10 },
-  cardButton: { x: 69, y: 710, w: 270, h: 65 },
-  explainButton: { x: 69, y: 803, w: 270, h: 65 },
+  cardButton: { x: 66, y: 710, w: 270, h: 65 },
+  explainButton: { x: 66, y: 803, w: 270, h: 65 },
   complementTitle: { x: 0, y: 935, w: 402, h: 30 },
   complementDescription: { x: 24, y: 989, w: 190, h: 162 },
   complementAvatar: { x: 234, y: 973, w: 145, h: 158 },
@@ -148,8 +152,8 @@ export const RESULT = {
   card: { avatar: { x: 17, y: 20, w: 102, h: 104 }, code: { x: 20, y: 128 }, pct: { x: 90, y: 129 }, name: { x: 22, y: 148, w: 93 } },
   /** "N people at CHI 2027 / have discovered their type!" (two centred lines). */
   statsTotal: { x: 0, y: 1451, w: 402, h: 42 },
-  shareButton: { x: 69, y: 1538, w: 270, h: 65 },
-  againButton: { x: 69, y: 1631, w: 270, h: 65 },
+  shareButton: { x: 66, y: 1538, w: 270, h: 65 },
+  againButton: { x: 66, y: 1631, w: 270, h: 65 },
 } as const;
 
 /** Axis cell colours, in AXES order (T/P, S/Q, V/I, X/N). */
