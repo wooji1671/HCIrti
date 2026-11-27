@@ -25,8 +25,8 @@ import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout
 export const TOTAL_QUESTIONS = 11;
 
 const BEAT = 1400; // ms for a "(transition)" screen: the scene alone, no text
-/** Figma 10-0 (transition): lavender at 80 % over the scene, a soft "moving on" between places. */
-const LAVENDER_WASH = "rgba(195, 190, 227, 0.8)";
+/** Figma 10-0 (transition) colour, used opaque: the screen turns lavender while the scene changes underneath. */
+const LAVENDER_WASH = "rgb(195, 190, 227)";
 const LINGER = 3000; // ms for a caption with no NEXT button
 
 export interface Choice {
@@ -222,7 +222,7 @@ export const SCENARIO: readonly Screen[] = [
     caption: "So much to see! Where should I start?", captionStyle: "silk-black" },
 
   // 10 · The poster session
-  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: BEAT, wash: LAVENDER_WASH },
+  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: 900, wash: LAVENDER_WASH },
   { id: "10-1", figma: "10-1", background: "chi_posters", advance: "next", bubbles: [posterBubble] },
   // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
   { id: "10-2", figma: "10-2", background: "chi_posters", advance: "choice", questionId: "q-poster",

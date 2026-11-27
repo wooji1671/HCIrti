@@ -15,9 +15,11 @@ import { useGame, useHydrated } from "@/store/game";
 const FADE_MS = 500;
 /** How long the screen stays black between the two halves (reads as time passing). */
 const HOLD_MS = 450;
-/** Wash tint (screen.wash): eases in over WASH_IN_MS, and out slowly enough that the scene cross-fade underneath stays hidden. */
-const WASH_IN_MS = 600;
-const WASH_OUT_MS = 800;
+/** Wash (screen.wash): the screen floods with colour fast, holds while the scene
+ *  cross-fades underneath (SceneBackground takes 450 ms), then clears. */
+const WASH_IN_MS = 300;
+const WASH_HOLD_MS = 450;
+const WASH_OUT_MS = 550;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -27,10 +29,14 @@ export default function PlayPage() {
     screen && screen.advance !== "loading" && screen.enter === "fade" ? "in" : "none",
   );
   const busy = useRef(false);
-  // Keep the last wash colour so the overlay can fade out in it after the screen changes.
+  // Keep the last wash colour so the overlay can fade out in it after the screen changes,
+  // and remember which screen washed so the next one delays its entrances until it clears.
   const [washColor, setWashColor] = useState<string | null>(null);
+  const [washedId, setWashedId] = useState<string | null>(null);
   const wash = screen && screen.advance !== "loading" ? screen.wash : undefined;
   if (wash && wash !== washColor) setWashColor(wash);
+  if (wash && screen && washedId !== screen.id) setWashedId(screen.id);
+  const afterWash = !wash && !!screen && washedId !== null && nextScreenId(washedId) === screen.id;
 
   // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
   const hydrated = useHydrated();
@@ -114,7 +120,9 @@ export default function PlayPage() {
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
       {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
-      <div style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : 0}ms` } as React.CSSProperties}>
+      <div
+        style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : afterWash ? WASH_HOLD_MS + WASH_OUT_MS / 2 : 0}ms` } as React.CSSProperties}
+      >
         {screen.bubbles?.map((b) => (
           <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
         ))}
@@ -134,7 +142,7 @@ export default function PlayPage() {
       </div>
       {screen.advance === "next" && interactive && <NextButton onClick={advance} />}
 
-      {/* Figma 10-0 "Rectangle 50": a lavender wash while moving between places */}
+      {/* Figma 10-0 "Rectangle 50": the screen turns lavender while moving between places */}
       {/* Always mounted, so the first wash fades in instead of popping. */}
       <div
         className="pointer-events-none absolute"
@@ -144,7 +152,8 @@ export default function PlayPage() {
           opacity: wash ? 1 : 0,
           transitionProperty: "opacity",
           transitionDuration: `${wash ? WASH_IN_MS : WASH_OUT_MS}ms`,
-          transitionTimingFunction: wash ? "ease-out" : "cubic-bezier(0.6, 0, 0.8, 0.4)",
+          transitionDelay: `${wash ? 0 : WASH_HOLD_MS}ms`,
+          transitionTimingFunction: wash ? "ease-out" : "ease-in-out",
         }}
       />
 

@@ -42,8 +42,9 @@ See §4.
   (`scoring.test.ts` checks all 65,536 combinations). Documented in Figma
   Flow → "채점 로직" (section `84:150`, which we created). Keep both in sync.
 - **Transitions**: `enter`/`exit: "fade"` = dip to black; bare `auto` beats
-  cross-fade; `wash` (10-0 and the code-only 10-3) lays the Figma lavender
-  over the scene and fades it out slowly as the next scene arrives.
+  cross-fade; `wash` (10-0 and the code-only 10-3) floods the screen with
+  opaque Figma lavender in 0.3 s, holds while the scene swaps underneath,
+  then clears (the owner wants the screen to turn fully purple, not a tint).
 - **Result screen feedback** (share / coming soon) swaps the button's own
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set

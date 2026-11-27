@@ -27,7 +27,7 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 8-1 / 8-2 | `75:7203` / `75:4485` | `8-1`, `8-2` | NEXT, choice | short thought bubble; dinner question |
 | 8-3   | `75:9925`  | `8-3`     | NEXT    | caption, then fade out (9-0 fadeout)                |
 | 9-0 (fadein) / 9-1 / 9-2 | `62:2898` / `48:16113` / `62:2908` | `9-1`, `9-2` | NEXT | fade in; black captions |
-| 10-0 (transition) / 10-1 / 10-2 | `62:2912` / `75:13543` / `75:9930` | `10-0`, `10-1`, `10-2` | auto, NEXT, choice | 10-0 = lavender wash rgba(195,190,227,0.8) over the arrival scene (`wash`), fades out as the posters arrive; poster bubble (mirrored); poster question, 4 pills at 597/656/715/774 |
+| 10-0 (transition) / 10-1 / 10-2 | `62:2912` / `75:13543` / `75:9930` | `10-0`, `10-1`, `10-2` | auto, NEXT, choice | 10-0 = the screen floods opaque lavender rgb(195,190,227) (Figma colour, `wash`), the scene changes under it, then it clears; poster bubble (mirrored); poster question, 4 pills at 597/656/715/774 |
 | (code only) | — | `10-3` | auto | same lavender wash between 10-2 and 11-1 (two shots of one hall; a plain cross-fade ghosts the characters) |
 | 11-1 / 11-2 | `48:16116` / `62:2920` | `11-1`, `11-2` | NEXT, choice | 2 pills at 632/715 |
 | 12-0 (transition) / 12-0 / "10-1" / "10-2" (x=5639) | `62:5581` / `62:13497` / `48:18774` / `62:9540` | `12-0a`, `12-0b`, `12-1`, `12-2` | auto, NEXT, NEXT, choice | reception; table question, 4 pills at 557/616/675/734 |
