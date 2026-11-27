@@ -6,7 +6,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { SceneBackground } from "@/components/SceneBackground";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
-import { FIRST_SCREEN_ID, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
+import { FIRST_SCREEN_ID, RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -17,9 +17,9 @@ const FADE_MS = 500;
 const HOLD_MS = 450;
 /** Wash (screen.wash): the screen floods with colour fast, holds while the scene
  *  cross-fades underneath (SceneBackground takes 450 ms), then clears. */
-const WASH_IN_MS = 300;
-const WASH_HOLD_MS = 450;
-const WASH_OUT_MS = 550;
+const WASH_IN_MS = 200;
+const WASH_HOLD_MS = 300;
+const WASH_OUT_MS = 370;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -48,7 +48,12 @@ export default function PlayPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (!g.name) router.replace("/");
-    else if (!screen) g.start();
+    else if (!screen) {
+      // A save that stopped on a screen since removed resumes where that screen led; anything else restarts.
+      const moved = RETIRED_SCREENS[g.currentSceneId];
+      if (moved) g.goTo(moved);
+      else g.start();
+    }
   }, [hydrated, g, g.name, screen, router]);
 
   const advance = useCallback(() => {

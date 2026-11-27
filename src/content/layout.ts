@@ -128,13 +128,15 @@ export const RESULT = {
    *  (the four ~280px ones) is shrunk to fit so it never touches the text above. */
   avatarScale: { main: 0.75, complement: 0.69, card: 0.42 },
   /** The complement slot sits right under its title, so no overflow there. */
-  avatarRoom: { main: 30, complement: 0, card: 20 },
+  /** Complement: −16 keeps the character's top at or below the description's
+   *  top (y989), so it never crowds the "Find Your Complementary" title. */
+  avatarRoom: { main: 30, complement: -16, card: 20 },
   /** Gap between the character's feet and the slot bottom in the Figma frame. */
-  avatarInset: { main: 9, complement: 9, card: 5 },
+  avatarInset: { main: 9, complement: 2, card: 5 },
   /** Widest an avatar may be drawn, so wide characters keep a gap to the text
    *  column beside them (main: ≥ 12px before the description at x198;
-   *  complement: never left of its slot, 20px after the text at x214). */
-  avatarMaxW: { main: 158, complement: 145, card: 118 },
+   *  complement: ≥ 25px after the description column, which ends at x214). */
+  avatarMaxW: { main: 158, complement: 135, card: 118 },
   /** Right edge 382 = the right pole labels' right edge; the block slides right so its longest line ends there. */
   description: { x: 198, y: 191, w: 184, h: 162 },
   /** The character and the description are both centred on this line: the centre
@@ -144,10 +146,11 @@ export const RESULT = {
   /** One row per axis, in AXES order: VT323 question centred over the bar,
    *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */
   axes: [
-    { label: { y: 415 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
-    { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 505 }, right: { x: 382, y: 500 } },
-    { label: { y: 538 }, bar: { x: 108, y: 560, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
-    { label: { y: 598 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
+    // Figma Group 63–67: the pole names sit on the same 30px line as their bar.
+    { label: { y: 415 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 437 }, right: { x: 382, y: 437 } },
+    { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 498 }, right: { x: 382, y: 498 } },
+    { label: { y: 537 }, bar: { x: 108, y: 559, w: 185, h: 30 }, left: { x: 20, y: 559 }, right: { x: 382, y: 559 } },
+    { label: { y: 598 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 620 }, right: { x: 382, y: 620 } },
   ],
   /** 10 cells of 12×18 at bar.x+14+i·16, bar.y+6: five per pole, one per vote. */
   cell: { dx: 14, dy: 6, w: 12, h: 18, step: 16, count: 10 },

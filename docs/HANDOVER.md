@@ -46,9 +46,11 @@ See §4.
   (`scoring.test.ts` checks all 65,536 combinations). Documented in Figma
   Flow → "채점 로직" (section `84:150`, which we created). Keep both in sync.
 - **Transitions**: `enter`/`exit: "fade"` = dip to black; bare `auto` beats
-  cross-fade; `wash` (10-0 and the code-only 10-3) floods the screen with
-  opaque Figma lavender in 0.3 s, holds while the scene swaps underneath,
-  then clears (the owner wants the screen to turn fully purple, not a tint).
+  cross-fade; `wash` (10-0 and 12-0 transition frames) floods the screen with
+  opaque Figma lavender in 0.2 s, holds while the scene swaps underneath,
+  then clears, about 1 s in all (the owner wants it fully purple and quick).
+  10-2 → 11-1 is a plain cross-fade. Removed screen ids go in
+  `RETIRED_SCREENS` so old saves resume instead of restarting.
 - **Result screen feedback** (share / coming soon) swaps the button's own
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
@@ -57,7 +59,9 @@ See §4.
   description's longest line ends exactly at x382, the right pole labels'
   edge (`EndsAt` measures and slides the ragged-right block; justifying it
   made ugly word gaps), and the character and the description are both
-  vertically centred on `RESULT.introCenterY` (272). Avatars are
+  vertically centred on `RESULT.introCenterY` (272). The complement character
+  is capped so its top never rises above the description's top (y989) and it
+  keeps ≥ 25 px from the text column. Pole names share the bar's 30 px line. Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
   text column.
 - **Back button**: `/play` and `/result` each push one guard history entry

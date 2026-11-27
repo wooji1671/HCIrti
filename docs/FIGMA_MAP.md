@@ -28,9 +28,8 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 8-3   | `75:9925`  | `8-3`     | NEXT    | caption, then fade out (9-0 fadeout)                |
 | 9-0 (fadein) / 9-1 / 9-2 | `62:2898` / `48:16113` / `62:2908` | `9-1`, `9-2` | NEXT | fade in; black captions |
 | 10-0 (transition) / 10-1 / 10-2 | `62:2912` / `75:13543` / `75:9930` | `10-0`, `10-1`, `10-2` | auto, NEXT, choice | 10-0 = the screen floods opaque lavender rgb(195,190,227) (Figma colour, `wash`), the scene changes under it, then it clears; poster bubble (mirrored); poster question, 4 pills at 597/656/715/774 |
-| (code only) | — | `10-3` | auto | same lavender wash between 10-2 and 11-1 (two shots of one hall; a plain cross-fade ghosts the characters) |
 | 11-1 / 11-2 | `48:16116` / `62:2920` | `11-1`, `11-2` | NEXT, choice | 2 pills at 632/715 |
-| 12-0 (transition) / 12-0 / "10-1" / "10-2" (x=5639) | `62:5581` / `62:13497` / `48:18774` / `62:9540` | `12-0a`, `12-0b`, `12-1`, `12-2` | auto, NEXT, NEXT, choice | reception; table question, 4 pills at 557/616/675/734 |
+| 12-0 (transition) / 12-0 / "10-1" / "10-2" (x=5639) | `62:5581` / `62:13497` / `48:18774` / `62:9540` | `12-0a`, `12-0b`, `12-1`, `12-2` | auto, NEXT, NEXT, choice | 12-0 (transition) = the same lavender wash as 10-0 (floods over the poster hall, clears on the reception); reception; table question, 4 pills at 557/616/675/734 |
 | 13-0 (transition) / 13-1 / 13-1 / 13-2 | `63:18473` / `63:20444` / `48:22731` / `63:14752` | `13-0`, `13-1a`, `13-1b`, `13-2` | auto, NEXT, auto, choice | then fade out (14-0 transition) |
 | 14-1 / 14-2 (loading) | `63:23128` / `63:23156` | `14-loading` | auto | computes + saves the result while the bar fills |
 | 15-Result | `48:26452` (402×1801) | route `/result` | — | type, avatar + description (purple highlights per type), 4 × 10-cell axis meters (one cell per vote, filled from the winning pole), Create Shareable Card / Result Explanation (coming soon), complement, CHI 2027 stats (all 16 types, share %, total players), share test link, Test again |

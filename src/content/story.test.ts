@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "@/content/axes";
-import { SCENARIO, lastChoiceId, nextScreenId, previousChoiceId, questionNumber } from "@/content/story";
+import { RETIRED_SCREENS, SCENARIO, lastChoiceId, nextScreenId, previousChoiceId, questionNumber } from "@/content/story";
 
 describe("scenario integrity", () => {
   it("has unique screen ids", () => {
@@ -51,19 +51,19 @@ describe("scenario integrity", () => {
     expect(previousChoiceId("3-0")).toBe("2-2");
     expect(previousChoiceId("3-3")).toBe("2-2");
     expect(previousChoiceId("4-1")).toBe("3-3");
-    expect(previousChoiceId("10-3")).toBe("10-2");
+    expect(previousChoiceId("11-1")).toBe("10-2");
     expect(previousChoiceId("14-loading")).toBe("13-2");
     expect(lastChoiceId()).toBe("13-2");
   });
 
-  it("washes to lavender on 10-0 and between 10-2 and 11-1", () => {
-    for (const id of ["10-0", "10-3"]) {
+  it("washes to lavender on the 10-0 and 12-0 transition frames; 10-2 cross-fades straight into 11-1", () => {
+    for (const id of ["10-0", "12-0a"]) {
       const s = SCENARIO.find((x) => x.id === id);
       expect(s && s.advance === "auto" && s.wash, id).toBeTruthy();
     }
-    expect(nextScreenId("10-2")).toBe("10-3");
-    expect(nextScreenId("10-3")).toBe("11-1");
-    expect(questionNumber("10-3")).toBe(8);
+    expect(nextScreenId("10-2")).toBe("11-1");
+    expect(RETIRED_SCREENS["10-3"]).toBe("11-1");
+    expect(SCENARIO.some((s) => s.id in RETIRED_SCREENS)).toBe(false);
   });
 
   it("fades out of 6-0 and into 6-1 (time passes)", () => {

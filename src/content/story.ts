@@ -27,6 +27,8 @@ export const TOTAL_QUESTIONS = 11;
 const BEAT = 1400; // ms for a "(transition)" screen: the scene alone, no text
 /** Figma 10-0 (transition) colour, used opaque: the screen turns lavender while the scene changes underneath. */
 const LAVENDER_WASH = "rgb(195, 190, 227)";
+/** How long a wash screen (10-0, 12-0) lasts, including its 200 ms flood-in. */
+const WASH_BEAT = 600;
 const LINGER = 3000; // ms for a caption with no NEXT button
 
 export interface Choice {
@@ -222,7 +224,7 @@ export const SCENARIO: readonly Screen[] = [
     caption: "So much to see! Where should I start?", captionStyle: "silk-black" },
 
   // 10 · The poster session
-  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: 900, wash: LAVENDER_WASH },
+  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: WASH_BEAT, wash: LAVENDER_WASH },
   { id: "10-1", figma: "10-1", background: "chi_posters", advance: "next", bubbles: [posterBubble] },
   // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
   { id: "10-2", figma: "10-2", background: "chi_posters", advance: "choice", questionId: "q-poster",
@@ -235,10 +237,6 @@ export const SCENARIO: readonly Screen[] = [
       { id: "pq", poles: ["P", "Q"], text: "\"It made me wonder what people really need.\"" },
     ] },
 
-  // Code-only beat: 10-2 and 11-1 are two shots of the same hall, so a straight
-  // cross-fade ghosts the characters; the 10-0 wash covers the move instead.
-  { id: "10-3", figma: "(wash between 10-2 and 11-1, as 10-0)", background: "chi_posters", advance: "auto", durationMs: 900, wash: LAVENDER_WASH },
-
   // 11 · A paper I hate
   { id: "11-1", figma: "11-1", background: "chi_poster2", advance: "next", bubbles: [badPaperBubble] },
   { id: "11-2", figma: "11-2", background: "chi_poster2", advance: "choice", questionId: "q-bad-paper",
@@ -250,7 +248,9 @@ export const SCENARIO: readonly Screen[] = [
     ] },
 
   // 12 · The reception (Figma names these frames 12-0, 10-1, 10-2)
-  { id: "12-0a", figma: "12-0 (transition)", background: "chi_crowd", advance: "auto", durationMs: BEAT },
+  // Figma 12-0 (transition) is the same lavender wash as 10-0; it floods over the
+  // poster hall and clears on the reception (the scene swaps under it).
+  { id: "12-0a", figma: "12-0 (transition)", background: "chi_poster2", advance: "auto", durationMs: WASH_BEAT, wash: LAVENDER_WASH },
   { id: "12-0b", figma: "12-0", background: "chi_crowd", advance: "next",
     caption: "Wow! The room is buzzing with researchers!", captionStyle: "silk-black" },
   { id: "12-1", figma: "10-1 (reception)", background: "chi_crowd", advance: "next", bubbles: [tableBubble] },
@@ -305,6 +305,11 @@ export function previousChoiceId(id: string): string | null {
   for (let i = screenIndex(id) - 1; i >= 0; i--) if (SCENARIO[i].advance === "choice") return SCENARIO[i].id;
   return null;
 }
+
+/** Screens removed from the story, mapped to where a save that stopped on them resumes. */
+export const RETIRED_SCREENS: Readonly<Record<string, string>> = {
+  "10-3": "11-1", // code-only wash between 10-2 and 11-1, dropped for a plain cross-fade
+};
 
 /** The last question screen (Back from the result returns here). */
 export function lastChoiceId(): string {
