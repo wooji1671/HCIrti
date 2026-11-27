@@ -57,9 +57,9 @@ export default function CardSettingsPage() {
       {/* Everything below the avatar flows; the Stage measures its height. */}
       <div className="absolute left-0 flex w-full flex-col" style={{ top: C.form.y, paddingLeft: C.form.x, paddingRight: C.form.x, paddingBottom: C.button.gapBelow }}>
         <div className="flex flex-col" style={{ gap: C.pill.gap }}>
-          <PillInput label="name" placeholder="type your name" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
-          <PillInput label="contact" placeholder="your e-mail or contact" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
-          <PillInput label="a little about me" placeholder="a one-line hello" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
+          <PillInput label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
+          <PillInput label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+          <PillInput label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
         </div>
 
         <Section title="my personality" hint="How would you describe yourself?" />
@@ -110,7 +110,7 @@ function PillInput({ label, placeholder, value, maxLength, onChange, ...rest }: 
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className="font-jersey25 text-ink-soft absolute inset-y-0 right-5 bg-transparent text-right text-[18px] leading-[1.5] tracking-[-0.2px] outline-none placeholder:text-[#545454]/50"
+        className="font-jersey25 text-ink-soft absolute inset-y-0 right-5 bg-transparent text-right text-[18px] leading-[1.5] tracking-[-0.2px] outline-none placeholder:text-[#8e8e8e]"
         style={{ left: label.length * 9 + 28, width: `calc(100% - ${label.length * 9 + 48}px)` }}
         {...rest}
       />
