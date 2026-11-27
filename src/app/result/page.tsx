@@ -92,8 +92,8 @@ export default function ResultPage() {
         {type.name}
       </At>
 
-      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} priority />
-      <EndsAt right={R.description.x + R.description.w} {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-line">
+      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} centerY={R.introCenterY} priority />
+      <EndsAt right={R.description.x + R.description.w} centerY={R.introCenterY} x={R.description.x} w={R.description.w} h={R.description.h} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-line">
         <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
       </EndsAt>
 
@@ -156,12 +156,13 @@ export default function ResultPage() {
 /**
  * A ragged-right text block whose longest line ends exactly at `right` (the
  * right pole labels' edge), so the description and the labels share one right
- * edge for every type. The block is measured once the fonts are in and slid
- * right by the unused width.
+ * edge for every type, and whose middle sits on `centerY` (shared with the
+ * character beside it). Measured once the fonts are in.
  */
-function EndsAt({ right, x, y, w, h, className, children }: { right: number; x: number; y: number; w: number; h: number; className: string; children: React.ReactNode }) {
+function EndsAt({ right, centerY, x, w, h, className, children }: { right: number; centerY: number; x: number; w: number; h: number; className: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState(0);
+  const [height, setHeight] = useState(h);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -176,6 +177,7 @@ function EndsAt({ right, x, y, w, h, className, children }: { right: number; x: 
       const k = box.width / el.offsetWidth || 1; // the Stage scales everything
       const used = (Math.max(...rects.map((r) => r.right)) - box.left) / k;
       setShift(Math.max(0, Math.floor(el.offsetWidth - used)));
+      setHeight(el.offsetHeight);
     };
     measure();
     void document.fonts?.ready.then(measure);
@@ -184,7 +186,7 @@ function EndsAt({ right, x, y, w, h, className, children }: { right: number; x: 
     };
   }, [children, w]);
   return (
-    <At x={x} y={y} w={right - x} h={h} className={className} style={{ transform: `translateX(${shift}px)` }}>
+    <At x={x} y={Math.round(centerY - height / 2)} w={right - x} className={className} style={{ transform: `translateX(${shift}px)` }}>
       <div ref={ref}>{children}</div>
     </At>
   );
@@ -214,10 +216,18 @@ function Highlighted({ text, phrases, color }: { text: string; phrases: readonly
  * bottom-centred in its slot; it may overflow upward by `room`, beyond that
  * it is shrunk to fit.
  */
-function Avatar({ type, box, scale, room, inset, maxW, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; room: number; inset: number; maxW: number; priority?: boolean }) {
+function Avatar({ type, box, scale, room, inset, maxW, centerY, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; room: number; inset: number; maxW: number; centerY?: number; priority?: boolean }) {
   const s = Math.min(scale, (box.h - inset + room) / type.avatarSize.h, maxW / type.avatarSize.w);
   const w = Math.round(type.avatarSize.w * s);
   const h = Math.round(type.avatarSize.h * s);
+  if (centerY !== undefined) {
+    // Centred on a shared line with the text beside it, instead of standing on the slot floor.
+    return (
+      <At x={box.x} y={Math.round(centerY - h / 2)} w={box.w} h={h} className="flex justify-center overflow-visible">
+        <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />
+      </At>
+    );
+  }
   return (
     <At {...box} className="flex items-end justify-center overflow-visible" style={{ paddingBottom: inset }}>
       <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />

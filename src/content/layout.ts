@@ -137,6 +137,10 @@ export const RESULT = {
   avatarMaxW: { main: 158, complement: 145, card: 118 },
   /** Right edge 382 = the right pole labels' right edge; the block slides right so its longest line ends there. */
   description: { x: 198, y: 191, w: 184, h: 162 },
+  /** The character and the description are both centred on this line: the centre
+   *  of the frame's 6-line description (191 + 162 / 2), so shorter texts and
+   *  smaller characters do not leave a gap above one of them. */
+  introCenterY: 272,
   /** One row per axis, in AXES order: VT323 question centred over the bar,
    *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */
   axes: [

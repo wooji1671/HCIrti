@@ -52,7 +52,8 @@ See §4.
   launch. Axis bars fill from the centre toward the winning pole. The
   description's longest line ends exactly at x382, the right pole labels'
   edge (`EndsAt` measures and slides the ragged-right block; justifying it
-  made ugly word gaps). Avatars are
+  made ugly word gaps), and the character and the description are both
+  vertically centred on `RESULT.introCenterY` (272). Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
   text column.
 - **Route guards wait for store hydration** (`useHydrated()` in
