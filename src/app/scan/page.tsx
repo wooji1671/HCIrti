@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PixelButton } from "@/components/pixel-ui";
+import { BackArrow, PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardRefFromLink, cardRefPath, type CardRef } from "@/content/card";
 import { MYCARD, SCAN } from "@/content/layout";
@@ -157,6 +157,7 @@ export default function ScanPage() {
   const V = SCAN.view;
   return (
     <Stage height={874} background={type?.accent.pale ?? CREAM}>
+      <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
       <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         scan a friend&apos;s qr
       </At>
@@ -195,7 +196,6 @@ export default function ScanPage() {
       />
       <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[0]} color={deep} label="choose a photo" onClick={() => file.current?.click()} />
       <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[1]} color={deep} label="my card collection" onClick={() => router.push("/cards")} />
-      <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[2]} color={deep} label="back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
     </Stage>
   );
 }

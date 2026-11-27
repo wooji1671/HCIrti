@@ -180,16 +180,17 @@ export function PixelButton({
   );
 }
 
-/** 8×8 pixel left arrow, drawn at 3px per pixel (24×24). */
-const ARROW_PIXELS = ["...X....", "..XX....", ".XXX....", "XXXXXXXX", "XXXXXXXX", ".XXX....", "..XX....", "...X...."];
-
-/** Top-left back arrow (pixel art) with a 44px tap target. */
-export function BackArrow({ x = 10, y = 22, color = "#393638", label, onClick }: { x?: number; y?: number; color?: string; label: string; onClick: () => void }) {
+/** Top-left back arrow: "<<" in Silkscreen, the mirror of the story's NEXT>> button; 44px tap target. */
+export function BackArrow({ x = 8, y = 20, color = "#1e1e1e", label, onClick }: { x?: number; y?: number; color?: string; label: string; onClick: () => void }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="absolute z-10 flex cursor-pointer items-center justify-center active:translate-x-[-2px]" style={{ left: x, top: y, width: 40, height: 40 }}>
-      <svg width="24" height="24" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden>
-        {ARROW_PIXELS.flatMap((row, r) => [...row].map((c, i) => (c === "X" ? <rect key={`${r}-${i}`} x={i} y={r} width="1" height="1" fill={color} /> : null)))}
-      </svg>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="font-silk absolute z-10 flex cursor-pointer items-center justify-center text-[24px] leading-none active:translate-x-[-2px]"
+      style={{ left: x, top: y, width: 48, height: 44, color }}
+    >
+      &lt;&lt;
     </button>
   );
 }

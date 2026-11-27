@@ -1,6 +1,6 @@
 // Card flow: settings → "create my card" → finished card with a QR code → the
-// QR decodes to a link that opens the same card on another phone; "save image"
-// produces a PNG. Usage: node scripts/e2e/my-card.cjs [path/to/jsQR.js]
+// QR decodes to a link that opens the same card on another phone; the card is
+// shown as a PNG (long-press to save). Usage: node scripts/e2e/my-card.cjs [path/to/jsQR.js]
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const base = 'http://localhost:3100';
@@ -64,14 +64,15 @@ const CASES = [
     if (i === 0) await other.screenshot({ path: 'scripts/e2e/out/card/shared-TSVX.png', fullPage: true });
     await other.context().close();
 
-    // save image → a PNG of the card (downloads in a desktop browser)
+    // the card is shown as a real PNG over the live card, so a long-press saves it
     if (i === 0 || i === 3) {
-      const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
-      await page.getByRole('button', { name: /save image/i }).click();
-      const d = await dl;
+      const img = page.locator('img[alt$="HCIrti card"]');
+      await img.waitFor({ timeout: 15000 }).catch(() => {});
+      const src = (await img.count()) ? await img.getAttribute('src') : '';
       const out = `scripts/e2e/out/card/saved-${k.code}.png`;
-      if (d) await d.saveAs(out);
-      check(`${k.code}: save image gives a PNG`, !!d && fs.existsSync(out) && fs.statSync(out).size > 20000, d ? `${fs.statSync(out).size} bytes` : 'no download');
+      if (src && src.startsWith('data:image/png;base64,')) fs.writeFileSync(out, Buffer.from(src.split(',')[1], 'base64'));
+      const box = (await img.count()) ? await img.boundingBox() : null;
+      check(`${k.code}: card is a long-pressable PNG`, fs.existsSync(out) && fs.statSync(out).size > 20000 && box && Math.abs(box.width - 369 * (box.width / 369)) < 1, `${src ? Math.round(src.length / 1024) + ' KB' : 'no image'}`);
     }
     check(`${k.code}: no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();

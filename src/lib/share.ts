@@ -38,35 +38,17 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 /**
- * Render a DOM node (the card) to a 3× PNG and hand it to the phone's share
- * sheet (so it can go to Photos / messages), or download it elsewhere.
+ * Render a DOM node (the card) to a 3× PNG data URL. The my-card page shows
+ * this image over the live card, so a long-press offers the phone's own
+ * "Save image" / "Add to Photos".
  */
-export async function saveCardImage(node: HTMLElement, filename: string): Promise<"shared" | "downloaded" | "failed"> {
+export async function cardImage(node: HTMLElement): Promise<string | null> {
   try {
-    const { toBlob } = await import("html-to-image");
+    const { toPng } = await import("html-to-image");
     await document.fonts?.ready;
-    const blob = await toBlob(node, { pixelRatio: 3, cacheBust: true });
-    if (!blob) return "failed";
-    const file = new File([blob], filename, { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: "My HCIrti card" });
-        return "shared";
-      } catch {
-        // dismissed or not allowed: fall back to a download
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    return "downloaded";
+    return await toPng(node, { pixelRatio: 3, cacheBust: true });
   } catch (e) {
-    console.warn("[card] image export failed", e);
-    return "failed";
+    console.warn("[card] image render failed", e);
+    return null;
   }
 }

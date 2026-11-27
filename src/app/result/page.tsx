@@ -112,7 +112,13 @@ export default function ResultPage() {
         <AxisRow key={a.axis.id} score={a} index={i} />
       ))}
 
-      <PixelButton box={R.cardButton} label="Create Shareable Card" color={type.accent.deep} onClick={() => router.push("/card")} />
+      {/* Once the card exists, this opens it instead of the settings. */}
+      <PixelButton
+        box={R.cardButton}
+        label={g.cardLink ? "view my card" : "Create Shareable Card"}
+        color={type.accent.deep}
+        onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")}
+      />
       <PixelButton box={R.explainButton} label={labelOf("explain", "Result Explanation")} color={type.accent.deep} onClick={() => flash("explain", "Coming soon!")} />
 
       <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>

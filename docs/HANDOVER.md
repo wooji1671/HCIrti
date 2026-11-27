@@ -123,6 +123,9 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   footer band. Affiliation was added after launch of the card: it is last in
   the self-contained link array and the store's persist `merge` fills it in
   for older saves.
+- Back navigation inside the card pages is a top-left "<<" (`BackArrow`,
+  Silkscreen like the story's NEXT>>): my card → result, scanner and
+  collection → my card. Test: `nav-arrows.cjs`.
 - Collection (`/cards`): search by name and affiliation only
   (`matchesSearch`), and a filter strip of the HCIrti types present, one at a
   time. Test: `collection-search.cjs`.
