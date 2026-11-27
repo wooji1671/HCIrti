@@ -93,7 +93,7 @@ export default function ResultPage() {
         <AxisRow key={a.axis.id} score={a} index={i} />
       ))}
 
-      <PixelButton box={R.cardButton} label="Create Shareable Card" onClick={() => say(R.cardButton, "Coming soon!")} />
+      <PixelButton box={R.cardButton} label="Create Shareable Card" onClick={() => router.push("/card")} />
       <PixelButton box={R.explainButton} label="Result Explanation" onClick={() => say(R.explainButton, "Coming soon!")} />
 
       <At {...R.complementTitle} className="font-jersey25 text-purple text-center text-[20px] leading-[1.5] tracking-[-0.2px]">

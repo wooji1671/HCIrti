@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { EMPTY_CARD, type CardSettings } from "@/content/card";
 import { FIRST_SCREEN_ID } from "@/content/story";
 
 /** sceneId/questionId -> choiceId */
@@ -21,6 +22,8 @@ interface GameState {
   /** Final type code once the loading screen computed it. */
   typeCode: string | null;
   startedAt: number | null;
+  /** Shareable-card settings (frame 16), kept per device until the card is made. */
+  card: CardSettings;
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
   /** Start (or resume) a play-through. */
@@ -28,6 +31,7 @@ interface GameState {
   goTo: (sceneId: string) => void;
   answer: (questionId: string, choiceId: string) => void;
   setResult: (typeCode: string | null) => void;
+  setCard: (patch: Partial<CardSettings>) => void;
   signOut: () => void;
 }
 
@@ -39,6 +43,7 @@ const initial = {
   answers: {},
   typeCode: null,
   startedAt: null,
+  card: EMPTY_CARD,
 };
 
 export const useGame = create<GameState>()(
@@ -57,6 +62,7 @@ export const useGame = create<GameState>()(
       answer: (questionId, choiceId) =>
         set((s) => ({ answers: { ...s.answers, [questionId]: choiceId } })),
       setResult: (typeCode) => set({ typeCode }),
+      setCard: (patch) => set((s) => ({ card: { ...s.card, ...patch } })),
       signOut: () => set({ ...initial }),
     }),
     { name: "hcirti.game.v4" },

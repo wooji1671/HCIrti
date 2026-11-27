@@ -80,7 +80,7 @@ The repo is connected to Vercel (project `hcirti`).
 
 ```
 src/
-  app/                 routes: / (frame 0, account) → /play (frames 1 … 14) → /result (15)
+  app/                 routes: / (frame 0, account) → /play (frames 1 … 14) → /result (15) → /card (16)
   components/          Stage (402×874 frame scaled to the phone), SceneBackground, pixel-ui
   content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
   lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
@@ -93,8 +93,8 @@ docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 
 ## Roadmap
 
-Frames are built in order from the Figma Flow page. Done: 0 … 15-Result (all 11 questions, loading, result).
-Next: shareable card.
+Frames are built in order from the Figma Flow page. Done: 0 … 15-Result and 16-card setting (all 11 questions, loading, result, card form).
+Next: the shareable card image itself (frame "명함 이미지").
 
 Scoring follows the Figma Flow page → "채점 로직" section: 1 vote per pole per
 choice, with 2-2, 4-2 and 6-2 counting double so every axis has 5 votes and

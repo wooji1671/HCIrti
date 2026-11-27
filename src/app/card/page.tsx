@@ -1,0 +1,151 @@
+"use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { At, Stage } from "@/components/Stage";
+import { COLLABORATION, LIMITS, MAX_PICKS, PERSONALITY } from "@/content/card";
+import { CARD } from "@/content/layout";
+import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
+import { computeResult, isComplete } from "@/lib/scoring";
+import { useGame, useHydrated } from "@/store/game";
+
+const C = CARD;
+
+/** Figma frame "16-card setting": fill in the shareable card. */
+export default function CardSettingsPage() {
+  const router = useRouter();
+  const g = useGame();
+  const hydrated = useHydrated();
+  const complete = isComplete(g.answers);
+  const type = useMemo<TypeDef | null>(() => {
+    if (g.typeCode && isTypeCode(g.typeCode)) return TYPES[g.typeCode];
+    return complete ? computeResult(g.answers).type : null;
+  }, [g.typeCode, g.answers, complete]);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!g.name) router.replace("/");
+    else if (!type) router.replace("/play");
+    else if (!g.card.name) g.setCard({ name: g.name });
+  }, [hydrated, g, type, router]);
+
+  if (!hydrated || !type) return null;
+  const card = g.card;
+  const ready = card.name.trim().length > 0;
+
+  function toggle(list: "personality" | "collaboration", word: string) {
+    const picked = card[list];
+    const next = picked.includes(word) ? picked.filter((w) => w !== word) : picked.length < MAX_PICKS ? [...picked, word] : picked;
+    if (next === picked && !picked.includes(word)) setNote(`Pick up to ${MAX_PICKS}`);
+    else setNote(null);
+    g.setCard({ [list]: next });
+  }
+
+  return (
+    <Stage height="auto" background="#fef4ff">
+      <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
+        {g.name}&apos;s HCIrti type is...
+      </At>
+      <At {...C.code} className="font-press text-purple text-center text-[44px] leading-[1.5] tracking-[-0.5px]">
+        {type.code}
+      </At>
+      <At {...C.name} className="font-silk text-ink text-center text-[16px] leading-[1.5] font-bold tracking-[-0.2px] uppercase">
+        {type.name}
+      </At>
+      <Avatar type={type} />
+
+      {/* Everything below the avatar flows; the Stage measures its height. */}
+      <div className="absolute left-0 flex w-full flex-col" style={{ top: C.form.y, paddingLeft: C.form.x, paddingRight: C.form.x, paddingBottom: C.button.gapBelow }}>
+        <div className="flex flex-col" style={{ gap: C.pill.gap }}>
+          <PillInput label="name" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
+          <PillInput label="contact" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+          <PillInput label="a little about me" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
+        </div>
+
+        <Section title="my personality" hint="How would you describe yourself?" />
+        <Chips words={PERSONALITY} picked={card.personality} onToggle={(w) => toggle("personality", w)} />
+
+        <Section title="my collaboration style" hint="Me, when working with others" />
+        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} />
+
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() => setNote("Your card is coming soon!")}
+          className="relative cursor-pointer self-center transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
+          style={{ width: C.button.w, height: C.button.h, marginTop: C.button.gapAbove }}
+        >
+          <Image src="/ui/button_270x65.png" alt="" width={540} height={130} className="pixel absolute inset-0 h-full w-full" />
+          <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">create my card</span>
+        </button>
+        <p className="font-jersey25 text-purple mt-2 h-6 text-center text-[16px]" aria-live="polite">
+          {note}
+        </p>
+      </div>
+    </Stage>
+  );
+}
+
+/** The player's character in the frame's 203×207 slot, same fixed scale rule as the result screen. */
+function Avatar({ type }: { type: TypeDef }) {
+  const box = C.avatar;
+  const s = Math.min(C.avatarScale, (box.h - C.avatarInset + C.avatarRoom) / type.avatarSize.h);
+  return (
+    <At {...box} className="flex items-end justify-center overflow-visible" style={{ paddingBottom: C.avatarInset }}>
+      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="pixel block max-w-none shrink-0" style={{ width: Math.round(type.avatarSize.w * s), height: Math.round(type.avatarSize.h * s) }} priority />
+    </At>
+  );
+}
+
+/** Pixel pill text field; the label is the placeholder, as in the frame. */
+function PillInput({ label, value, maxLength, onChange, ...rest }: { label: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
+  return (
+    <label className="relative block w-full" style={{ height: C.pill.h }}>
+      <Image src="/ui/pill_352x49.png" alt="" width={704} height={98} className="pixel absolute inset-0 h-full w-full" />
+      <span className="sr-only">{label}</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={label}
+        maxLength={maxLength}
+        className="font-jersey25 text-ink-soft absolute inset-0 w-full bg-transparent px-5 text-center text-[18px] leading-[1.5] tracking-[-0.2px] outline-none placeholder:font-silk placeholder:text-[16px] placeholder:text-[#545454]/70 placeholder:uppercase"
+        {...rest}
+      />
+    </label>
+  );
+}
+
+function Section({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div style={{ marginTop: C.section.gapAbove, marginBottom: C.section.gapBelow }}>
+      <h2 className="font-silk text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] uppercase">{title}</h2>
+      <p className="font-vt323 text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
+        {hint} · pick up to {MAX_PICKS}
+      </p>
+    </div>
+  );
+}
+
+function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void }) {
+  return (
+    <div className="flex flex-wrap" style={{ gap: C.chip.gap }}>
+      {words.map((w) => {
+        const on = picked.includes(w);
+        return (
+          <button
+            key={w}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onToggle(w)}
+            className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
+            style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px }}
+          >
+            {w}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

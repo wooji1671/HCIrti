@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FRAME } from "@/content/layout";
 
 /**
@@ -19,11 +19,24 @@ export function Stage({
 }: {
   children: React.ReactNode;
   background?: string;
-  /** Taller than the frame (the result page): same scale as the play screens, page scrolls. */
-  height?: number;
+  /** Taller than the frame (the result page): same scale as the play screens, page scrolls.
+   *  "auto" measures the content (forms whose height depends on the data). */
+  height?: number | "auto";
 }) {
-  const scrolls = height > FRAME.h;
   const [scale, setScale] = useState(1);
+  const [measured, setMeasured] = useState<number>(FRAME.h);
+  const inner = useRef<HTMLDivElement>(null);
+  const frameH = height === "auto" ? measured : height;
+  const scrolls = frameH > FRAME.h;
+
+  useEffect(() => {
+    if (height !== "auto" || !inner.current) return;
+    const el = inner.current;
+    const ro = new ResizeObserver(() => setMeasured(el.scrollHeight));
+    ro.observe(el);
+    setMeasured(el.scrollHeight);
+    return () => ro.disconnect();
+  }, [height]);
 
   useEffect(() => {
     function update() {
@@ -43,12 +56,13 @@ export function Stage({
       className={`flex w-full justify-center ${scrolls ? "min-h-dvh items-start overflow-y-auto" : "h-dvh items-center overflow-hidden"}`}
       style={{ background }}
     >
-      <div style={{ width: FRAME.w * scale, height: height * scale, position: "relative" }}>
+      <div style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
         <div
-          className="pixel absolute top-0 left-0 overflow-hidden select-none"
+          ref={inner}
+          className={`pixel absolute top-0 left-0 select-none ${height === "auto" ? "" : "overflow-hidden"}`}
           style={{
             width: FRAME.w,
-            height,
+            height: height === "auto" ? undefined : height,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
             background,
