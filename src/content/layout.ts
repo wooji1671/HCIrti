@@ -161,11 +161,13 @@ export const AXIS_COLORS = ["#fd995f", "#e85ffd", "#68ed7e", "#8f5ffd"] as const
 export const AXIS_EMPTY = "#d9d9d9";
 
 /**
- * Frame 16-card setting (402 wide, scrolls): the result header, a bigger
- * avatar, three pill inputs, two chip lists and the create button. Everything
- * below the avatar flows top-down with the frame's gaps.
+ * Frame 16-card setting (402×1131): the result header, a bigger avatar,
+ * three pill inputs, two chip strips and the create button. Coordinates are
+ * the frame's; the text labels in the frame (name 392, contact 445, about
+ * 505) are the vertical centres of the 49px pills.
  */
 export const CARD = {
+  h: 1131,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -173,13 +175,13 @@ export const CARD = {
   avatarScale: 0.835,
   avatarRoom: 20,
   avatarInset: 10,
-  /** First pill input top; pills are 352×49 at x25 with 4px between them. */
-  form: { x: 25, y: 380, w: 352 },
-  pill: { h: 49, gap: 4 },
-  /** Section label (Silkscreen 16) sits 36px under the last pill; chips start 17px under it. */
-  section: { gapAbove: 36, gapBelow: 17 },
-  /** Chips sit in 3 rows that scroll sideways. */
+  pills: { x: 25, w: 352, h: 49, ys: [380, 433, 493] },
+  /** Section titles and chip strips start at x31 like the frame's text. */
+  personality: { label: { x: 31, y: 577 }, chips: { x: 31, y: 618 } },
+  collaboration: { label: { x: 31, y: 788 }, chips: { x: 31, y: 828 } },
+  /** Chips sit in 3 rows that scroll sideways (3 × 34 + 2 × 9 = 120 tall). */
   chip: { h: 34, gap: 9, px: 10, rows: 3 },
-  /** Create button 50px under the last chips, bottom margin 19 (as in the frame). */
-  button: { x: 66, w: 270, h: 65, gapAbove: 50, gapBelow: 19 },
+  /** The frame's button slot is 270×75 at y1037; the 65px pixel button is centred in it. */
+  button: { x: 66, y: 1042, w: 270, h: 65 },
+  note: { y: 1112 },
 } as const;

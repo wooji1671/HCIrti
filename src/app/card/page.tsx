@@ -13,6 +13,8 @@ import { computeResult, isComplete } from "@/lib/scoring";
 import { useGame, useHydrated } from "@/store/game";
 
 const C = CARD;
+/** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
+const CREAM = "#fffaf2";
 
 /** Figma frame "16-card setting": fill in the shareable card. */
 export default function CardSettingsPage() {
@@ -51,7 +53,7 @@ export default function CardSettingsPage() {
   }
 
   return (
-    <Stage height="auto" background="#fef4ff">
+    <Stage height={C.h} background={CREAM}>
       <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
@@ -63,34 +65,31 @@ export default function CardSettingsPage() {
       </At>
       <Avatar type={type} />
 
-      {/* Everything below the avatar flows; the Stage measures its height. */}
-      <div className="absolute left-0 flex w-full flex-col" style={{ top: C.form.y, paddingLeft: C.form.x, paddingRight: C.form.x, paddingBottom: C.button.gapBelow }}>
-        <div className="flex flex-col" style={{ gap: C.pill.gap }}>
-          <PillInput tint={type.accent.soft} label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
-          <PillInput tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
-          <PillInput tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
-        </div>
+      <PillInput y={C.pills.ys[0]} tint={type.accent.soft} label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
+      <PillInput y={C.pills.ys[1]} tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+      <PillInput y={C.pills.ys[2]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
 
-        <Section title="my personality" hint="How would you describe yourself?" />
-        <Chips words={PERSONALITY} picked={card.personality} accent={type.accent} onToggle={(w) => toggle("personality", w)} />
+      <SectionTitle {...C.personality.label}>my personality</SectionTitle>
+      <Chips {...C.personality.chips} words={PERSONALITY} picked={card.personality} accent={type.accent} onToggle={(w) => toggle("personality", w)} />
 
-        <Section title="my collaboration style" hint="Me, when working with others" />
-        <Chips words={COLLABORATION} picked={card.collaboration} accent={type.accent} onToggle={(w) => toggle("collaboration", w)} />
+      <SectionTitle {...C.collaboration.label}>my collaboration style</SectionTitle>
+      <Chips {...C.collaboration.chips} words={COLLABORATION} picked={card.collaboration} accent={type.accent} onToggle={(w) => toggle("collaboration", w)} />
 
-        <button
-          type="button"
-          disabled={!ready}
-          onClick={() => setNote("Your card is coming soon!")}
-          className="relative cursor-pointer self-center transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
-          style={{ width: C.button.w, height: C.button.h, marginTop: C.button.gapAbove }}
-        >
-          <Tinted asset="button_270x65" color={type.accent.deep} />
-          <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">create my card</span>
-        </button>
-        <p className="font-jersey25 mt-2 h-6 text-center text-[16px]" style={{ color: type.accent.deep }} aria-live="polite">
+      <button
+        type="button"
+        disabled={!ready}
+        onClick={() => setNote("Your card is coming soon!")}
+        className="absolute cursor-pointer transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
+        style={{ left: C.button.x, top: C.button.y, width: C.button.w, height: C.button.h }}
+      >
+        <Tinted asset="button_270x65" color={type.accent.deep} />
+        <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">create my card</span>
+      </button>
+      {note && (
+        <At x={0} y={C.note.y} w={402} className="font-jersey25 text-center text-[16px]" style={{ color: type.accent.deep }} aria-live="polite">
           {note}
-        </p>
-      </div>
+        </At>
+      )}
     </Stage>
   );
 }
@@ -107,9 +106,9 @@ function Avatar({ type }: { type: TypeDef }) {
 }
 
 /** Pixel pill text field, typed by the player: a Silkscreen label on the left, the text to its right. */
-function PillInput({ tint, label, placeholder, value, maxLength, onChange, ...rest }: { tint: string; label: string; placeholder: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
+function PillInput({ y, tint, label, placeholder, value, maxLength, onChange, ...rest }: { y: number; tint: string; label: string; placeholder: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
   return (
-    <label className="relative block w-full cursor-text select-text" style={{ height: C.pill.h }}>
+    <label className="absolute block cursor-text select-text" style={{ left: C.pills.x, top: y, width: C.pills.w, height: C.pills.h }}>
       <Tinted asset="pill_352x49" color={tint} />
       <span className="font-silk pointer-events-none absolute inset-y-0 left-5 flex items-center text-[12px] tracking-[-0.1px] whitespace-nowrap text-[#545454]/70 uppercase">
         {label}
@@ -127,12 +126,11 @@ function PillInput({ tint, label, placeholder, value, maxLength, onChange, ...re
   );
 }
 
-function Section({ title, hint }: { title: string; hint: string }) {
+function SectionTitle({ x, y, children }: { x: number; y: number; children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: C.section.gapAbove, marginBottom: C.section.gapBelow }}>
-      <h2 className="font-silk text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] uppercase">{title}</h2>
-      <p className="font-vt323 text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">{hint}</p>
-    </div>
+    <At x={x} y={y} className="font-silk text-[16px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap text-[#545454] uppercase">
+      {children}
+    </At>
   );
 }
 
@@ -141,12 +139,12 @@ function Section({ title, hint }: { title: string; hint: string }) {
  * makes the page long. The strip bleeds to the frame edges; a fade on the
  * right hints that there is more.
  */
-function Chips({ words, picked, accent, onToggle }: { words: readonly string[]; picked: string[]; accent: Accent; onToggle: (w: string) => void }) {
+function Chips({ x, y, words, picked, accent, onToggle }: { x: number; y: number; words: readonly string[]; picked: string[]; accent: Accent; onToggle: (w: string) => void }) {
   const rows = Array.from({ length: C.chip.rows }, (_, r) => words.filter((_, i) => i % C.chip.rows === r));
   return (
     <div
-      className="chip-strip flex flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ gap: C.chip.gap, marginLeft: -C.form.x, marginRight: -C.form.x, paddingLeft: C.form.x, paddingRight: C.form.x, overscrollBehaviorX: "contain" }}
+      className="chip-strip absolute left-0 flex w-full flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ top: y, gap: C.chip.gap, paddingLeft: x, paddingRight: x, overscrollBehaviorX: "contain" }}
     >
       {rows.map((row, r) => (
         <div key={r} className="flex w-max" style={{ gap: C.chip.gap }}>
