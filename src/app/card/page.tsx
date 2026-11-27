@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
-import { COLLABORATION, LIMITS, PERSONALITY, cardLink, toPublicCard } from "@/content/card";
+import { COLLABORATION, LIMITS, PERSONALITY, cardLink, cardRefFromLink, toPublicCard } from "@/content/card";
 import { CARD } from "@/content/layout";
 import type { Accent } from "@/content/palette";
 import { Tinted } from "@/components/pixel-ui";
@@ -29,14 +29,25 @@ export default function CardSettingsPage() {
   }, [g.typeCode, g.answers, complete]);
   const [note, setNote] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
+  // Next 16 keeps this page's state while it is hidden (React Activity), so the
+  // "making..." flag from the last press must be cleared when the page is left,
+  // or it is still set after "edit my card" brings the player back here.
+  useEffect(() => () => setMaking(false), []);
 
-  /** Publish the card (short server id when possible) and open it with its QR code. */
+  /**
+   * Publish the card and open it with its QR code. The server keeps one short
+   * id per account, so editing and re-creating never changes the QR. If the
+   * save fails, an existing short link is kept rather than swapped for a
+   * self-contained one.
+   */
   async function createCard(code: string) {
     setMaking(true);
     const live = useGame.getState();
     const card = toPublicCard(live.card, code);
     const slug = await saveCard(live.token, card);
-    live.setCardLink(cardLink(window.location.origin, card, slug));
+    const previous = live.cardLink ? cardRefFromLink(live.cardLink) : null;
+    const link = slug ? cardLink(window.location.origin, card, slug) : previous?.kind === "id" ? live.cardLink : cardLink(window.location.origin, card, null);
+    live.setCardLink(link);
     router.push("/card/mine");
   }
 

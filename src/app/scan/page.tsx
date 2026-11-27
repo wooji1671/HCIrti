@@ -101,8 +101,13 @@ export default function ScanPage() {
     let stream: MediaStream | null = null;
     let timer: number | undefined;
     let alive = true;
+    // This page's state survives being hidden (Next 16 / React Activity): start each visit fresh.
+    done.current = false;
+    lastBad.current = "";
     void (async () => {
       const decode = await makeDecoder();
+      if (!alive) return;
+      setStatus("Starting the camera...");
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
       } catch {

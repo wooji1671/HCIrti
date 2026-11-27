@@ -47,6 +47,9 @@ export default function SharedCardPage() {
     });
     return () => {
       alive = false;
+      // Hidden pages keep their state (Next 16 / React Activity); the next visit
+      // may be another card, so show "loading" rather than the previous one.
+      setView((v) => ({ ...v, state: "loading", card: null }));
     };
   }, []);
 

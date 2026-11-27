@@ -133,6 +133,12 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   type?" opens `/result` if this device has a finished game, else `/`.
 - Pages that read the URL do it in an effect: on in-app navigation Next 16
   updates `window.location` only after the new page's first render.
+- Next 16 (cacheComponents) keeps visited pages alive and hidden (React
+  Activity): state and refs survive leaving and coming back, effects re-run
+  on return. Reset one-shot flags in an effect's cleanup or start (the
+  "making..." button, the scanner's found flag, `/c`'s card).
+- The card's short id is minted once per account; editing and re-creating
+  keeps the same QR (`edit-rescan.cjs` checks it).
 - Tests: `my-card.cjs` (QR decodes, opens elsewhere, save image),
   `scan-collect.cjs` (fake camera via a y4m of a real QR, photo scan, own
   card, collection, visitor). jsQR for `my-card.cjs` comes from a scratch
