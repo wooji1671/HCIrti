@@ -55,20 +55,15 @@ export default function ResultPage() {
     void fetchTypeStats().then(setRows);
   }, [result]);
 
-  // Phone / browser Back: go to the last question so it can be answered again
-  // (the entry before this page is the loading screen, which would bounce
-  // straight back here). A guard entry for /result catches the Back on this page.
+  // Once the result is on screen, "where the player is" in the story becomes the
+  // last question (on this device only; the server keeps the finished state).
+  // Phone Back returns to /play, which then shows 13-2 to answer again instead
+  // of the loading screen, which would bounce straight back here.
   useEffect(() => {
-    if (!hydrated) return;
-    const onPop = () => {
-      window.removeEventListener("popstate", onPop);
-      useGame.getState().goTo(lastChoiceId());
-      router.replace("/play");
-    };
-    window.history.pushState({ hcirti: "back" }, "", window.location.href);
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [hydrated, router]);
+    if (!hydrated || !complete) return;
+    const live = useGame.getState();
+    if (live.currentSceneId !== lastChoiceId()) live.goTo(lastChoiceId());
+  }, [hydrated, complete]);
 
   if (!hydrated || !result) return null;
   const { type, complement, axes } = result;
@@ -123,13 +118,7 @@ export default function ResultPage() {
       <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
         Find Your Complementary HCIrti !
       </At>
-      <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
-        {complement.description}
-      </At>
-      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} room={R.avatarRoom.complement} inset={R.avatarInset.complement} maxW={R.avatarMaxW.complement} />
-      <At {...R.complementCode} className="font-press text-center text-[22px] leading-[1.5] tracking-[-0.2px]" style={{ color: complement.accent.deep }}>
-        {complement.code}
-      </At>
+      <ComplementPair type={complement} />
 
       <At {...R.statsTitle} className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         CHI 2027 HCIrti Stats
@@ -205,6 +194,49 @@ function EndsAt({ right, centerY, x, w, h, className, children }: { right: numbe
     <At x={x} y={Math.round(centerY - height / 2)} w={right - x} className={className} style={{ transform: `translateX(${shift}px)` }}>
       <div ref={ref}>{children}</div>
     </At>
+  );
+}
+
+/**
+ * The complementary type: its description on the left, and the character with
+ * its code underneath as one group on the right. The group is as large as the
+ * frame allows (Figma scale, capped by the slot's width and height) and is
+ * vertically centred on the description, but never rises into the title.
+ */
+function ComplementPair({ type }: { type: TypeDef }) {
+  const P = R.complement;
+  const text = useRef<HTMLDivElement>(null);
+  const [textH, setTextH] = useState<number>(P.text.h);
+  useLayoutEffect(() => {
+    const el = text.current;
+    if (!el) return;
+    let alive = true;
+    const measure = () => alive && setTextH(el.offsetHeight);
+    measure();
+    void document.fonts?.ready.then(measure);
+    return () => {
+      alive = false;
+    };
+  }, [type.code]);
+
+  const s = Math.min(P.scale, P.avatar.w / type.avatarSize.w, P.avatar.maxH / type.avatarSize.h);
+  const w = Math.round(type.avatarSize.w * s);
+  const h = Math.round(type.avatarSize.h * s);
+  const groupH = h + P.codeGap + P.code.h;
+  const centre = P.text.y + textH / 2;
+  const top = Math.round(Math.min(Math.max(centre - groupH / 2, P.minTop), P.maxBottom - groupH));
+  return (
+    <>
+      <At x={P.text.x} y={P.text.y} w={P.text.w} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
+        <div ref={text}>{type.description}</div>
+      </At>
+      <At x={P.avatar.x} y={top} w={P.avatar.w} h={h} className="flex justify-center overflow-visible">
+        <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: w, height: h }} />
+      </At>
+      <At x={P.avatar.x} y={top + h + P.codeGap} w={P.avatar.w} h={P.code.h} className="font-press text-center text-[22px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
+        {type.code}
+      </At>
+    </>
   );
 }
 

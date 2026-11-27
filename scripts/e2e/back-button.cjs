@@ -1,65 +1,100 @@
-// Phone Back: returns to the previous question (answer highlighted) instead of leaving /play.
+// Phone Back: each Back returns to the previous question (repeatable), and
+// answers changed after going back are what the result and the server get.
 const { chromium, devices } = require('playwright');
 const base = 'http://localhost:3100';
+// question id → choice id → poles (mirrors src/content/story.ts); weights as in src/lib/scoring.ts
+const Q = { 'q-tablets': { tv:'TV', ti:'TI', pv:'PV', pi:'PI' }, 'q-coauthor': { i:'I', v:'V' }, 'q-reading-group': { n:'N', x:'X' }, 'q-next-topic': { t:'T', p:'P' }, 'q-ai': { s:'S', q:'Q' }, 'q-call': { sv:'SV', si:'SI', qv:'QV', qi:'QI' }, 'q-dinner': { nv:'NV', xv:'XV', ni:'NI', xi:'XI' }, 'q-poster': { ts:'TS', tq:'TQ', ps:'PS', pq:'PQ' }, 'q-bad-paper': { s:'S', q:'Q' }, 'q-dinner-table': { tn:'TN', tx:'TX', pn:'PN', px:'PX' }, 'q-good-paper': { x:'X', n:'N' } };
+const W = { 'q-tablets': 2, 'q-reading-group': 2, 'q-ai': 2 };
+function expectedType(answers) {
+  const v = {};
+  for (const [q, c] of Object.entries(answers)) for (const p of Q[q][c]) v[p] = (v[p] || 0) + (W[q] || 1);
+  return ['TP', 'SQ', 'VI', 'XN'].map(([a, b]) => ((v[a] || 0) > (v[b] || 0) ? a : b)).join('');
+}
+
 (async () => {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ ...devices['iPhone 14'], deviceScaleFactor: 2 })).newPage();
+  const ctx = await browser.newContext({ ...devices['iPhone 14'], deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const st = () => page.evaluate(() => JSON.parse(localStorage.getItem('hcirti.game.v4')).state);
   const scene = async () => (await st()).currentSceneId;
-  const jump = async (id, extra = {}) => {
-    await page.evaluate(([id, extra]) => { const k = 'hcirti.game.v4'; const s = JSON.parse(localStorage.getItem(k)); s.state.currentSceneId = id; Object.assign(s.state, extra); localStorage.setItem(k, JSON.stringify(s)); }, [id, extra]);
-    await page.goto(base + '/play', { waitUntil: 'networkidle' }); await page.waitForTimeout(900);
-  };
-  const back = async () => { await page.goBack({ waitUntil: 'commit' }).catch(() => {}); await page.waitForTimeout(900); };
+  const histLen = () => page.evaluate(() => history.length);
+  const back = async () => { await page.goBack({ waitUntil: 'commit' }).catch(() => {}); await page.waitForTimeout(400); };
   const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
+  // Tap through the story; at each question pick plan[questionId] (index), until `stop` is the current screen or /result opens.
+  async function playUntil(stop, plan) {
+    for (let guard = 0; guard < 400; guard++) {
+      if (page.url().includes('/result')) return;
+      const id = await scene();
+      if (id === stop) return;
+      const pills = page.locator('button[aria-pressed]');
+      const next = page.getByRole('button', { name: /^next$/i });
+      if (await pills.count()) {
+        const idx = plan[id] ?? 0;
+        await pills.nth(idx).click();
+        await page.waitForTimeout(1300);
+      } else if (await next.count()) {
+        await next.click(); await page.waitForTimeout(250);
+      } else {
+        await page.waitForTimeout(250);
+      }
+    }
+  }
 
+  const name = 'Back ' + Date.now().toString(36);
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await page.locator('input[aria-label="Your name"]').pressSequentially('Back ' + Date.now().toString(36));
+  await page.locator('input[aria-label="Your name"]').pressSequentially(name);
   await page.locator('input[aria-label="Your password"]').pressSequentially('back-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
 
-  // 1. answer 2-2, move on to 3-1, Back → 2-2 with the answer highlighted
-  await jump('2-2');
-  await page.locator('button[aria-pressed]').first().click(); await page.waitForTimeout(2500);
-  await page.getByRole('button', { name: /next/i }).click().catch(() => {}); await page.waitForTimeout(700);
-  const before = await scene();
-  await back();
-  check('Back from ' + before + ' → 2-2', (await scene()) === '2-2' && page.url().endsWith('/play'), `scene=${await scene()} url=${page.url()}`);
-  check('previous answer highlighted', (await page.locator('button[aria-pressed="true"]').count()) === 1);
-  await page.screenshot({ path: 'scripts/e2e/out/back-2-2.png' });
+  // 1. play with real taps to 5-1 (answered 2-2, 3-3, 4-2), then Back three times in a row
+  await playUntil('5-1', {});
+  const h0 = await histLen();
+  const seen = [];
+  for (let i = 0; i < 3; i++) { await back(); seen.push(await scene()); }
+  check('Back ×3 in a row: 5-1 → 4-2 → 3-3 → 2-2', seen.join(',') === '4-2,3-3,2-2', seen.join(' → '));
+  check('still on /play', page.url().endsWith('/play'), page.url());
+  check('Back never adds history entries', (await histLen()) === h0, `before ${h0}, after ${await histLen()}`);
+  check('earlier answer highlighted on 2-2', (await page.locator('button[aria-pressed="true"]').count()) === 1);
 
-  // 2. answer differently → it replaces the old answer and the story moves on
-  await page.locator('button[aria-pressed]').nth(3).click(); await page.waitForTimeout(1500);
-  check('re-answer replaces the answer', (await st()).answers['q-tablets'] === 'pi', JSON.stringify((await st()).answers));
-  check('story moves on after re-answering', (await scene()) !== '2-2', await scene());
+  // 2. play to the result with plan A (first choice everywhere)
+  await playUntil('__end__', {});
+  await page.waitForURL('**/result', { timeout: 30000 }); await page.waitForTimeout(1500);
+  const a = await st();
+  const shownA = (await page.locator('.font-press').first().innerText()).trim();
+  check('plan A result = computed from answers', shownA === expectedType(a.answers) && a.typeCode === shownA, `${shownA} / ${expectedType(a.answers)} / ${a.typeCode}`);
 
-  // 3. two Backs in a row: 4-1 → 3-3 → 2-2
-  await jump('4-1', { answers: { 'q-tablets': 'pi', 'q-coauthor': 'v' } });
-  await back(); const a = await scene();
-  await back(); const b = await scene();
-  check('Back twice: 4-1 → 3-3 → 2-2', a === '3-3' && b === '2-2', `${a}, ${b}`);
+  // 3. Back from the result → 13-2, then Back again ×6 → 12-2, 11-2, 10-2, 8-2, 7-2, 6-2
+  await back(); await page.waitForTimeout(800);
+  const chain = [await scene()];
+  for (let i = 0; i < 6; i++) { await back(); chain.push(await scene()); }
+  check('Back from result, then ×6: 13-2 → … → 6-2', chain.join(',') === '13-2,12-2,11-2,10-2,8-2,7-2,6-2', chain.join(' → '));
 
-  // 4. Back during the loading bar → 13-2, and it does not jump to /result afterwards
-  const all = { 'q-tablets':'tv','q-coauthor':'v','q-reading-group':'x','q-next-topic':'t','q-ai':'s','q-call':'sv','q-dinner':'xv','q-poster':'ts','q-bad-paper':'s','q-dinner-table':'tx','q-good-paper':'x' };
-  await jump('14-loading', { answers: all });
-  await back(); await page.waitForTimeout(3500);
-  check('Back during loading → 13-2, stays', (await scene()) === '13-2' && page.url().endsWith('/play'), `scene=${await scene()} url=${page.url()}`);
+  // 4. re-answer from 6-2 onward with the opposite choices (plan B) and finish
+  const planB = { '6-2': 1, '7-2': 3, '8-2': 3, '10-2': 3, '11-2': 1, '12-2': 3, '13-2': 1 };
+  await playUntil('__end__', planB);
+  await page.waitForURL('**/result', { timeout: 30000 }); await page.waitForTimeout(1500);
+  const b = await st();
+  const shownB = (await page.locator('.font-press').first().innerText()).trim();
+  const redone = ['q-ai', 'q-call', 'q-dinner', 'q-poster', 'q-bad-paper', 'q-dinner-table', 'q-good-paper'];
+  check('re-chosen answers replaced the old ones', redone.every((q) => a.answers[q] !== b.answers[q]), JSON.stringify(b.answers));
+  check('earlier answers kept', ['q-tablets', 'q-coauthor', 'q-reading-group', 'q-next-topic'].every((q) => a.answers[q] === b.answers[q]));
+  check('the result changed with the answers', shownA !== shownB, `${shownA} → ${shownB}`);
+  check('plan B result = computed from the new answers', shownB === expectedType(b.answers) && b.typeCode === shownB, `A=${shownA} B=${shownB} expected ${expectedType(b.answers)}`);
+  await page.screenshot({ path: 'scripts/e2e/out/back-result-b.png' });
 
-  // 5. finish, then Back from /result → 13-2 (not the loading screen)
-  await page.locator('button[aria-pressed]').first().click();
-  await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(1200);
-  await back(); await page.waitForTimeout(2500);
-  check('Back from /result → 13-2', page.url().endsWith('/play') && (await scene()) === '13-2', `scene=${await scene()} url=${page.url()}`);
-  await page.screenshot({ path: 'scripts/e2e/out/back-13-2.png' });
+  // 5. the server has the new answers: log in again on a fresh device
+  const other = await (await browser.newContext({ ...devices['iPhone 14'] })).newPage();
+  await other.goto(base + '/', { waitUntil: 'networkidle' });
+  await other.locator('input[aria-label="Your name"]').pressSequentially(name);
+  await other.locator('input[aria-label="Your password"]').pressSequentially('back-1234');
+  await other.click('button[type=submit]'); await other.waitForURL('**/result', { timeout: 20000 }).catch(() => {}); await other.waitForTimeout(1500);
+  const server = await other.evaluate(() => JSON.parse(localStorage.getItem('hcirti.game.v4')).state);
+  const sorted = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).sort()));
+  check('server saved the new answers', sorted(server.answers) === sorted(b.answers), JSON.stringify(server.answers));
+  check('fresh device opens the new result', other.url().endsWith('/result') && (await other.locator('.font-press').first().innerText()).trim() === shownB, other.url());
 
-  // 6. at the first question there is nothing earlier: Back → opening screen 1, then → account screen
-  await jump('2-2');
-  await back();
-  check('Back on 2-2 → screen 1', (await scene()) === '1' && page.url().endsWith('/play'), `scene=${await scene()} url=${page.url()}`);
-  await back(); await page.waitForTimeout(600);
-  check('Back on screen 1 → account screen', new URL(page.url()).pathname === '/', page.url());
-
+  console.log('types: plan A', shownA, '→ plan B', shownB);
   console.log('errors', errors);
   await browser.close();
 })();

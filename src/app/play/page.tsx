@@ -6,7 +6,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { SceneBackground } from "@/components/SceneBackground";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
-import { FIRST_SCREEN_ID, RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
+import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -91,34 +91,29 @@ export default function PlayPage() {
     }
   }, [screen, later]);
 
-  // Phone / browser Back: instead of leaving the game, return to the previous
-  // question with its answer highlighted, so it can be answered again. One
-  // extra history entry for /play catches the Back; it is re-armed each time.
-  // Before the first question Back goes to the opening screen, and from there
-  // to the account screen.
+  // Phone / browser Back: every answer adds one /play history entry (pushed in
+  // the tap itself, see choose(), so browsers never treat it as a trap and skip
+  // it). Each Back pops one of them and returns to the question before the
+  // current screen, with its answer highlighted. With no answers left to undo,
+  // Back leaves to the account screen like any page. Nothing is pushed here,
+  // so repeated Back presses work.
   useEffect(() => {
     if (!hydrated) return;
-    const arm = () => window.history.pushState({ hcirti: "back" }, "", window.location.href);
     const onPop = () => {
+      if (window.location.pathname !== "/play") return;
       const live = useGame.getState();
-      const prev = previousChoiceId(live.currentSceneId) ?? (live.currentSceneId !== FIRST_SCREEN_ID ? FIRST_SCREEN_ID : null);
-      if (!prev) {
-        window.removeEventListener("popstate", onPop);
-        router.replace("/");
-        return;
-      }
+      const prev = previousChoiceId(live.currentSceneId);
+      if (!prev) return;
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];
       busy.current = false;
       setFade("none");
       live.goTo(prev);
       void saveProgress(live.token, prev, live.answers);
-      arm();
     };
-    arm();
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [hydrated, router]);
+  }, [hydrated]);
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
@@ -156,6 +151,8 @@ export default function PlayPage() {
 
   function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {
     g.answer(s.questionId, choiceId);
+    // One history entry per answer, so Back can undo it (see the popstate effect).
+    window.history.pushState({ hcirti: "answer", question: s.id }, "", window.location.href);
     later(advance, 180);
   }
 

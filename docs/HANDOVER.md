@@ -60,15 +60,22 @@ See §4.
   edge (`EndsAt` measures and slides the ragged-right block; justifying it
   made ugly word gaps), and the character and the description are both
   vertically centred on `RESULT.introCenterY` (272). The complement character
-  is capped so its top never rises above the description's top (y989) and it
-  keeps ≥ 25 px from the text column. Pole names share the bar's 30 px line. Avatars are
+  and its code form one group (`ComplementPair`, `RESULT.complement`): Figma
+  scale 0.69 capped by the 145×154 slot, centred on the description, never
+  above y975 (just under the title). Pole names share the bar's 30 px line. Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
   text column.
-- **Back button**: `/play` and `/result` each push one guard history entry
-  and handle `popstate` themselves. Back goes to the previous question screen
-  (`previousChoiceId`) with its answer highlighted; from `/result` to the last
-  question; before the first question to screen 1, then to `/`. Transition and
-  loading timers are cancelled on Back. Test: `scripts/e2e/back-button.cjs`.
+- **Back button**: each answer pushes one `/play` history entry *inside the
+  tap* (`choose()` in `src/app/play/page.tsx`). Never push history from a
+  `popstate` handler or on mount: Chrome and Safari skip entries added without
+  a user tap, which broke repeated Back presses on phones (Playwright's
+  `goBack` does not apply that rule, so tests can't catch it). Each Back pops
+  one entry and goes to the question before the current screen, answer
+  highlighted. When the result page shows, it moves the local scene to 13-2,
+  so Back from `/result` lands on the last question. Next 16 swaps pages
+  before `popstate` reaches a page's own listener, so don't rely on one there.
+  Test: `scripts/e2e/back-button.cjs` (also checks re-answered questions reach
+  the result and the server).
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.

@@ -157,9 +157,19 @@ export const RESULT = {
   cardButton: { x: 66, y: 710, w: 270, h: 65 },
   explainButton: { x: 66, y: 803, w: 270, h: 65 },
   complementTitle: { x: 0, y: 935, w: 402, h: 30 },
-  complementDescription: { x: 24, y: 989, w: 190, h: 162 },
-  complementAvatar: { x: 234, y: 973, w: 145, h: 158 },
-  complementCode: { x: 234, y: 1133, w: 145, h: 33 },
+  /** Complementary type (Figma Group 53): description at (24, 989) 190 wide;
+   *  character + code as one group in the 145-wide slot at x234, Figma scale
+   *  0.69 capped by the slot, centred on the description, never above y975
+   *  (title ends at 965) nor below y1166 (the frame's code bottom). */
+  complement: {
+    text: { x: 24, y: 989, w: 190, h: 162 },
+    avatar: { x: 234, w: 145, maxH: 154 },
+    scale: 0.69,
+    code: { h: 33 },
+    codeGap: 4,
+    minTop: 975,
+    maxBottom: 1166,
+  },
   statsTitle: { x: 27, y: 1216, w: 213, h: 24 },
   cards: { x: 20, y: 1253, w: 135, h: 180, gap: 15 },
   card: { avatar: { x: 17, y: 20, w: 102, h: 104 }, code: { x: 20, y: 128 }, pct: { x: 90, y: 129 }, name: { x: 22, y: 148, w: 93 } },
