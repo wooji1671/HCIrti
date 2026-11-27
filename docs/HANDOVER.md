@@ -60,6 +60,11 @@ See §4.
   vertically centred on `RESULT.introCenterY` (272). Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
   text column.
+- **Back button**: `/play` and `/result` each push one guard history entry
+  and handle `popstate` themselves. Back goes to the previous question screen
+  (`previousChoiceId`) with its answer highlighted; from `/result` to the last
+  question; before the first question to screen 1, then to `/`. Transition and
+  loading timers are cancelled on Back. Test: `scripts/e2e/back-button.cjs`.
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.

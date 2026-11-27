@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "@/content/axes";
-import { SCENARIO, nextScreenId, questionNumber } from "@/content/story";
+import { SCENARIO, lastChoiceId, nextScreenId, previousChoiceId, questionNumber } from "@/content/story";
 
 describe("scenario integrity", () => {
   it("has unique screen ids", () => {
@@ -43,6 +43,17 @@ describe("scenario integrity", () => {
     expect(questionNumber("12-0b")).toBe(10);
     expect(questionNumber("13-2")).toBe(11);
     expect(nextScreenId(SCENARIO[SCENARIO.length - 1].id)).toBeNull();
+  });
+
+  it("Back goes to the previous question screen", () => {
+    expect(previousChoiceId("1")).toBeNull();
+    expect(previousChoiceId("2-2")).toBeNull();
+    expect(previousChoiceId("3-0")).toBe("2-2");
+    expect(previousChoiceId("3-3")).toBe("2-2");
+    expect(previousChoiceId("4-1")).toBe("3-3");
+    expect(previousChoiceId("10-3")).toBe("10-2");
+    expect(previousChoiceId("14-loading")).toBe("13-2");
+    expect(lastChoiceId()).toBe("13-2");
   });
 
   it("washes to lavender on 10-0 and between 10-2 and 11-1", () => {

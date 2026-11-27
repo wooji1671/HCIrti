@@ -10,6 +10,7 @@ node scripts/e2e/playthrough.cjs      # plays 1 → 13-2 → loading → /result
 node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each type's answers, screenshots /result and /card for all 16
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
+node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
 ```
 
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured

@@ -6,7 +6,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { SceneBackground } from "@/components/SceneBackground";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
-import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, questionNumber, type Screen } from "@/content/story";
+import { FIRST_SCREEN_ID, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -29,6 +29,11 @@ export default function PlayPage() {
     screen && screen.advance !== "loading" && screen.enter === "fade" ? "in" : "none",
   );
   const busy = useRef(false);
+  // Pending transition timers, so Back can cancel a fade that is half way through.
+  const timers = useRef<number[]>([]);
+  const later = useCallback((fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  }, []);
   // Keep the last wash colour so the overlay can fade out in it after the screen changes,
   // and remember which screen washed so the next one delays its entrances until it clears.
   const [washColor, setWashColor] = useState<string | null>(null);
@@ -63,7 +68,7 @@ export default function PlayPage() {
       void saveProgress(live.token, next, live.answers);
       if (target.advance !== "loading" && target.enter === "fade") {
         setFade("in");
-        setTimeout(() => {
+        later(() => {
           setFade("none");
           busy.current = false;
         }, FADE_MS);
@@ -75,11 +80,40 @@ export default function PlayPage() {
 
     if (screen.exit === "fade") {
       setFade("out");
-      setTimeout(go, FADE_MS + HOLD_MS);
+      later(go, FADE_MS + HOLD_MS);
     } else {
       go();
     }
-  }, [screen]);
+  }, [screen, later]);
+
+  // Phone / browser Back: instead of leaving the game, return to the previous
+  // question with its answer highlighted, so it can be answered again. One
+  // extra history entry for /play catches the Back; it is re-armed each time.
+  // Before the first question Back goes to the opening screen, and from there
+  // to the account screen.
+  useEffect(() => {
+    if (!hydrated) return;
+    const arm = () => window.history.pushState({ hcirti: "back" }, "", window.location.href);
+    const onPop = () => {
+      const live = useGame.getState();
+      const prev = previousChoiceId(live.currentSceneId) ?? (live.currentSceneId !== FIRST_SCREEN_ID ? FIRST_SCREEN_ID : null);
+      if (!prev) {
+        window.removeEventListener("popstate", onPop);
+        router.replace("/");
+        return;
+      }
+      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current = [];
+      busy.current = false;
+      setFade("none");
+      live.goTo(prev);
+      void saveProgress(live.token, prev, live.answers);
+      arm();
+    };
+    arm();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [hydrated, router]);
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
@@ -98,10 +132,18 @@ export default function PlayPage() {
     const started = Date.now();
     const result = computeResult(live.answers);
     live.setResult(result.code);
+    // Cancelled if the player presses Back while the bar fills.
+    let cancelled = false;
+    let t: number | undefined;
     void saveResult(live.token, result.code).then(() => {
+      if (cancelled) return;
       const wait = Math.max(0, screen.durationMs - (Date.now() - started));
-      setTimeout(() => router.push("/result"), wait);
+      t = window.setTimeout(() => router.push("/result"), wait);
     });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
   }, [screen, router]);
 
   if (!hydrated || !screen) return null;
@@ -109,7 +151,7 @@ export default function PlayPage() {
 
   function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {
     g.answer(s.questionId, choiceId);
-    setTimeout(advance, 180);
+    later(advance, 180);
   }
 
   const interactive = fade === "none";

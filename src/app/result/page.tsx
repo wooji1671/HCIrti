@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
+import { lastChoiceId } from "@/content/story";
 import { Tinted } from "@/components/pixel-ui";
 import { TYPES, TYPE_CODES, type TypeCode, type TypeDef } from "@/content/types";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -53,6 +54,21 @@ export default function ResultPage() {
     if (!result) return;
     void fetchTypeStats().then(setRows);
   }, [result]);
+
+  // Phone / browser Back: go to the last question so it can be answered again
+  // (the entry before this page is the loading screen, which would bounce
+  // straight back here). A guard entry for /result catches the Back on this page.
+  useEffect(() => {
+    if (!hydrated) return;
+    const onPop = () => {
+      window.removeEventListener("popstate", onPop);
+      useGame.getState().goTo(lastChoiceId());
+      router.replace("/play");
+    };
+    window.history.pushState({ hcirti: "back" }, "", window.location.href);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [hydrated, router]);
 
   if (!hydrated || !result) return null;
   const { type, complement, axes } = result;

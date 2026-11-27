@@ -297,6 +297,20 @@ export function nextScreenId(id: string): string | null {
   return SCENARIO[i + 1].id;
 }
 
+/**
+ * The question screen before `id` (not `id` itself), or null before the first
+ * question. Back on a phone returns here so the player can answer again.
+ */
+export function previousChoiceId(id: string): string | null {
+  for (let i = screenIndex(id) - 1; i >= 0; i--) if (SCENARIO[i].advance === "choice") return SCENARIO[i].id;
+  return null;
+}
+
+/** The last question screen (Back from the result returns here). */
+export function lastChoiceId(): string {
+  return previousChoiceId(SCENARIO[SCENARIO.length - 1].id) ?? SCENARIO[0].id;
+}
+
 /** Chapter of a screen id: "7-3" → "7", "2-1a" → "2". */
 export function chapterOf(id: string): string {
   return id.split("-")[0];
