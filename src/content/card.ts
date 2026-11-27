@@ -36,11 +36,13 @@ export const COLLABORATION = [
 /** One expression per list: the card prints one personality word and one collaboration style. */
 export const MAX_PICKS = 1;
 
-export const LIMITS = { name: 30, contact: 60, about: 60 } as const;
+export const LIMITS = { name: 30, affiliation: 40, contact: 60, about: 60 } as const;
 
 export interface CardSettings {
   /** Name printed on the card (defaults to the account name). */
   name: string;
+  /** Lab, university or company, printed under the name. */
+  affiliation: string;
   /** E-mail or any contact line. */
   contact: string;
   /** One-line greeting. */
@@ -50,11 +52,12 @@ export interface CardSettings {
   collaboration: string[];
 }
 
-export const EMPTY_CARD: CardSettings = { name: "", contact: "", about: "", personality: [], collaboration: [] };
+export const EMPTY_CARD: CardSettings = { name: "", affiliation: "", contact: "", about: "", personality: [], collaboration: [] };
 
 /** What a card shows (and what its QR link carries or the server stores). */
 export interface PublicCard {
   name: string;
+  affiliation: string;
   contact: string;
   about: string;
   personality: string;
@@ -66,6 +69,7 @@ export interface PublicCard {
 export function toPublicCard(card: CardSettings, type: string): PublicCard {
   return {
     name: card.name.trim().slice(0, LIMITS.name),
+    affiliation: (card.affiliation ?? "").trim().slice(0, LIMITS.affiliation),
     contact: card.contact.trim().slice(0, LIMITS.contact),
     about: card.about.trim().slice(0, LIMITS.about),
     personality: card.personality[0] ?? "",
@@ -81,6 +85,7 @@ export function parseCard(value: unknown): PublicCard | null {
   const str = (k: string, max: number) => (typeof v[k] === "string" ? (v[k] as string).slice(0, max) : "");
   const card: PublicCard = {
     name: str("name", LIMITS.name),
+    affiliation: str("affiliation", LIMITS.affiliation),
     contact: str("contact", LIMITS.contact),
     about: str("about", LIMITS.about),
     personality: str("personality", 40),
@@ -92,7 +97,8 @@ export function parseCard(value: unknown): PublicCard | null {
 
 /** Card → URL-safe text, for QR links that carry the card themselves (no server). */
 export function encodeCard(card: PublicCard): string {
-  const bytes = new TextEncoder().encode(JSON.stringify([card.name, card.contact, card.about, card.personality, card.collaboration, card.type]));
+  // Affiliation was added last, at the end, so links made before it still decode.
+  const bytes = new TextEncoder().encode(JSON.stringify([card.name, card.contact, card.about, card.personality, card.collaboration, card.type, card.affiliation]));
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -103,8 +109,8 @@ export function decodeCard(text: string): PublicCard | null {
     const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
     const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     if (!Array.isArray(a)) return null;
-    const [name, contact, about, personality, collaboration, type] = a;
-    return parseCard({ name, contact, about, personality, collaboration, type });
+    const [name, contact, about, personality, collaboration, type, affiliation] = a;
+    return parseCard({ name, contact, about, personality, collaboration, type, affiliation });
   } catch {
     return null;
   }
@@ -151,4 +157,11 @@ export interface CollectedCard {
   card: PublicCard;
   /** ms since epoch */
   at: number;
+}
+
+/** Search the collection by name and affiliation only (case- and accent-insensitive, spaces ignored). */
+export function matchesSearch(card: PublicCard, query: string): boolean {
+  const norm = (t: string) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
+  const q = norm(query);
+  return !q || norm(card.name).includes(q) || norm(card.affiliation).includes(q);
 }

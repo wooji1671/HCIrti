@@ -6,7 +6,8 @@ import type { PublicCard } from "@/content/card";
 import { TYPES, isTypeCode } from "@/content/types";
 
 /**
- * The shareable card (Figma Flow → 명함 → "명함 이미지", 369×431): name on top;
+ * The shareable card (Figma Flow → 명함 → "명함 이미지", 369×431): name and
+ * affiliation on top;
  * the character with its type code, type name, collaboration style and
  * personality; the greeting beside a "Tag me" QR code; and the contact line in
  * the footer band. Tinted with the type's colours like screens 15 and 16. The
@@ -32,9 +33,14 @@ export function MyCard({ card, link, ref }: { card: PublicCard; link: string | n
       <div className="absolute inset-0" style={{ background: deep, clipPath: stepped(8, 4) }} />
       <div className="absolute inset-[4px]" style={{ background: CREAM, clipPath: stepped(6, 2) }} />
 
-      <Fit mode="width" max={24} min={11} className="font-press absolute text-center leading-[1.5] tracking-[-0.01em] whitespace-nowrap" style={{ left: 22, top: 28, width: 325, color: INK }}>
+      <Fit mode="width" max={24} min={11} className="font-press absolute text-center leading-[1.5] tracking-[-0.01em] whitespace-nowrap" style={{ left: 22, top: card.affiliation ? 20 : 28, width: 325, color: INK }}>
         {card.name}
       </Fit>
+      {card.affiliation && (
+        <Fit mode="width" max={16} min={10} className="font-silk text-bubble-text absolute text-center leading-[1.4] font-bold tracking-[-0.1px] whitespace-nowrap uppercase" style={{ left: 22, top: 58, width: 325 }}>
+          {card.affiliation}
+        </Fit>
+      )}
 
       {/* character on a soft pixel tile */}
       <div className="absolute" style={{ left: 29, top: 92, width: 118, height: 120, background: soft, clipPath: stepped(6, 3) }} />

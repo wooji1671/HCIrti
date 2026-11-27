@@ -118,8 +118,14 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - "create my card" calls `save_card` (migration `20261129000000_cards.sql`,
   applied) → short random id → the QR opens `/c?id=<id>`. Without the server
   the link carries the card itself (`/c#…`, `encodeCard`), denser QR.
-- Card (`MyCard`): name; character tile; code, type name, collaboration and
-  personality chips; greeting; "Tag me" QR; contact in the footer band.
+- Card (`MyCard`): name and affiliation; character tile; code, type name,
+  collaboration and personality chips; greeting; "Tag me" QR; contact in the
+  footer band. Affiliation was added after launch of the card: it is last in
+  the self-contained link array and the store's persist `merge` fills it in
+  for older saves.
+- Collection (`/cards`): search by name and affiliation only
+  (`matchesSearch`), and a filter strip of the HCIrti types present, one at a
+  time. Test: `collection-search.cjs`.
 - Scanner: rear camera via getUserMedia; BarcodeDetector where it works,
   jsQR (dependency) otherwise (iPhone); "choose a photo" fallback. A scanned
   card is collected (`collect()` in `src/lib/collect.ts`) and opened at

@@ -87,7 +87,14 @@ export const useGame = create<GameState>()(
         }),
       signOut: () => set({ ...initial }),
     }),
-    { name: "hcirti.game.v4" },
+    {
+      name: "hcirti.game.v4",
+      // Cards saved before a field existed (e.g. affiliation) get its empty default.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<GameState>;
+        return { ...current, ...p, card: { ...EMPTY_CARD, ...(p.card ?? {}) } };
+      },
+    },
   ),
 );
 

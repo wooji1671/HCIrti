@@ -12,6 +12,7 @@ node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1)
 node scripts/e2e/card-1to1.cjs        # same for /card
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → save image
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
+set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
 ```

@@ -16,7 +16,7 @@ import { cardLink, decodeCard, encodeCard, parseCard, toPublicCard } from "./car
 
 describe("card links", () => {
   const card = toPublicCard(
-    { name: "  Eunchae Lee ", contact: "jane@university.edu", about: "Hi I’m from DxD lab — nice to meet you!! 👋", personality: ["Dreamy"], collaboration: ["Quietly attentive"] },
+    { name: "  Eunchae Lee ", affiliation: " KAIST DxD Lab ", contact: "jane@university.edu", about: "Hi I’m from DxD lab — nice to meet you!! 👋", personality: ["Dreamy"], collaboration: ["Quietly attentive"] },
     "TSVX",
   );
 
@@ -45,7 +45,7 @@ import { cardRefFromLink, cardRefKey, cardRefPath } from "./card";
 describe("scanned card links", () => {
   it("reads short ids and self-contained links from any HCIrti host", () => {
     expect(cardRefFromLink("https://hcirti.vercel.app/c?id=74unuytA")).toEqual({ kind: "id", id: "74unuytA" });
-    const card = toPublicCard({ name: "Kim", contact: "", about: "hi", personality: [], collaboration: [] }, "TSIX");
+    const card = toPublicCard({ name: "Kim", affiliation: "", contact: "", about: "hi", personality: [], collaboration: [] }, "TSIX");
     const ref = cardRefFromLink(cardLink("http://localhost:3100", card, null));
     expect(ref?.kind).toBe("hash");
     expect(cardRefPath(ref!)).toMatch(/^\/c#/);
@@ -57,5 +57,32 @@ describe("scanned card links", () => {
     expect(cardRefFromLink("https://hcirti.vercel.app/result")).toBeNull();
     expect(cardRefFromLink("https://hcirti.vercel.app/c?id=<script>")).toBeNull();
     expect(cardRefFromLink("not a url")).toBeNull();
+  });
+});
+
+import { matchesSearch } from "./card";
+
+describe("affiliation and collection search", () => {
+  it("keeps the affiliation and still reads links made before it existed", () => {
+    const c = toPublicCard({ name: "Lee", affiliation: " KAIST DxD Lab ", contact: "", about: "", personality: [], collaboration: [] }, "TSVX");
+    expect(c.affiliation).toBe("KAIST DxD Lab");
+    expect(decodeCard(encodeCard(c))?.affiliation).toBe("KAIST DxD Lab");
+    const old = btoa(JSON.stringify(["Old", "", "hi", "Calm", "Warm but frank", "PQIN"])).replace(/=+$/, "");
+    expect(decodeCard(old)).toMatchObject({ name: "Old", affiliation: "", type: "PQIN" });
+    // a save from before the field existed
+    expect(toPublicCard({ name: "X", contact: "", about: "", personality: [], collaboration: [] } as unknown as Parameters<typeof toPublicCard>[0], "TSIX").affiliation).toBe("");
+  });
+
+  it("searches name and affiliation only", () => {
+    const c = { name: "Eunchae Lee", affiliation: "Seoul National Univ.", contact: "lee@snu.ac.kr", about: "robots", personality: "Calm", collaboration: "Warm but frank", type: "PQIN" };
+    expect(matchesSearch(c, "")).toBe(true);
+    expect(matchesSearch(c, "eunchae")).toBe(true);
+    expect(matchesSearch(c, "seoul national")).toBe(true);
+    expect(matchesSearch(c, "SEOULNATIONAL")).toBe(true);
+    expect(matchesSearch(c, "robots")).toBe(false);
+    expect(matchesSearch(c, "snu.ac.kr")).toBe(false);
+    expect(matchesSearch(c, "PQIN")).toBe(false);
+    expect(matchesSearch({ ...c, name: "김은채" }, "은채")).toBe(true);
+    expect(matchesSearch({ ...c, name: "José" }, "jose")).toBe(true);
   });
 });

@@ -89,8 +89,9 @@ export default function CardSettingsPage() {
       <Avatar type={type} />
 
       <PillInput y={C.pills.ys[0]} tint={type.accent.soft} label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
-      <PillInput y={C.pills.ys[1]} tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
-      <PillInput y={C.pills.ys[2]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
+      <PillInput y={C.pills.ys[1]} tint={type.accent.soft} label="affiliation" placeholder="University HCI Lab" value={card.affiliation} maxLength={LIMITS.affiliation} autoComplete="organization" onChange={(affiliation) => g.setCard({ affiliation })} />
+      <PillInput y={C.pills.ys[2]} tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+      <PillInput y={C.pills.ys[3]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
 
       <SectionTitle {...C.personality.label}>my personality</SectionTitle>
       <Chips {...C.personality.chips} words={PERSONALITY} picked={card.personality} accent={type.accent} onToggle={(w) => toggle("personality", w)} />

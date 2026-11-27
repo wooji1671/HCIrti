@@ -190,7 +190,7 @@ export const AXIS_EMPTY = "#d9d9d9";
  * 505) are the vertical centres of the 49px pills.
  */
 export const CARD = {
-  h: 1111,
+  h: 1157,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -198,15 +198,16 @@ export const CARD = {
   avatarScale: 0.835,
   avatarRoom: 20,
   avatarInset: 10,
-  pills: { x: 25, w: 352, h: 49, ys: [380, 433, 493] },
+  /** name, affiliation, contact, a little about me: 49px pills 4px apart. */
+  pills: { x: 25, w: 352, h: 49, ys: [380, 433, 486, 539] },
   /** Section titles and chip strips start at x31 like the frame's text. */
-  personality: { label: { x: 31, y: 577 }, chips: { x: 31, y: 618 } },
-  collaboration: { label: { x: 31, y: 788 }, chips: { x: 31, y: 828 } },
+  personality: { label: { x: 31, y: 623 }, chips: { x: 31, y: 664 } },
+  collaboration: { label: { x: 31, y: 834 }, chips: { x: 31, y: 874 } },
   /** Chips sit in 3 rows that scroll sideways (3 × 34 + 2 × 9 = 120 tall). */
   chip: { h: 34, gap: 9, px: 10, rows: 3 },
-  /** The frame's button slot is 270×75 at y1037; nudged up 20px (owner's request). */
-  button: { x: 66, y: 1022, w: 270, h: 65 },
-  note: { y: 1092 },
+  /** The frame's button slot (y1037) nudged up 20px, then down 46px for the affiliation pill. */
+  button: { x: 66, y: 1068, w: 270, h: 65 },
+  note: { y: 1138 },
 } as const;
 
 /**
@@ -228,9 +229,12 @@ export const SCAN = {
   buttons: { x: 66, ys: [533, 608, 683] },
 } as const;
 
-/** /cards: collected cards as 2-column thumbnails of the 369×431 card. */
+/** /cards: search pill, a sideways strip of type filters, then 2-column thumbnails of the 369×431 card. */
 export const COLLECTION = {
-  top: 92,
+  search: { x: 25, y: 84, w: 352, h: 49 },
+  filters: { x: 25, y: 144, h: 34, gap: 8 },
+  top: 196,
+  emptyTop: 92,
   scale: 0.47,
   cols: [19, 210],
   gapY: 18,

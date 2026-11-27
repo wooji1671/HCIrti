@@ -10,10 +10,10 @@ const answersFor = (code) => Object.fromEntries(Object.entries(Q).map(([q, ch]) 
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
 
 const CASES = [
-  { code: 'TSVX', name: 'Eunchae Lee', contact: 'leeeunchae@kaist.ac.kr', about: "Hi I'm Eunchae from DxD lab, nice to meet you!!", p: 'Dreamy', c: 'Quietly attentive' },
-  { code: 'PSVN', name: 'Alexandria Montgomery-Smith', contact: '@alex_hci on every platform', about: 'WWW MMM: usability studies, coffee & ramen near the venue!!', p: 'Good-humoured', c: 'Unflappable when plans go sideways' },
+  { code: 'TSVX', name: 'Eunchae Lee', aff: 'KAIST DxD Lab', contact: 'leeeunchae@kaist.ac.kr', about: "Hi I'm Eunchae from DxD lab, nice to meet you!!", p: 'Dreamy', c: 'Quietly attentive' },
+  { code: 'PSVN', name: 'Alexandria Montgomery-Smith', aff: 'Carnegie Mellon University HCI Institute', contact: '@alex_hci on every platform', about: 'WWW MMM: usability studies, coffee & ramen near the venue!!', p: 'Good-humoured', c: 'Unflappable when plans go sideways' },
   { code: 'TSIX', name: 'Kim', contact: '', about: 'hello!', p: 'Calm', c: 'Big-picture minded' },
-  { code: 'PQIN', name: '김은채 Eunchae', contact: 'eunchae@snu.ac.kr', about: 'Speculative design 🌙 + telescopes. Say hi!', p: 'Contemplative', c: 'Delighted by wild ideas' },
+  { code: 'PQIN', name: '김은채 Eunchae', aff: '서울대학교 HCC Lab', contact: 'eunchae@snu.ac.kr', about: 'Speculative design 🌙 + telescopes. Say hi!', p: 'Contemplative', c: 'Delighted by wild ideas' },
 ];
 
 (async () => {
@@ -31,6 +31,7 @@ const CASES = [
     await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
     await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
     await page.getByLabel('name').fill(k.name);
+    if (k.aff) await page.getByLabel('affiliation').fill(k.aff);
     if (k.contact) await page.getByLabel('contact').fill(k.contact);
     await page.getByLabel('a little about me').fill(k.about.slice(0, 60));
     for (const w of [k.p, k.c]) { const b = page.getByRole('button', { name: w, exact: true }); await b.scrollIntoViewIfNeeded(); await b.click(); }
