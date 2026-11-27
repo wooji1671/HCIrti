@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
-import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
+import { TYPES, TYPE_CODES, type TypeCode, type TypeDef } from "@/content/types";
 import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
@@ -14,14 +14,31 @@ import { useGame, useHydrated } from "@/store/game";
 
 const R = RESULT;
 
-/** Figma frame "15-Result" (402×1507). */
+/** One stats card per type: share of all players, 0 for types nobody has got yet. */
+interface TypeStat {
+  code: TypeCode;
+  count: number;
+  share: number;
+}
+
+function tallyStats(rows: TypeStatRow[]): { stats: TypeStat[]; total: number } {
+  const counts = new Map<string, number>(rows.map((r) => [r.type_code, r.player_count]));
+  const total = rows.reduce((n, r) => n + r.player_count, 0);
+  const stats = TYPE_CODES.map((code) => {
+    const count = counts.get(code) ?? 0;
+    return { code, count, share: total ? count / total : 0 };
+  }).sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+  return { stats, total };
+}
+
+/** Figma frame "15-Result" (402×1801). */
 export default function ResultPage() {
   const router = useRouter();
   const g = useGame();
   const complete = isComplete(g.answers);
   const result = useMemo(() => (complete ? computeResult(g.answers) : null), [complete, g.answers]);
-  const [stats, setStats] = useState<TypeStatRow[] | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [rows, setRows] = useState<TypeStatRow[] | null>(null);
+  const [note, setNote] = useState<{ at: number; text: string } | null>(null);
 
   const hydrated = useHydrated();
   useEffect(() => {
@@ -32,11 +49,28 @@ export default function ResultPage() {
 
   useEffect(() => {
     if (!result) return;
-    void fetchTypeStats().then(setStats);
+    void fetchTypeStats().then(setRows);
   }, [result]);
 
   if (!hydrated || !result) return null;
   const { type, complement, axes } = result;
+  const { stats, total } = rows ? tallyStats(rows) : { stats: null, total: 0 };
+
+  const say = (box: { y: number; h: number }, text: string) => setNote({ at: box.y + box.h + 6, text });
+
+  async function shareLink(box: { y: number; h: number }) {
+    const url = window.location.origin;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "HCIrti", text: "What's your HCI researcher type?", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      say(box, "Link copied!");
+    } catch {
+      say(box, url);
+    }
+  }
 
   return (
     <Stage height={R.h} background="#fef4ff">
@@ -52,24 +86,20 @@ export default function ResultPage() {
 
       <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} priority />
       <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px]">
-        {type.description}
+        <Highlighted text={type.description} phrases={type.highlights} />
       </At>
 
       {axes.map((a, i) => (
         <AxisRow key={a.axis.id} score={a} index={i} />
       ))}
 
-      <PixelButton box={R.cardButton} asset="button_270x65" label="Create Shareable Card" onClick={() => setNote("Coming soon!")} />
-      {note && (
-        <At x={0} y={R.cardButton.y + 70} w={402} className="font-jersey25 text-purple text-center text-[16px]">
-          {note}
-        </At>
-      )}
+      <PixelButton box={R.cardButton} label="Create Shareable Card" onClick={() => say(R.cardButton, "Coming soon!")} />
+      <PixelButton box={R.explainButton} label="Result Explanation" onClick={() => say(R.explainButton, "Coming soon!")} />
 
-      <At {...R.complementTitle} className="font-jersey25 text-purple text-[20px] leading-[1.5] tracking-[-0.2px]">
-        Find Your Complementary HCIrti Researcher!
+      <At {...R.complementTitle} className="font-jersey25 text-purple text-center text-[20px] leading-[1.5] tracking-[-0.2px]">
+        Find Your Complementary HCIrti !
       </At>
-      <At {...R.complementDescription} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px]">
+      <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60">
         {complement.description}
       </At>
       <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} />
@@ -82,30 +112,62 @@ export default function ResultPage() {
       </At>
       <At x={0} y={R.cards.y} w={402} h={R.cards.h} className="overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
         <div className="flex h-full" style={{ paddingLeft: R.cards.x, paddingRight: R.cards.x, gap: R.cards.gap, width: "max-content" }}>
-          {stats && stats.length > 0 ? (
-            stats.map((s) => <StatCard key={s.type_code} stat={s} />)
+          {stats ? (
+            stats.map((s) => <StatCard key={s.code} stat={s} />)
           ) : (
             <p className="font-jersey25 text-ink/60 self-center text-[16px]">
-              {isSupabaseConfigured ? (stats === null ? "Loading..." : "No results yet.") : "Stats appear once the server is configured."}
+              {isSupabaseConfigured ? "Loading..." : "Stats appear once the server is configured."}
             </p>
           )}
         </div>
       </At>
+      <At {...R.statsTotal} className="font-silk text-center text-[14px] leading-[1.5] tracking-[-0.15px] text-black/25 uppercase">
+        <span className="text-purple-bright">
+          {total} {total === 1 ? "person" : "people"}
+        </span>{" "}
+        at CHI 2027
+        <br />
+        have discovered their type!
+      </At>
 
+      <PixelButton box={R.shareButton} label="share test link" onClick={() => void shareLink(R.shareButton)} />
       <PixelButton
         box={R.againButton}
-        asset="button_270x65_b"
         label="Test again"
         onClick={() => {
           g.start();
           router.push("/play");
         }}
       />
+
+      {note && (
+        <At x={0} y={note.at} w={402} className="font-jersey25 text-purple text-center text-[16px]">
+          {note.text}
+        </At>
+      )}
     </Stage>
   );
 }
 
-/** Character cut-out fitted into its Figma box, bottom-aligned, pixel-crisp. */
+/** Description with the Figma-highlighted phrases in purple (#5d359d). */
+function Highlighted({ text, phrases }: { text: string; phrases: readonly string[] }) {
+  if (phrases.length === 0) return <>{text}</>;
+  const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
+  return (
+    <>
+      {text.split(pattern).map((part, i) =>
+        phrases.includes(part) ? (
+          <span key={i} className="text-[#5d359d]">
+            {part}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** A character cut-out drawn at one fixed scale (same for all 16 types), bottom-centred in its slot. */
 function Avatar({ type, box, scale, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; priority?: boolean }) {
   const w = Math.round(type.avatarSize.w * scale);
@@ -117,7 +179,8 @@ function Avatar({ type, box, scale, priority = false }: { type: TypeDef; box: { 
   );
 }
 
-function PixelButton({ box, asset, label, onClick }: { box: { x: number; y: number; w: number; h: number }; asset: string; label: string; onClick: () => void }) {
+/** Pixelated Rectangle 8 (270×65, #785ce2) with a Silkscreen label. */
+function PixelButton({ box, label, onClick }: { box: { x: number; y: number; w: number; h: number }; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -125,32 +188,42 @@ function PixelButton({ box, asset, label, onClick }: { box: { x: number; y: numb
       className="absolute cursor-pointer active:translate-y-[2px]"
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
-      <Image src={`/ui/${asset}.png`} alt="" width={box.w * 2} height={box.h * 2} className="pixel absolute inset-0 h-full w-full" />
+      <Image src="/ui/button_270x65.png" alt="" width={box.w * 2} height={box.h * 2} className="pixel absolute inset-0 h-full w-full" />
       <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{label}</span>
     </button>
   );
 }
 
-/** One axis: VT323 label, the 4-cell pixel meter filled from the winning side, pole names either side. */
+/**
+ * One axis: VT323 question, the 10-cell meter (5 per pole) with one cell per
+ * vote filled from the winning pole's side, pole names either side (the
+ * losing pole's name at 80%).
+ */
 function AxisRow({ score, index }: { score: AxisScore; index: number }) {
   const L = R.axes[index];
   const { axis } = score;
   const leftWins = score.pole === axis.left.pole;
-  // 5 votes → 3/4/5 for the winner → 2/3/4 cells, from the winner's side.
-  const filled = Math.max(1, Math.min(R.cell.count, score.winnerVotes - 1));
+  const filled = Math.min(R.cell.count / 2, score.winnerVotes);
   const cells = Array.from({ length: R.cell.count }, (_, i) => (leftWins ? i < filled : i >= R.cell.count - filled));
   return (
     <>
       <At x={L.bar.x} y={L.label.y} w={L.bar.w} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e] whitespace-nowrap">
         {axis.question}
       </At>
-      <At x={L.left.x} y={L.left.y} w={84} className={`font-jersey25 text-ink text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "" : "opacity-45"}`}>
+      <At x={L.left.x} y={L.left.y} w={84} className={`font-jersey25 text-ink-soft text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "" : "opacity-80"}`}>
         {axis.left.label}
       </At>
-      <At x={L.right.x - 84} y={L.right.y} w={84} className={`font-jersey25 text-ink text-right text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "opacity-45" : ""}`}>
+      <At x={L.right.x - 84} y={L.right.y} w={84} className={`font-jersey25 text-ink-soft text-right text-[16px] leading-[1.5] tracking-[-0.2px] ${leftWins ? "opacity-80" : ""}`}>
         {axis.right.label}
       </At>
-      <At {...L.bar} role="meter" aria-valuemin={0} aria-valuemax={R.cell.count} aria-valuenow={filled} aria-label={`${axis.left.label} vs ${axis.right.label}`}>
+      <At
+        {...L.bar}
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={R.cell.count / 2}
+        aria-valuenow={filled}
+        aria-label={`${axis.left.label} ${score.left} vs ${axis.right.label} ${score.right}`}
+      >
         <Image src="/ui/axis_bar_185x30.png" alt="" width={370} height={60} className="pixel absolute inset-0 h-full w-full" />
         {cells.map((on, i) => (
           <div
@@ -164,22 +237,24 @@ function AxisRow({ score, index }: { score: AxisScore; index: number }) {
   );
 }
 
-function StatCard({ stat }: { stat: TypeStatRow }) {
+/** Pixelated Rectangle 50 (135×180): avatar, code, share, name. */
+function StatCard({ stat }: { stat: TypeStat }) {
   const C = R.card;
-  const t = isTypeCode(stat.type_code) ? TYPES[stat.type_code] : null;
+  const t = TYPES[stat.code];
   return (
     <div className="relative shrink-0" style={{ width: R.cards.w, height: R.cards.h }}>
       <Image src="/ui/card_135x180.png" alt="" width={270} height={360} className="pixel absolute inset-0 h-full w-full" />
-      {t && <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} />}
+      <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} />
       <At x={C.code.x} y={C.code.y} className="font-press text-purple text-[16px] leading-[1.5] tracking-[-0.2px]">
-        {stat.type_code}
+        {stat.code}
       </At>
-      <At x={C.pct.x} y={C.pct.y} className="font-jersey25 text-[16px] leading-[1.5] tracking-[-0.2px] text-[#ff3d3d]">
+      <At x={C.pct.x} y={C.pct.y} className="font-jersey25 text-[16px] leading-[1.5] tracking-[-0.2px] text-[#853c84]">
         {Math.round(stat.share * 100)}%
       </At>
       <At x={C.name.x} y={C.name.y} w={C.name.w} className="font-jersey25 text-ink truncate text-[16px] leading-[1.5] tracking-[-0.2px]">
-        {t?.name}
+        {t.name}
       </At>
     </div>
   );
 }
+

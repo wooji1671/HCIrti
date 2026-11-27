@@ -115,7 +115,8 @@ export const LOADING = {
 
 /** Frame 15-Result (402×1507). */
 export const RESULT = {
-  h: 1507,
+  /** Frame 15-Result is 402×1801; the stage scrolls. */
+  h: 1801,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -126,23 +127,29 @@ export const RESULT = {
    *  cut-out (283px) clears the text above. Bottom-centred, may overflow upward. */
   avatarScale: { main: 0.72, complement: 0.6, card: 0.43 },
   description: { x: 203, y: 191, w: 190, h: 162 },
-  /** One row per axis, in AXES order. Cells are 34×18 at bar.x+14+i·41, bar.y+6. */
+  /** One row per axis, in AXES order: question label, 10-cell bar, pole names
+   *  (left label x20; right label right-aligned to x382). */
   axes: [
-    { label: { y: 411 }, bar: { x: 108, y: 434, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
+    { label: { y: 411 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 440 }, right: { x: 382, y: 437 } },
     { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 505 }, right: { x: 382, y: 500 } },
-    { label: { y: 535 }, bar: { x: 108, y: 558, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
-    { label: { y: 599 }, bar: { x: 108, y: 618, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
+    { label: { y: 535 }, bar: { x: 108, y: 560, w: 185, h: 30 }, left: { x: 20, y: 557 }, right: { x: 382, y: 563 } },
+    { label: { y: 599 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 621 }, right: { x: 382, y: 623 } },
   ],
-  cell: { dx: 14, dy: 6, w: 34, h: 18, step: 41, count: 4 },
-  cardButton: { x: 69, y: 697, w: 270, h: 65 },
-  complementTitle: { x: 27, y: 811, w: 332, h: 30 },
-  complementDescription: { x: 28, y: 865, w: 190, h: 162 },
-  complementAvatar: { x: 238, y: 849, w: 145, h: 158 },
-  complementCode: { x: 238, y: 1009, w: 145, h: 33 },
-  statsTitle: { x: 27, y: 1091, w: 213, h: 24 },
-  cards: { x: 20, y: 1128, w: 135, h: 180, gap: 15 },
+  /** 10 cells of 12×18 at bar.x+14+i·16, bar.y+6: five per pole, one per vote. */
+  cell: { dx: 14, dy: 6, w: 12, h: 18, step: 16, count: 10 },
+  cardButton: { x: 69, y: 710, w: 270, h: 65 },
+  explainButton: { x: 69, y: 803, w: 270, h: 65 },
+  complementTitle: { x: 0, y: 935, w: 402, h: 30 },
+  complementDescription: { x: 24, y: 989, w: 190, h: 162 },
+  complementAvatar: { x: 234, y: 973, w: 145, h: 158 },
+  complementCode: { x: 234, y: 1133, w: 145, h: 33 },
+  statsTitle: { x: 27, y: 1216, w: 213, h: 24 },
+  cards: { x: 20, y: 1253, w: 135, h: 180, gap: 15 },
   card: { avatar: { x: 17, y: 20, w: 102, h: 104 }, code: { x: 20, y: 128 }, pct: { x: 90, y: 129 }, name: { x: 22, y: 148, w: 93 } },
-  againButton: { x: 69, y: 1357, w: 270, h: 65 },
+  /** "N people at CHI 2027 / have discovered their type!" (two centred lines). */
+  statsTotal: { x: 0, y: 1451, w: 402, h: 42 },
+  shareButton: { x: 69, y: 1538, w: 270, h: 65 },
+  againButton: { x: 69, y: 1631, w: 270, h: 65 },
 } as const;
 
 /** Axis cell colours, in AXES order (T/P, S/Q, V/I, X/N). */
