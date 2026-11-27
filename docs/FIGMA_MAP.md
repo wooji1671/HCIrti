@@ -33,7 +33,7 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 13-0 (transition) / 13-1 / 13-1 / 13-2 | `63:18473` / `63:20444` / `48:22731` / `63:14752` | `13-0`, `13-1a`, `13-1b`, `13-2` | auto, NEXT, auto, choice | then fade out (14-0 transition) |
 | 14-1 / 14-2 (loading) | `63:23128` / `63:23156` | `14-loading` | auto | computes + saves the result while the bar fills |
 | 15-Result | `48:26452` (402×1507) | route `/result` | — | type, avatar, 4 axis meters, card button, complement, stats, Test again |
-| Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, labels excluded) | | |
+| Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, labels excluded; drawn at one fixed scale per slot, `RESULT.avatarScale`, so all 16 characters are the same size) | | |
 
 Text styles come from the text nodes (Silkscreen 18 white captions and
 counter; Jersey 20 18 `#798ea5` bubble text; Jersey 25 18 `#393638` pill labels;

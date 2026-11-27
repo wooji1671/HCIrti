@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
-import { TYPES, isTypeCode } from "@/content/types";
+import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
 import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
@@ -48,7 +48,7 @@ export default function ResultPage() {
         {type.name}
       </At>
 
-      <Avatar src={type.avatar} alt={type.name} box={R.avatar} priority />
+      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} priority />
       <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px]">
         {type.description}
       </At>
@@ -70,7 +70,7 @@ export default function ResultPage() {
       <At {...R.complementDescription} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px]">
         {complement.description}
       </At>
-      <Avatar src={complement.avatar} alt={complement.name} box={R.complementAvatar} />
+      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} />
       <At {...R.complementCode} className="font-press text-purple text-center text-[22px] leading-[1.5] tracking-[-0.2px]">
         {complement.code}
       </At>
@@ -104,10 +104,13 @@ export default function ResultPage() {
 }
 
 /** Character cut-out fitted into its Figma box, bottom-aligned, pixel-crisp. */
-function Avatar({ src, alt, box, priority = false }: { src: string; alt: string; box: { x: number; y: number; w: number; h: number }; priority?: boolean }) {
+/** A character cut-out drawn at one fixed scale (same for all 16 types), bottom-centred in its slot. */
+function Avatar({ type, box, scale, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; priority?: boolean }) {
+  const w = Math.round(type.avatarSize.w * scale);
+  const h = Math.round(type.avatarSize.h * scale);
   return (
-    <At {...box} className="flex items-end justify-center">
-      <Image src={src} alt={alt} width={box.w * 2} height={box.h * 2} className="pixel max-h-full max-w-full object-contain object-bottom" style={{ width: "auto", height: "auto" }} priority={priority} />
+    <At {...box} className="flex items-end justify-center overflow-visible">
+      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="pixel block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />
     </At>
   );
 }
@@ -165,7 +168,7 @@ function StatCard({ stat }: { stat: TypeStatRow }) {
   return (
     <div className="relative shrink-0" style={{ width: R.cards.w, height: R.cards.h }}>
       <Image src="/ui/card_135x180.png" alt="" width={270} height={360} className="pixel absolute inset-0 h-full w-full" />
-      {t && <Avatar src={t.avatar} alt="" box={C.avatar} />}
+      {t && <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} />}
       <At x={C.code.x} y={C.code.y} className="font-press text-purple text-[16px] leading-[1.5] tracking-[-0.2px]">
         {stat.type_code}
       </At>

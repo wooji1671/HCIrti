@@ -120,6 +120,11 @@ export const RESULT = {
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
   avatar: { x: 20, y: 176, w: 182, h: 186 },
+  /** Sheet-pixel → frame-pixel scale per slot, measured on the Figma frame
+   *  (TSVX 227px tall renders 171px in the main slot; PQIN 209px → 144px in the
+   *  complement slot; TSVX → 96px on a stats card) and eased so the tallest
+   *  cut-out (283px) clears the text above. Bottom-centred, may overflow upward. */
+  avatarScale: { main: 0.72, complement: 0.6, card: 0.43 },
   description: { x: 203, y: 191, w: 190, h: 162 },
   /** One row per axis, in AXES order. Cells are 34×18 at bar.x+14+i·41, bar.y+6. */
   axes: [

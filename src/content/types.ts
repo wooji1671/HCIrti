@@ -14,13 +14,38 @@ export interface TypeDef {
   description: string;
   /** Cut-out character under /public/avatars (transparent PNG from the sheet). */
   avatar: string;
+  /** Pixel size of that PNG. Every cut-out comes from the same sheet, so the
+   *  screens draw them all at one scale (see `RESULT.avatarScale`) instead of
+   *  fitting each into its box, which would make the characters' sizes vary. */
+  avatarSize: { w: number; h: number };
 }
+
+/** Cut-out sizes in sheet pixels (see scripts in docs/FIGMA_MAP.md). */
+const AVATAR_SIZES: Record<TypeCode, { w: number; h: number }> = {
+  TSVN: { w: 202, h: 270 },
+  TSVX: { w: 189, h: 227 },
+  TSIN: { w: 225, h: 222 },
+  TSIX: { w: 213, h: 239 },
+  TQVN: { w: 232, h: 206 },
+  TQVX: { w: 184, h: 218 },
+  TQIN: { w: 187, h: 217 },
+  TQIX: { w: 207, h: 219 },
+  PSVN: { w: 209, h: 281 },
+  PSVX: { w: 191, h: 280 },
+  PSIN: { w: 199, h: 282 },
+  PSIX: { w: 206, h: 198 },
+  PQVN: { w: 246, h: 283 },
+  PQVX: { w: 236, h: 196 },
+  PQIN: { w: 199, h: 209 },
+  PQIX: { w: 235, h: 225 },
+};
 
 const t = (code: TypeCode, name: string, description: string): TypeDef => ({
   code,
   name,
   description,
   avatar: `/avatars/${code.toLowerCase()}.png`,
+  avatarSize: AVATAR_SIZES[code],
 });
 
 export const TYPES: Record<TypeCode, TypeDef> = {
