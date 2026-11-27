@@ -1,7 +1,7 @@
 # HCIrti — guidance for AI coding agents
 
 ## What this is
-A mobile-first web game for CHI 2027 attendees. Ten story choices → one of 16 HCI
+A mobile-first web game for CHI 2027 attendees. **Start with `docs/HANDOVER.md`** (state, pitfalls, next task). Ten story choices → one of 16 HCI
 researcher types ("HCIrti", 4 axes × 2 poles). Design and storyline live in Figma
 (file key `TASJFCTDYKl0CK7vQjTTmH`); `docs/FIGMA_MAP.md` maps screens to node ids.
 

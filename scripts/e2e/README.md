@@ -1,0 +1,20 @@
+# Playwright check scripts
+
+Browser-driven checks against a production build. They need the Chromium that
+Playwright ships (`require('playwright')` must resolve) and a server:
+
+```bash
+pnpm build && pnpm start -p 3100
+mkdir -p scripts/e2e/out
+node scripts/e2e/playthrough.cjs      # plays 1 → 13-2 → loading → /result with real clicks; prints the type and the answers
+node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each type's answers, screenshots /result and /card for all 16
+node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
+node scripts/e2e/card-1to1.cjs        # same for /card
+```
+
+They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
+Supabase project (see `.env.local`); delete those rows from `accounts` before
+the real event so the stats start at zero.
+
+The answer table in `screens16.cjs` mirrors `src/content/story.ts`: each
+question id → choice id → poles. Keep it in sync if choices change.
