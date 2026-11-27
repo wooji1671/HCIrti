@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { COLLABORATION, LIMITS, PERSONALITY } from "@/content/card";
 import { CARD } from "@/content/layout";
@@ -28,8 +28,15 @@ export default function CardSettingsPage() {
     if (!hydrated) return;
     if (!g.name) router.replace("/");
     else if (!type) router.replace("/play");
-    else if (!g.card.name) g.setCard({ name: g.name });
-  }, [hydrated, g, type, router]);
+  }, [hydrated, g.name, type, router]);
+
+  // Suggest the account name once per visit; clearing the field afterwards shows the example instead.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!hydrated || prefilled.current) return;
+    prefilled.current = true;
+    if (!g.card.name && g.name) g.setCard({ name: g.name });
+  }, [hydrated, g]);
 
   if (!hydrated || !type) return null;
   const card = g.card;
