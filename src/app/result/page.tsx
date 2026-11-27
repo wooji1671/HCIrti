@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
 import { Tinted } from "@/components/pixel-ui";
@@ -93,9 +93,9 @@ export default function ResultPage() {
       </At>
 
       <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} priority />
-      <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap">
+      <EndsAt right={R.description.x + R.description.w} {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-line">
         <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
-      </At>
+      </EndsAt>
 
       {axes.map((a, i) => (
         <AxisRow key={a.axis.id} score={a} index={i} />
@@ -150,6 +150,43 @@ export default function ResultPage() {
       />
 
     </Stage>
+  );
+}
+
+/**
+ * A ragged-right text block whose longest line ends exactly at `right` (the
+ * right pole labels' edge), so the description and the labels share one right
+ * edge for every type. The block is measured once the fonts are in and slid
+ * right by the unused width.
+ */
+function EndsAt({ right, x, y, w, h, className, children }: { right: number; x: number; y: number; w: number; h: number; className: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+      if (rects.length === 0) return;
+      const box = el.getBoundingClientRect();
+      const k = box.width / el.offsetWidth || 1; // the Stage scales everything
+      const used = (Math.max(...rects.map((r) => r.right)) - box.left) / k;
+      setShift(Math.max(0, Math.floor(el.offsetWidth - used)));
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    return () => {
+      alive = false;
+    };
+  }, [children, w]);
+  return (
+    <At x={x} y={y} w={right - x} h={h} className={className} style={{ transform: `translateX(${shift}px)` }}>
+      <div ref={ref}>{children}</div>
+    </At>
   );
 }
 

@@ -135,7 +135,8 @@ export const RESULT = {
    *  column beside them (main: ≥ 12px before the description at x198;
    *  complement: never left of its slot, 20px after the text at x214). */
   avatarMaxW: { main: 158, complement: 145, card: 118 },
-  description: { x: 198, y: 191, w: 190, h: 162 },
+  /** Right edge 382 = the right pole labels' right edge; the block slides right so its longest line ends there. */
+  description: { x: 198, y: 191, w: 184, h: 162 },
   /** One row per axis, in AXES order: VT323 question centred over the bar,
    *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */
   axes: [

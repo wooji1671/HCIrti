@@ -49,7 +49,10 @@ See §4.
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
   `NEXT_PUBLIC_SITE_URL=https://hcirti.vercel.app` on Vercel Production at
-  launch. Axis bars fill from the centre toward the winning pole. Avatars are
+  launch. Axis bars fill from the centre toward the winning pole. The
+  description's longest line ends exactly at x382, the right pole labels'
+  edge (`EndsAt` measures and slides the ragged-right block; justifying it
+  made ugly word gaps). Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
   text column.
 - **Route guards wait for store hydration** (`useHydrated()` in
