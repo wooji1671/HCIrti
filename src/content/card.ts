@@ -33,8 +33,8 @@ export const COLLABORATION = [
   "Unflappable when plans go sideways",
 ] as const;
 
-/** How many expressions can be picked per list (the card has room for two lines). */
-export const MAX_PICKS = 2;
+/** One expression per list: the card prints one personality word and one collaboration style. */
+export const MAX_PICKS = 1;
 
 export const LIMITS = { name: 30, contact: 60, about: 60 } as const;
 
@@ -45,6 +45,7 @@ export interface CardSettings {
   contact: string;
   /** One-line greeting. */
   about: string;
+  /** At most one entry each (kept as arrays so older saves still load). */
   personality: string[];
   collaboration: string[];
 }

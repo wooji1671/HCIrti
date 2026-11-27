@@ -35,12 +35,10 @@ export default function CardSettingsPage() {
   const card = g.card;
   const ready = card.name.trim().length > 0;
 
+  /** Single choice per list: tapping the chosen chip again clears it. */
   function toggle(list: "personality" | "collaboration", word: string) {
-    const picked = card[list];
-    const next = picked.includes(word) ? picked.filter((w) => w !== word) : picked.length < MAX_PICKS ? [...picked, word] : picked;
-    if (next === picked && !picked.includes(word)) setNote(`Pick up to ${MAX_PICKS}`);
-    else setNote(null);
-    g.setCard({ [list]: next });
+    setNote(null);
+    g.setCard({ [list]: card[list].includes(word) ? [] : [word] });
   }
 
   return (
@@ -59,16 +57,16 @@ export default function CardSettingsPage() {
       {/* Everything below the avatar flows; the Stage measures its height. */}
       <div className="absolute left-0 flex w-full flex-col" style={{ top: C.form.y, paddingLeft: C.form.x, paddingRight: C.form.x, paddingBottom: C.button.gapBelow }}>
         <div className="flex flex-col" style={{ gap: C.pill.gap }}>
-          <PillInput label="name" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
-          <PillInput label="contact" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
-          <PillInput label="a little about me" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
+          <PillInput label="name" placeholder="type your name" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
+          <PillInput label="contact" placeholder="your e-mail or contact" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+          <PillInput label="a little about me" placeholder="a one-line hello" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
         </div>
 
         <Section title="my personality" hint="How would you describe yourself?" />
         <Chips words={PERSONALITY} picked={card.personality} onToggle={(w) => toggle("personality", w)} />
 
         <Section title="my collaboration style" hint="Me, when working with others" />
-        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} />
+        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} columns={2} />
 
         <button
           type="button"
@@ -99,18 +97,21 @@ function Avatar({ type }: { type: TypeDef }) {
   );
 }
 
-/** Pixel pill text field; the label is the placeholder, as in the frame. */
-function PillInput({ label, value, maxLength, onChange, ...rest }: { label: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
+/** Pixel pill text field, typed by the player: a Silkscreen label on the left, the text to its right. */
+function PillInput({ label, placeholder, value, maxLength, onChange, ...rest }: { label: string; placeholder: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
   return (
-    <label className="relative block w-full" style={{ height: C.pill.h }}>
+    <label className="relative block w-full cursor-text select-text" style={{ height: C.pill.h }}>
       <Image src="/ui/pill_352x49.png" alt="" width={704} height={98} className="pixel absolute inset-0 h-full w-full" />
-      <span className="sr-only">{label}</span>
+      <span className="font-silk pointer-events-none absolute inset-y-0 left-5 flex items-center text-[12px] tracking-[-0.1px] whitespace-nowrap text-[#545454]/70 uppercase">
+        {label}
+      </span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={label}
+        placeholder={placeholder}
         maxLength={maxLength}
-        className="font-jersey25 text-ink-soft absolute inset-0 w-full bg-transparent px-5 text-center text-[18px] leading-[1.5] tracking-[-0.2px] outline-none placeholder:font-silk placeholder:text-[16px] placeholder:text-[#545454]/70 placeholder:uppercase"
+        className="font-jersey25 text-ink-soft absolute inset-y-0 right-5 bg-transparent text-right text-[18px] leading-[1.5] tracking-[-0.2px] outline-none placeholder:text-[#545454]/50"
+        style={{ left: label.length * 9 + 28, width: `calc(100% - ${label.length * 9 + 48}px)` }}
         {...rest}
       />
     </label>
@@ -122,15 +123,16 @@ function Section({ title, hint }: { title: string; hint: string }) {
     <div style={{ marginTop: C.section.gapAbove, marginBottom: C.section.gapBelow }}>
       <h2 className="font-silk text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] uppercase">{title}</h2>
       <p className="font-vt323 text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
-        {hint} · pick up to {MAX_PICKS}
+        {hint} · pick {MAX_PICKS === 1 ? "one" : `up to ${MAX_PICKS}`}
       </p>
     </div>
   );
 }
 
-function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void }) {
+/** Chips; `columns` lays long phrases out in a fixed grid (two per row, text wrapping) instead of a flow. */
+function Chips({ words, picked, onToggle, columns }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void; columns?: number }) {
   return (
-    <div className="flex flex-wrap" style={{ gap: C.chip.gap }}>
+    <div className={columns ? "grid" : "flex flex-wrap"} style={{ gap: C.chip.gap, gridTemplateColumns: columns ? `repeat(${columns}, minmax(0, 1fr))` : undefined }}>
       {words.map((w) => {
         const on = picked.includes(w);
         return (
@@ -139,8 +141,8 @@ function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: 
             type="button"
             aria-pressed={on}
             onClick={() => onToggle(w)}
-            className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
-            style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px }}
+            className={`pixel-chip font-jersey25 cursor-pointer tracking-[-0.2px] transition-colors active:translate-y-[1px] ${columns ? "text-[16px] leading-[1.1]" : "text-[18px] leading-none whitespace-nowrap"} ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
+            style={{ minHeight: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px, paddingTop: columns ? 4 : 0, paddingBottom: columns ? 4 : 0 }}
           >
             {w}
           </button>
