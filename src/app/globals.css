@@ -88,6 +88,12 @@ body {
   .pop-in, .fade-in-late, .rise-in { animation: none; }
 }
 
+/* Character cut-outs are drawn below 1:1 (0.42–0.84×); nearest-neighbour would drop pixel rows and distort them. */
+.smooth,
+.pixel .smooth {
+  image-rendering: auto;
+}
+
 /* Pixel-cornered chip (card settings): a stepped 4px/2px corner instead of a round one. */
 .pixel-chip {
   clip-path: polygon(

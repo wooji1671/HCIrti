@@ -34,8 +34,8 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 14-1 / 14-2 (loading) | `63:23128` / `63:23156` | `14-loading` | auto | computes + saves the result while the bar fills |
 | 15-Result | `48:26452` (402×1801) | route `/result` | — | type, avatar + description (purple highlights per type), 4 × 10-cell axis meters (one cell per vote, filled from the winning pole), Create Shareable Card / Result Explanation (coming soon), complement, CHI 2027 stats (all 16 types, share %, total players), share test link, Test again |
 | 16-card setting | `96:4842` (402×1131, cream background) + "명함" section `93:230` (expression lists `93:225` / `93:226`) | route `/card` | — | name / contact / about pills, "my personality" (36) and "my collaboration style" (16) chips, one each; create my card (card image is next) |
-| Type colours | label pill colour of each character on the sheet (`src/content/palette.ts`, soft + derived deep) | type code, buttons, highlights, chips, stat cards on 15 / 16 |
-| Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, labels excluded; drawn at one fixed scale per slot, `RESULT.avatarScale`, so all 16 characters are the same size) | | |
+| Type colours | label pill colour of each character on the sheet (`src/content/palette.ts`: soft, derived deep, pale page tint) | type code, buttons, highlights, chips, stat cards and the result background on 15 / 16 |
+| Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, label fragments and specks removed; drawn smoothly at one fixed scale per slot, `RESULT.avatarScale`, so all 16 characters are the same size) | | |
 
 Text styles come from the text nodes (Silkscreen 18 white captions and
 counter; Jersey 20 18 `#798ea5` bubble text; Jersey 25 18 `#393638` pill labels;

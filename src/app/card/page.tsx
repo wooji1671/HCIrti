@@ -100,7 +100,7 @@ function Avatar({ type }: { type: TypeDef }) {
   const s = Math.min(C.avatarScale, (box.h - C.avatarInset + C.avatarRoom) / type.avatarSize.h);
   return (
     <At {...box} className="flex items-end justify-center overflow-visible" style={{ paddingBottom: C.avatarInset }}>
-      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="pixel block max-w-none shrink-0" style={{ width: Math.round(type.avatarSize.w * s), height: Math.round(type.avatarSize.h * s) }} priority />
+      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: Math.round(type.avatarSize.w * s), height: Math.round(type.avatarSize.h * s) }} priority />
     </At>
   );
 }

@@ -74,7 +74,7 @@ export default function ResultPage() {
   }
 
   return (
-    <Stage height={R.h} background="#fef4ff">
+    <Stage height={R.h} background={type.accent.pale}>
       <At {...R.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
@@ -181,7 +181,7 @@ function Avatar({ type, box, scale, room, inset, priority = false }: { type: Typ
   const h = Math.round(type.avatarSize.h * s);
   return (
     <At {...box} className="flex items-end justify-center overflow-visible" style={{ paddingBottom: inset }}>
-      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="pixel block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />
+      <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: w, height: h }} priority={priority} />
     </At>
   );
 }
