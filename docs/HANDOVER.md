@@ -127,7 +127,8 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - Collection: kept on the device (`collected` in the store, reset when another
   account logs in) and, with migration `20261130000000_card_collections.sql`,
   on the server (`collect_card`, `get_collection`) so it follows the account.
-  **That second migration had not been applied when this was written.**
+  Both card migrations are applied on the owner's project (verified: no
+  duplicates, own card never collected, edits show in others' collections).
 - `/c`: signed-in viewers get "add to my collection"; "what's my HCIrti
   type?" opens `/result` if this device has a finished game, else `/`.
 - Pages that read the URL do it in an effect: on in-app navigation Next 16
