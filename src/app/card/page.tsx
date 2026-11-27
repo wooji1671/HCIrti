@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { COLLABORATION, LIMITS, PERSONALITY } from "@/content/card";
 import { CARD } from "@/content/layout";
+import type { Accent } from "@/content/palette";
+import { Tinted } from "@/components/pixel-ui";
 import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { useGame, useHydrated } from "@/store/game";
@@ -53,7 +55,7 @@ export default function CardSettingsPage() {
       <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
-      <At {...C.code} className="font-press text-purple text-center text-[44px] leading-[1.5] tracking-[-0.5px]">
+      <At {...C.code} className="font-press text-center text-[44px] leading-[1.5] tracking-[-0.5px]" style={{ color: type.accent.deep }}>
         {type.code}
       </At>
       <At {...C.name} className="font-silk text-ink text-center text-[16px] leading-[1.5] font-bold tracking-[-0.2px] uppercase">
@@ -64,16 +66,16 @@ export default function CardSettingsPage() {
       {/* Everything below the avatar flows; the Stage measures its height. */}
       <div className="absolute left-0 flex w-full flex-col" style={{ top: C.form.y, paddingLeft: C.form.x, paddingRight: C.form.x, paddingBottom: C.button.gapBelow }}>
         <div className="flex flex-col" style={{ gap: C.pill.gap }}>
-          <PillInput label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
-          <PillInput label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
-          <PillInput label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
+          <PillInput tint={type.accent.soft} label="name" placeholder="Jane Doe" value={card.name} maxLength={LIMITS.name} autoComplete="name" onChange={(name) => g.setCard({ name })} />
+          <PillInput tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
+          <PillInput tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
         </div>
 
         <Section title="my personality" hint="How would you describe yourself?" />
-        <Chips words={PERSONALITY} picked={card.personality} onToggle={(w) => toggle("personality", w)} />
+        <Chips words={PERSONALITY} picked={card.personality} accent={type.accent} onToggle={(w) => toggle("personality", w)} />
 
         <Section title="my collaboration style" hint="Me, when working with others" />
-        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} />
+        <Chips words={COLLABORATION} picked={card.collaboration} accent={type.accent} onToggle={(w) => toggle("collaboration", w)} />
 
         <button
           type="button"
@@ -82,10 +84,10 @@ export default function CardSettingsPage() {
           className="relative cursor-pointer self-center transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
           style={{ width: C.button.w, height: C.button.h, marginTop: C.button.gapAbove }}
         >
-          <Image src="/ui/button_270x65.png" alt="" width={540} height={130} className="pixel absolute inset-0 h-full w-full" />
+          <Tinted asset="button_270x65" color={type.accent.deep} />
           <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">create my card</span>
         </button>
-        <p className="font-jersey25 text-purple mt-2 h-6 text-center text-[16px]" aria-live="polite">
+        <p className="font-jersey25 mt-2 h-6 text-center text-[16px]" style={{ color: type.accent.deep }} aria-live="polite">
           {note}
         </p>
       </div>
@@ -105,10 +107,10 @@ function Avatar({ type }: { type: TypeDef }) {
 }
 
 /** Pixel pill text field, typed by the player: a Silkscreen label on the left, the text to its right. */
-function PillInput({ label, placeholder, value, maxLength, onChange, ...rest }: { label: string; placeholder: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
+function PillInput({ tint, label, placeholder, value, maxLength, onChange, ...rest }: { tint: string; label: string; placeholder: string; value: string; maxLength: number; onChange: (v: string) => void } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "autoComplete" | "inputMode">) {
   return (
     <label className="relative block w-full cursor-text select-text" style={{ height: C.pill.h }}>
-      <Image src="/ui/pill_352x49.png" alt="" width={704} height={98} className="pixel absolute inset-0 h-full w-full" />
+      <Tinted asset="pill_352x49" color={tint} />
       <span className="font-silk pointer-events-none absolute inset-y-0 left-5 flex items-center text-[12px] tracking-[-0.1px] whitespace-nowrap text-[#545454]/70 uppercase">
         {label}
       </span>
@@ -139,7 +141,7 @@ function Section({ title, hint }: { title: string; hint: string }) {
  * makes the page long. The strip bleeds to the frame edges; a fade on the
  * right hints that there is more.
  */
-function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void }) {
+function Chips({ words, picked, accent, onToggle }: { words: readonly string[]; picked: string[]; accent: Accent; onToggle: (w: string) => void }) {
   const rows = Array.from({ length: C.chip.rows }, (_, r) => words.filter((_, i) => i % C.chip.rows === r));
   return (
     <div
@@ -156,8 +158,8 @@ function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: 
                 type="button"
                 aria-pressed={on}
                 onClick={() => onToggle(w)}
-                className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
-                style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px }}
+                className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "text-white" : "text-ink-soft"}`}
+                style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px, backgroundColor: on ? accent.deep : accent.soft }}
               >
                 {w}
               </button>

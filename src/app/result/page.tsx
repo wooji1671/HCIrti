@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
+import { Tinted } from "@/components/pixel-ui";
 import { TYPES, TYPE_CODES, type TypeCode, type TypeDef } from "@/content/types";
 import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
@@ -77,7 +78,7 @@ export default function ResultPage() {
       <At {...R.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
-      <At {...R.code} className="font-press text-purple text-center text-[44px] leading-[1.5] tracking-[-0.5px]">
+      <At {...R.code} className="font-press text-center text-[44px] leading-[1.5] tracking-[-0.5px]" style={{ color: type.accent.deep }}>
         {type.code}
       </At>
       <At {...R.name} className="font-silk text-bubble-text text-center text-[16px] leading-[1.5] font-bold tracking-[-0.2px] uppercase">
@@ -86,24 +87,24 @@ export default function ResultPage() {
 
       <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} priority />
       <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap">
-        <Highlighted text={type.description} phrases={type.highlights} />
+        <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
       </At>
 
       {axes.map((a, i) => (
         <AxisRow key={a.axis.id} score={a} index={i} />
       ))}
 
-      <PixelButton box={R.cardButton} label="Create Shareable Card" onClick={() => router.push("/card")} />
-      <PixelButton box={R.explainButton} label="Result Explanation" onClick={() => say(R.explainButton, "Coming soon!")} />
+      <PixelButton box={R.cardButton} label="Create Shareable Card" color={type.accent.deep} onClick={() => router.push("/card")} />
+      <PixelButton box={R.explainButton} label="Result Explanation" color={type.accent.deep} onClick={() => say(R.explainButton, "Coming soon!")} />
 
-      <At {...R.complementTitle} className="font-jersey25 text-purple text-center text-[20px] leading-[1.5] tracking-[-0.2px]">
+      <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: complement.accent.deep }}>
         Find Your Complementary HCIrti !
       </At>
       <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
         {complement.description}
       </At>
       <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} room={R.avatarRoom.complement} inset={R.avatarInset.complement} />
-      <At {...R.complementCode} className="font-press text-purple text-center text-[22px] leading-[1.5] tracking-[-0.2px]">
+      <At {...R.complementCode} className="font-press text-center text-[22px] leading-[1.5] tracking-[-0.2px]" style={{ color: complement.accent.deep }}>
         {complement.code}
       </At>
 
@@ -122,7 +123,7 @@ export default function ResultPage() {
         </div>
       </At>
       <At {...R.statsTotal} className="font-silk text-center text-[14px] leading-[1.5] tracking-[-0.15px] text-black/25 uppercase">
-        <span className="text-purple-bright">
+        <span style={{ color: type.accent.deep }}>
           {total} {total === 1 ? "person" : "people"}
         </span>{" "}
         at CHI 2027
@@ -130,10 +131,11 @@ export default function ResultPage() {
         have discovered their type!
       </At>
 
-      <PixelButton box={R.shareButton} label="share test link" onClick={() => void shareLink(R.shareButton)} />
+      <PixelButton box={R.shareButton} label="share test link" color={type.accent.deep} onClick={() => void shareLink(R.shareButton)} />
       <PixelButton
         box={R.againButton}
         label="Test again"
+        color={type.accent.deep}
         onClick={() => {
           g.start();
           router.push("/play");
@@ -141,7 +143,7 @@ export default function ResultPage() {
       />
 
       {note && (
-        <At x={0} y={note.at} w={402} className="font-jersey25 text-purple text-center text-[16px]">
+        <At x={0} y={note.at} w={402} className="font-jersey25 text-center text-[16px]" style={{ color: type.accent.deep }}>
           {note.text}
         </At>
       )}
@@ -149,15 +151,15 @@ export default function ResultPage() {
   );
 }
 
-/** Description with the Figma-highlighted phrases in purple. */
-function Highlighted({ text, phrases }: { text: string; phrases: readonly string[] }) {
+/** Description with the Figma-highlighted phrases in the type's colour. */
+function Highlighted({ text, phrases, color }: { text: string; phrases: readonly string[]; color: string }) {
   if (phrases.length === 0) return <>{text}</>;
   const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
   return (
     <>
       {text.split(pattern).map((part, i) =>
         phrases.includes(part) ? (
-          <span key={i} className="text-purple">
+          <span key={i} style={{ color }}>
             {part}
           </span>
         ) : (
@@ -184,8 +186,8 @@ function Avatar({ type, box, scale, room, inset, priority = false }: { type: Typ
   );
 }
 
-/** Pixelated Rectangle 8 (270×65, #785ce2) with a Silkscreen label. */
-function PixelButton({ box, label, onClick }: { box: { x: number; y: number; w: number; h: number }; label: string; onClick: () => void }) {
+/** Pixelated Rectangle 8 (270×65) in the type's colour with a Silkscreen label. */
+function PixelButton({ box, label, color, onClick }: { box: { x: number; y: number; w: number; h: number }; label: string; color: string; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -193,7 +195,7 @@ function PixelButton({ box, label, onClick }: { box: { x: number; y: number; w: 
       className="absolute cursor-pointer active:translate-y-[2px]"
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
-      <Image src="/ui/button_270x65.png" alt="" width={box.w * 2} height={box.h * 2} className="pixel absolute inset-0 h-full w-full" />
+      <Tinted asset="button_270x65" color={color} />
       <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{label}</span>
     </button>
   );
@@ -248,9 +250,9 @@ function StatCard({ stat }: { stat: TypeStat }) {
   const t = TYPES[stat.code];
   return (
     <div className="relative shrink-0" style={{ width: R.cards.w, height: R.cards.h }}>
-      <Image src="/ui/card_135x180.png" alt="" width={270} height={360} className="pixel absolute inset-0 h-full w-full" />
+      <Tinted asset="card_135x180" color={t.accent.soft} />
       <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} room={R.avatarRoom.card} inset={R.avatarInset.card} />
-      <At x={C.code.x} y={C.code.y} className="font-press text-purple text-[16px] leading-[1.5] tracking-[-0.2px]">
+      <At x={C.code.x} y={C.code.y} className="font-press text-[16px] leading-[1.5] tracking-[-0.2px]" style={{ color: t.accent.deep }}>
         {stat.code}
       </At>
       <At x={C.pct.x} y={C.pct.y} className="font-jersey25 text-[16px] leading-[1.5] tracking-[-0.2px] text-[#8f92ad]">

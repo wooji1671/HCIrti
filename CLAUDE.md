@@ -22,5 +22,5 @@ researcher types ("HCIrti", 4 axes × 2 poles). Design and storyline live in Fig
 - Supabase is optional. Everything in `src/lib/sync.ts` must be a safe no-op when `isSupabaseConfigured` is false.
 - Schema changes go in a new file under `supabase/migrations/` (never edit an applied migration). Keep RLS: players only touch their own rows; aggregates go through `security definer` functions.
 - Pixel art: use `image-rendering: pixelated` (`.pixel` class); never scale sprites by non-integer factors if avoidable.
-- Design tokens are CSS variables in `src/app/globals.css`; reference them via Tailwind utilities (`bg-lavender`, `text-purple`, `pixel-border`).
+- Design tokens are CSS variables in `src/app/globals.css`; reference them via Tailwind utilities (`bg-lavender`, `text-purple`, `pixel-chip`). Screens 15 and 16 are tinted per type with `ACCENTS` in `src/content/palette.ts` (flat pixel art recoloured through `<Tinted>`).
 - Do not put secrets in the repo. `.env.local` is git-ignored; `.env.example` lists the public vars.

@@ -133,3 +133,19 @@ export function Pills({
     </>
   );
 }
+
+/**
+ * Flat pixel art (button, card, pill exports are one colour) recoloured
+ * through a CSS mask, so screens can use each type's accent colour without
+ * one PNG per colour. Fills its parent.
+ */
+export function Tinted({ asset, color, className = "" }: { asset: string; color: string; className?: string }) {
+  const mask = `url(/ui/${asset}.png)`;
+  return (
+    <div
+      aria-hidden
+      className={`pixel pointer-events-none absolute inset-0 ${className}`}
+      style={{ backgroundColor: color, maskImage: mask, WebkitMaskImage: mask, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
+    />
+  );
+}

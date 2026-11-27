@@ -2,6 +2,8 @@
  * The 16 HCIrti researcher types.
  * Source: Figma Flow page → "캐릭터" section (text node 88:18104, sheet image 48).
  */
+import { ACCENTS, type Accent } from "./palette";
+
 export type TypeCode =
   | "TSVN" | "TSVX" | "TSIN" | "TSIX"
   | "TQVN" | "TQVX" | "TQIN" | "TQIX"
@@ -10,6 +12,8 @@ export type TypeCode =
 
 export interface TypeDef {
   code: TypeCode;
+  /** Accent colours (see palette.ts). */
+  accent: Accent;
   name: string;
   description: string;
   /** Phrases of `description` drawn in purple on the result screen (Figma
@@ -46,6 +50,7 @@ const AVATAR_SIZES: Record<TypeCode, { w: number; h: number }> = {
 
 const t = (code: TypeCode, name: string, description: string, highlights: readonly string[] = []): TypeDef => ({
   code,
+  accent: ACCENTS[code],
   name,
   description,
   highlights,
