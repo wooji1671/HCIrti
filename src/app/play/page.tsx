@@ -15,6 +15,9 @@ import { useGame, useHydrated } from "@/store/game";
 const FADE_MS = 500;
 /** How long the screen stays black between the two halves (reads as time passing). */
 const HOLD_MS = 450;
+/** Wash tint (screen.wash): eases in over WASH_IN_MS, and out slowly enough that the scene cross-fade underneath stays hidden. */
+const WASH_IN_MS = 600;
+const WASH_OUT_MS = 800;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -24,6 +27,10 @@ export default function PlayPage() {
     screen && screen.advance !== "loading" && screen.enter === "fade" ? "in" : "none",
   );
   const busy = useRef(false);
+  // Keep the last wash colour so the overlay can fade out in it after the screen changes.
+  const [washColor, setWashColor] = useState<string | null>(null);
+  const wash = screen && screen.advance !== "loading" ? screen.wash : undefined;
+  if (wash && wash !== washColor) setWashColor(wash);
 
   // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
   const hydrated = useHydrated();
@@ -126,6 +133,20 @@ export default function PlayPage() {
         )}
       </div>
       {screen.advance === "next" && interactive && <NextButton onClick={advance} />}
+
+      {/* Figma 10-0 "Rectangle 50": a lavender wash while moving between places */}
+      {/* Always mounted, so the first wash fades in instead of popping. */}
+      <div
+        className="pointer-events-none absolute"
+        style={{
+          inset: -2,
+          background: washColor ?? "transparent",
+          opacity: wash ? 1 : 0,
+          transitionProperty: "opacity",
+          transitionDuration: `${wash ? WASH_IN_MS : WASH_OUT_MS}ms`,
+          transitionTimingFunction: wash ? "ease-out" : "cubic-bezier(0.6, 0, 0.8, 0.4)",
+        }}
+      />
 
       {/* Figma "Rectangle 50": dip to black between chapters */}
       <div

@@ -25,6 +25,8 @@ import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout
 export const TOTAL_QUESTIONS = 11;
 
 const BEAT = 1400; // ms for a "(transition)" screen: the scene alone, no text
+/** Figma 10-0 (transition): lavender at 80 % over the scene, a soft "moving on" between places. */
+const LAVENDER_WASH = "rgba(195, 190, 227, 0.8)";
 const LINGER = 3000; // ms for a caption with no NEXT button
 
 export interface Choice {
@@ -53,6 +55,9 @@ interface ScreenBase {
   sfx?: boolean;
   enter?: "fade";
   exit?: "fade";
+  /** Tint laid over the scene while this screen shows; fades in on entry and out
+   *  as the next screen (and its scene) arrives. Figma "Rectangle 50" on 10-0. */
+  wash?: string;
 }
 
 export interface NextScreen extends ScreenBase {
@@ -217,7 +222,7 @@ export const SCENARIO: readonly Screen[] = [
     caption: "So much to see! Where should I start?", captionStyle: "silk-black" },
 
   // 10 · The poster session
-  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: BEAT },
+  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: BEAT, wash: LAVENDER_WASH },
   { id: "10-1", figma: "10-1", background: "chi_posters", advance: "next", bubbles: [posterBubble] },
   // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
   { id: "10-2", figma: "10-2", background: "chi_posters", advance: "choice", questionId: "q-poster",
@@ -229,6 +234,10 @@ export const SCENARIO: readonly Screen[] = [
       { id: "ps", poles: ["P", "S"], text: "\"This would really help my grandma!\"" },
       { id: "pq", poles: ["P", "Q"], text: "\"It made me wonder what people really need.\"" },
     ] },
+
+  // Code-only beat: 10-2 and 11-1 are two shots of the same hall, so a straight
+  // cross-fade ghosts the characters; the 10-0 wash covers the move instead.
+  { id: "10-3", figma: "(wash between 10-2 and 11-1, as 10-0)", background: "chi_posters", advance: "auto", durationMs: 900, wash: LAVENDER_WASH },
 
   // 11 · A paper I hate
   { id: "11-1", figma: "11-1", background: "chi_poster2", advance: "next", bubbles: [badPaperBubble] },

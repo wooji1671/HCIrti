@@ -131,6 +131,10 @@ export const RESULT = {
   avatarRoom: { main: 30, complement: 0, card: 20 },
   /** Gap between the character's feet and the slot bottom in the Figma frame. */
   avatarInset: { main: 9, complement: 9, card: 5 },
+  /** Widest an avatar may be drawn, so wide characters keep a gap to the text
+   *  column beside them (main: ≥ 12px before the description at x198;
+   *  complement: never left of its slot, 20px after the text at x214). */
+  avatarMaxW: { main: 158, complement: 145, card: 118 },
   description: { x: 198, y: 191, w: 190, h: 162 },
   /** One row per axis, in AXES order: VT323 question centred over the bar,
    *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */

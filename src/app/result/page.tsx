@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
 import { Tinted } from "@/components/pixel-ui";
@@ -39,7 +39,8 @@ export default function ResultPage() {
   const complete = isComplete(g.answers);
   const result = useMemo(() => (complete ? computeResult(g.answers) : null), [complete, g.answers]);
   const [rows, setRows] = useState<TypeStatRow[] | null>(null);
-  const [note, setNote] = useState<{ at: number; text: string } | null>(null);
+  const [flashed, setFlashed] = useState<{ button: string; text: string } | null>(null);
+  const flashTimer = useRef<number | undefined>(undefined);
 
   const hydrated = useHydrated();
   useEffect(() => {
@@ -57,20 +58,26 @@ export default function ResultPage() {
   const { type, complement, axes } = result;
   const { stats, total } = rows ? tallyStats(rows) : { stats: null, total: 0 };
 
-  const say = (box: { y: number; h: number }, text: string) => setNote({ at: box.y + box.h + 6, text });
+  /** Briefly swap a button's label for feedback (no text pops up elsewhere on the page). */
+  function flash(button: string, text: string) {
+    setFlashed({ button, text });
+    window.clearTimeout(flashTimer.current);
+    flashTimer.current = window.setTimeout(() => setFlashed(null), 1600);
+  }
+  const labelOf = (button: string, label: string) => (flashed?.button === button ? flashed.text : label);
 
-  async function shareLink(box: { y: number; h: number }) {
-    const url = window.location.origin;
-    try {
-      if (navigator.share) {
+  /** Phone: the system share sheet. Elsewhere: copy the link and say so on the button. */
+  async function shareLink() {
+    const url = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+    if (navigator.share) {
+      try {
         await navigator.share({ title: "HCIrti", text: "What's your HCI researcher type?", url });
-        return;
+      } catch {
+        // dismissed: nothing to report
       }
-      await navigator.clipboard.writeText(url);
-      say(box, "Link copied!");
-    } catch {
-      say(box, url);
+      return;
     }
+    flash("share", (await copyText(url)) ? "Link copied!" : "Couldn't copy");
   }
 
   return (
@@ -85,7 +92,7 @@ export default function ResultPage() {
         {type.name}
       </At>
 
-      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} priority />
+      <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} priority />
       <At {...R.description} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-wrap">
         <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
       </At>
@@ -95,7 +102,7 @@ export default function ResultPage() {
       ))}
 
       <PixelButton box={R.cardButton} label="Create Shareable Card" color={type.accent.deep} onClick={() => router.push("/card")} />
-      <PixelButton box={R.explainButton} label="Result Explanation" color={type.accent.deep} onClick={() => say(R.explainButton, "Coming soon!")} />
+      <PixelButton box={R.explainButton} label={labelOf("explain", "Result Explanation")} color={type.accent.deep} onClick={() => flash("explain", "Coming soon!")} />
 
       <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
         Find Your Complementary HCIrti !
@@ -103,7 +110,7 @@ export default function ResultPage() {
       <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
         {complement.description}
       </At>
-      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} room={R.avatarRoom.complement} inset={R.avatarInset.complement} />
+      <Avatar type={complement} box={R.complementAvatar} scale={R.avatarScale.complement} room={R.avatarRoom.complement} inset={R.avatarInset.complement} maxW={R.avatarMaxW.complement} />
       <At {...R.complementCode} className="font-press text-center text-[22px] leading-[1.5] tracking-[-0.2px]" style={{ color: complement.accent.deep }}>
         {complement.code}
       </At>
@@ -131,7 +138,7 @@ export default function ResultPage() {
         have discovered their type!
       </At>
 
-      <PixelButton box={R.shareButton} label="share test link" color={type.accent.deep} onClick={() => void shareLink(R.shareButton)} />
+      <PixelButton box={R.shareButton} label={labelOf("share", "share test link")} color={type.accent.deep} onClick={() => void shareLink()} />
       <PixelButton
         box={R.againButton}
         label="Test again"
@@ -142,11 +149,6 @@ export default function ResultPage() {
         }}
       />
 
-      {note && (
-        <At x={0} y={note.at} w={402} className="font-jersey25 text-center text-[16px]" style={{ color: type.accent.deep }}>
-          {note.text}
-        </At>
-      )}
     </Stage>
   );
 }
@@ -175,8 +177,8 @@ function Highlighted({ text, phrases, color }: { text: string; phrases: readonly
  * bottom-centred in its slot; it may overflow upward by `room`, beyond that
  * it is shrunk to fit.
  */
-function Avatar({ type, box, scale, room, inset, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; room: number; inset: number; priority?: boolean }) {
-  const s = Math.min(scale, (box.h - inset + room) / type.avatarSize.h);
+function Avatar({ type, box, scale, room, inset, maxW, priority = false }: { type: TypeDef; box: { x: number; y: number; w: number; h: number }; scale: number; room: number; inset: number; maxW: number; priority?: boolean }) {
+  const s = Math.min(scale, (box.h - inset + room) / type.avatarSize.h, maxW / type.avatarSize.w);
   const w = Math.round(type.avatarSize.w * s);
   const h = Math.round(type.avatarSize.h * s);
   return (
@@ -203,15 +205,17 @@ function PixelButton({ box, label, color, onClick }: { box: { x: number; y: numb
 
 /**
  * One axis: VT323 question, the 10-cell meter (5 per pole) with one cell per
- * vote filled from the winning pole's side, pole names either side (the
+ * vote stacked from the centre toward the winning pole, pole names either side (the
  * losing pole's name at 80%).
  */
 function AxisRow({ score, index }: { score: AxisScore; index: number }) {
   const L = R.axes[index];
   const { axis } = score;
   const leftWins = score.pole === axis.left.pole;
-  const filled = Math.min(R.cell.count / 2, score.winnerVotes);
-  const cells = Array.from({ length: R.cell.count }, (_, i) => (leftWins ? i < filled : i >= R.cell.count - filled));
+  // Five cells per pole; votes stack outward from the centre line toward the winning pole.
+  const half = R.cell.count / 2;
+  const filled = Math.min(half, score.winnerVotes);
+  const cells = Array.from({ length: R.cell.count }, (_, i) => (leftWins ? i >= half - filled && i < half : i >= half && i < half + filled));
   return (
     <>
       <At x={L.bar.x} y={L.label.y} w={L.bar.w} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e] whitespace-nowrap">
@@ -251,7 +255,7 @@ function StatCard({ stat }: { stat: TypeStat }) {
   return (
     <div className="relative shrink-0" style={{ width: R.cards.w, height: R.cards.h }}>
       <Tinted asset="card_135x180" color={t.accent.soft} />
-      <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} room={R.avatarRoom.card} inset={R.avatarInset.card} />
+      <Avatar type={t} box={C.avatar} scale={R.avatarScale.card} room={R.avatarRoom.card} inset={R.avatarInset.card} maxW={R.avatarMaxW.card} />
       <At x={C.code.x} y={C.code.y} className="font-press text-[16px] leading-[1.5] tracking-[-0.2px]" style={{ color: t.accent.deep }}>
         {stat.code}
       </At>
@@ -265,3 +269,27 @@ function StatCard({ stat }: { stat: TypeStat }) {
   );
 }
 
+
+/** Clipboard API, with the old textarea + execCommand path for browsers that block it. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.setAttribute("readonly", "");
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    el.remove();
+    return ok;
+  }
+}

@@ -45,6 +45,16 @@ describe("scenario integrity", () => {
     expect(nextScreenId(SCENARIO[SCENARIO.length - 1].id)).toBeNull();
   });
 
+  it("washes to lavender on 10-0 and between 10-2 and 11-1", () => {
+    for (const id of ["10-0", "10-3"]) {
+      const s = SCENARIO.find((x) => x.id === id);
+      expect(s && s.advance === "auto" && s.wash, id).toBeTruthy();
+    }
+    expect(nextScreenId("10-2")).toBe("10-3");
+    expect(nextScreenId("10-3")).toBe("11-1");
+    expect(questionNumber("10-3")).toBe(8);
+  });
+
   it("fades out of 6-0 and into 6-1 (time passes)", () => {
     const a = SCENARIO.find((s) => s.id === "6-0a");
     const b = SCENARIO.find((s) => s.id === "6-1");

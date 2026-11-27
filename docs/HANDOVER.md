@@ -41,6 +41,16 @@ See §4.
 - **Scoring**: 2-2, 4-2, 6-2 count double → 5 votes per axis, no ties
   (`scoring.test.ts` checks all 65,536 combinations). Documented in Figma
   Flow → "채점 로직" (section `84:150`, which we created). Keep both in sync.
+- **Transitions**: `enter`/`exit: "fade"` = dip to black; bare `auto` beats
+  cross-fade; `wash` (10-0 and the code-only 10-3) lays the Figma lavender
+  over the scene and fades it out slowly as the next scene arrives.
+- **Result screen feedback** (share / coming soon) swaps the button's own
+  label for 1.6 s; never print text or URLs elsewhere on the page. The shared
+  link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
+  `NEXT_PUBLIC_SITE_URL=https://hcirti.vercel.app` on Vercel Production at
+  launch. Axis bars fill from the centre toward the winning pole. Avatars are
+  capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
+  text column.
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.
