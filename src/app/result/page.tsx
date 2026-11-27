@@ -10,7 +10,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
 import { fetchTypeStats } from "@/lib/sync";
-import { useGame } from "@/store/game";
+import { useGame, useHydrated } from "@/store/game";
 
 const R = RESULT;
 
@@ -23,17 +23,19 @@ export default function ResultPage() {
   const [stats, setStats] = useState<TypeStatRow[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
+  const hydrated = useHydrated();
   useEffect(() => {
+    if (!hydrated) return;
     if (!g.name) router.replace("/");
     else if (!complete) router.replace("/play");
-  }, [g.name, complete, router]);
+  }, [hydrated, g.name, complete, router]);
 
   useEffect(() => {
     if (!result) return;
     void fetchTypeStats().then(setStats);
   }, [result]);
 
-  if (!result) return null;
+  if (!hydrated || !result) return null;
   const { type, complement, axes } = result;
 
   return (

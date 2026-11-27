@@ -25,7 +25,7 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | 7-1 / 7-2 | `61:161` / `48:156` | `7-1`, `7-2` | NEXT, choice | caller bubble (SVG) + portrait  |
 | 7-3   | `61:2885`  | `7-3`     | NEXT    | caption                                             |
 | 8-1 / 8-2 | `75:7203` / `75:4485` | `8-1`, `8-2` | NEXT, choice | short thought bubble; dinner question |
-| 8-3   | `75:9925`  | `8-3`     | auto    | caption, then fade out (9-0 fadeout)                |
+| 8-3   | `75:9925`  | `8-3`     | NEXT    | caption, then fade out (9-0 fadeout)                |
 | 9-0 (fadein) / 9-1 / 9-2 | `62:2898` / `48:16113` / `62:2908` | `9-1`, `9-2` | NEXT | fade in; black captions |
 | 10-0 (transition) / 10-1 / 10-2 | `62:2912` / `75:13543` / `75:9930` | `10-0`, `10-1`, `10-2` | auto, NEXT, choice | poster bubble (mirrored); poster question, 4 pills at 597/656/715/774 |
 | 11-1 / 11-2 | `48:16116` / `62:2920` | `11-1`, `11-2` | NEXT, choice | 2 pills at 632/715 |

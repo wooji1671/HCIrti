@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { FIRST_SCREEN_ID } from "@/content/story";
@@ -61,3 +62,13 @@ export const useGame = create<GameState>()(
     { name: "hcirti.game.v4" },
   ),
 );
+
+const noSubscribe = () => () => {};
+/**
+ * False during server rendering and React's hydrating render, true after.
+ * The persisted store only reflects localStorage after that first render,
+ * so route guards must wait for it or a reload of /play would bounce to /.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}

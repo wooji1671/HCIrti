@@ -9,7 +9,7 @@ import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/c
 import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, questionNumber, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
-import { useGame } from "@/store/game";
+import { useGame, useHydrated } from "@/store/game";
 
 /** Dip-to-black halves: `exit: "fade"` darkens over FADE_MS, `enter: "fade"` clears over FADE_MS. */
 const FADE_MS = 500;
@@ -25,11 +25,13 @@ export default function PlayPage() {
   );
   const busy = useRef(false);
 
-  // Guard: no account → start screen; unknown screen id (old save) → restart.
+  // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
+  const hydrated = useHydrated();
   useEffect(() => {
+    if (!hydrated) return;
     if (!g.name) router.replace("/");
     else if (!screen) g.start();
-  }, [g, g.name, screen, router]);
+  }, [hydrated, g, g.name, screen, router]);
 
   const advance = useCallback(() => {
     if (!screen || screen.advance === "loading" || busy.current) return;
@@ -89,7 +91,7 @@ export default function PlayPage() {
     });
   }, [screen, router]);
 
-  if (!screen) return null;
+  if (!hydrated || !screen) return null;
   if (screen.advance === "loading") return <LoadingScreen durationMs={screen.durationMs} />;
 
   function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {

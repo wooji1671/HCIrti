@@ -207,7 +207,7 @@ export const SCENARIO: readonly Screen[] = [
       { id: "ni", poles: ["N", "I"], text: "My usual spot, whatever feels right today" },
       { id: "xi", poles: ["X", "I"], text: "A no-name alley spot, on gut feeling" },
     ] },
-  { id: "8-3", figma: "8-3", background: "desk_happy", advance: "auto", durationMs: LINGER, exit: "fade",
+  { id: "8-3", figma: "8-3", background: "desk_happy", advance: "next", exit: "fade",
     caption: "Another day in the lab, complete!\nLet's keep going until CHI 2027!" },
 
   // 9 · Off to CHI (9-0 fadeout → fadein)
@@ -258,7 +258,7 @@ export const SCENARIO: readonly Screen[] = [
   // 13 · What makes a good HCI paper?
   { id: "13-0", figma: "13-0 (transition)", background: "chi_group", advance: "auto", durationMs: BEAT },
   { id: "13-1a", figma: "13-1", background: "chi_group", advance: "next", bubbles: [goodPaperBubble] },
-  { id: "13-1b", figma: "13-1 (I think...)", background: "chi_group", advance: "auto", durationMs: LINGER,
+  { id: "13-1b", figma: "13-1 (I think...)", background: "chi_group", advance: "auto", durationMs: LINGER / 2,
     bubbles: [goodPaperBubble, iThinkBubble] },
   { id: "13-2", figma: "13-2", background: "chi_group", advance: "choice", questionId: "q-good-paper", exit: "fade",
     bubbles: [goodPaperBubble, iThinkBubble],
