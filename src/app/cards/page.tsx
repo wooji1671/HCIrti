@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CARD_SIZE, MyCard } from "@/components/MyCard";
-import { PixelButton, Tinted } from "@/components/pixel-ui";
+import { BackArrow, PixelButton, Tinted } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardLink, cardRefKey, cardRefPath, matchesSearch } from "@/content/card";
 import { COLLECTION, MYCARD } from "@/content/layout";
@@ -53,13 +53,14 @@ export default function CollectionPage() {
   const gridTop = all.length ? C.top : C.emptyTop;
   const rows = Math.ceil(shown.length / 2);
   const gridEnd = shown.length ? gridTop + rows * (tileH + C.gapY) : gridTop + 150;
-  const height = Math.max(874, gridEnd + 2 * 75 + 40);
+  const height = Math.max(874, gridEnd + 75 + 40);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   const subtitle = all.length === 0 ? "No cards yet" : narrowing ? `Showing ${shown.length} of ${all.length}` : `${all.length} ${all.length === 1 ? "card" : "cards"} collected at CHI 2027`;
 
   return (
     <Stage height={height} background={type?.accent.pale ?? CREAM}>
+      <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
       <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my card collection
       </At>
@@ -140,7 +141,6 @@ export default function CollectionPage() {
       ))}
 
       <PixelButton x={66} y={gridEnd + 10} color={deep} label="scan a friend's qr" onClick={() => router.push("/scan")} />
-      <PixelButton x={66} y={gridEnd + 85} color={deep} label="back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
     </Stage>
   );
 }
