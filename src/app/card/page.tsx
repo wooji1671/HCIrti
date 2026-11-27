@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { At, Stage } from "@/components/Stage";
-import { COLLABORATION, LIMITS, MAX_PICKS, PERSONALITY } from "@/content/card";
+import { COLLABORATION, LIMITS, PERSONALITY } from "@/content/card";
 import { CARD } from "@/content/layout";
 import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
 import { computeResult, isComplete } from "@/lib/scoring";
@@ -66,7 +66,7 @@ export default function CardSettingsPage() {
         <Chips words={PERSONALITY} picked={card.personality} onToggle={(w) => toggle("personality", w)} />
 
         <Section title="my collaboration style" hint="Me, when working with others" />
-        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} columns={2} />
+        <Chips words={COLLABORATION} picked={card.collaboration} onToggle={(w) => toggle("collaboration", w)} />
 
         <button
           type="button"
@@ -122,32 +122,42 @@ function Section({ title, hint }: { title: string; hint: string }) {
   return (
     <div style={{ marginTop: C.section.gapAbove, marginBottom: C.section.gapBelow }}>
       <h2 className="font-silk text-[16px] leading-[1.5] tracking-[-0.2px] text-[#545454] uppercase">{title}</h2>
-      <p className="font-vt323 text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
-        {hint} · pick {MAX_PICKS === 1 ? "one" : `up to ${MAX_PICKS}`}
-      </p>
+      <p className="font-vt323 text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">{hint}</p>
     </div>
   );
 }
 
-/** Chips; `columns` lays long phrases out in a fixed grid (two per row, text wrapping) instead of a flow. */
-function Chips({ words, picked, onToggle, columns }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void; columns?: number }) {
+/**
+ * Chips in three rows that scroll sideways together (swipe), so neither list
+ * makes the page long. The strip bleeds to the frame edges; a fade on the
+ * right hints that there is more.
+ */
+function Chips({ words, picked, onToggle }: { words: readonly string[]; picked: string[]; onToggle: (w: string) => void }) {
+  const rows = Array.from({ length: C.chip.rows }, (_, r) => words.filter((_, i) => i % C.chip.rows === r));
   return (
-    <div className={columns ? "grid" : "flex flex-wrap"} style={{ gap: C.chip.gap, gridTemplateColumns: columns ? `repeat(${columns}, minmax(0, 1fr))` : undefined }}>
-      {words.map((w) => {
-        const on = picked.includes(w);
-        return (
-          <button
-            key={w}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onToggle(w)}
-            className={`pixel-chip font-jersey25 cursor-pointer tracking-[-0.2px] transition-colors active:translate-y-[1px] ${columns ? "text-[16px] leading-[1.1]" : "text-[18px] leading-none whitespace-nowrap"} ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
-            style={{ minHeight: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px, paddingTop: columns ? 4 : 0, paddingBottom: columns ? 4 : 0 }}
-          >
-            {w}
-          </button>
-        );
-      })}
+    <div
+      className="chip-strip flex flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ gap: C.chip.gap, marginLeft: -C.form.x, marginRight: -C.form.x, paddingLeft: C.form.x, paddingRight: C.form.x, overscrollBehaviorX: "contain" }}
+    >
+      {rows.map((row, r) => (
+        <div key={r} className="flex w-max" style={{ gap: C.chip.gap }}>
+          {row.map((w) => {
+            const on = picked.includes(w);
+            return (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onToggle(w)}
+                className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "bg-purple text-white" : "bg-lavender-deep text-ink-soft"}`}
+                style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px }}
+              >
+                {w}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

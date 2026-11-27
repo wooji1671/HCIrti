@@ -178,7 +178,8 @@ export const CARD = {
   pill: { h: 49, gap: 4 },
   /** Section label (Silkscreen 16) sits 36px under the last pill; chips start 17px under it. */
   section: { gapAbove: 36, gapBelow: 17 },
-  chip: { h: 34, gap: 9, px: 10 },
+  /** Chips sit in 3 rows that scroll sideways. */
+  chip: { h: 34, gap: 9, px: 10, rows: 3 },
   /** Create button 50px under the last chips, bottom margin 19 (as in the frame). */
   button: { x: 66, w: 270, h: 65, gapAbove: 50, gapBelow: 19 },
 } as const;
