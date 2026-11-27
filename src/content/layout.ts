@@ -127,7 +127,8 @@ export const RESULT = {
    *  and may overflow their slot upward by `room`; a cut-out taller than that
    *  (the four ~280px ones) is shrunk to fit so it never touches the text above. */
   avatarScale: { main: 0.75, complement: 0.69, card: 0.42 },
-  avatarRoom: { main: 30, complement: 16, card: 20 },
+  /** The complement slot sits right under its title, so no overflow there. */
+  avatarRoom: { main: 30, complement: 0, card: 20 },
   /** Gap between the character's feet and the slot bottom in the Figma frame. */
   avatarInset: { main: 9, complement: 9, card: 5 },
   description: { x: 198, y: 191, w: 190, h: 162 },

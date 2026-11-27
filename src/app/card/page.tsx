@@ -14,7 +14,7 @@ import { useGame, useHydrated } from "@/store/game";
 
 const C = CARD;
 /** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
-const CREAM = "#fffaf2";
+const CREAM = "#fffdfa";
 
 /** Figma frame "16-card setting": fill in the shareable card. */
 export default function CardSettingsPage() {

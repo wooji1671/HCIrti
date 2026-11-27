@@ -97,7 +97,7 @@ export default function ResultPage() {
       <PixelButton box={R.cardButton} label="Create Shareable Card" color={type.accent.deep} onClick={() => router.push("/card")} />
       <PixelButton box={R.explainButton} label="Result Explanation" color={type.accent.deep} onClick={() => say(R.explainButton, "Coming soon!")} />
 
-      <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: complement.accent.deep }}>
+      <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
         Find Your Complementary HCIrti !
       </At>
       <At {...R.complementDescription} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
