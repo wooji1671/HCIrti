@@ -39,3 +39,23 @@ describe("card links", () => {
     expect(parseCard({ name: "A".repeat(500), type: "PQIN" })?.name).toHaveLength(30);
   });
 });
+
+import { cardRefFromLink, cardRefKey, cardRefPath } from "./card";
+
+describe("scanned card links", () => {
+  it("reads short ids and self-contained links from any HCIrti host", () => {
+    expect(cardRefFromLink("https://hcirti.vercel.app/c?id=74unuytA")).toEqual({ kind: "id", id: "74unuytA" });
+    const card = toPublicCard({ name: "Kim", contact: "", about: "hi", personality: [], collaboration: [] }, "TSIX");
+    const ref = cardRefFromLink(cardLink("http://localhost:3100", card, null));
+    expect(ref?.kind).toBe("hash");
+    expect(cardRefPath(ref!)).toMatch(/^\/c#/);
+    expect(cardRefKey({ kind: "id", id: "abc_DEF1" })).toBe("id:abc_DEF1");
+  });
+
+  it("ignores QR codes that are not HCIrti cards", () => {
+    expect(cardRefFromLink("https://example.com/")).toBeNull();
+    expect(cardRefFromLink("https://hcirti.vercel.app/result")).toBeNull();
+    expect(cardRefFromLink("https://hcirti.vercel.app/c?id=<script>")).toBeNull();
+    expect(cardRefFromLink("not a url")).toBeNull();
+  });
+});

@@ -114,3 +114,41 @@ export function decodeCard(text: string): PublicCard | null {
 export function cardLink(origin: string, card: PublicCard, slug: string | null): string {
   return slug ? `${origin}/c?id=${encodeURIComponent(slug)}` : `${origin}/c#${encodeCard(card)}`;
 }
+
+/** Where a card lives: a short server id, or the card carried in a link's hash. */
+export type CardRef = { kind: "id"; id: string } | { kind: "hash"; hash: string };
+
+/** A scanned or pasted card link → where its card lives; null if it is not an HCIrti card link. */
+export function cardRefFromLink(text: string): CardRef | null {
+  let url: URL;
+  try {
+    url = new URL(text.trim());
+  } catch {
+    return null;
+  }
+  if (url.pathname.replace(/\/+$/, "") !== "/c") return null;
+  const id = url.searchParams.get("id");
+  if (id && /^[A-Za-z0-9_-]{4,32}$/.test(id)) return { kind: "id", id };
+  const hash = url.hash.slice(1);
+  if (hash && decodeCard(hash)) return { kind: "hash", hash };
+  return null;
+}
+
+/** Stable key for a card in the collection. */
+export function cardRefKey(ref: CardRef): string {
+  return ref.kind === "id" ? `id:${ref.id}` : `hash:${ref.hash}`;
+}
+
+/** The /c path (same site) that shows a card. */
+export function cardRefPath(ref: CardRef): string {
+  return ref.kind === "id" ? `/c?id=${encodeURIComponent(ref.id)}` : `/c#${ref.hash}`;
+}
+
+/** A card the player collected by scanning someone's QR. */
+export interface CollectedCard {
+  key: string;
+  ref: CardRef;
+  card: PublicCard;
+  /** ms since epoch */
+  at: number;
+}

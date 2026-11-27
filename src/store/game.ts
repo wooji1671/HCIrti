@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { EMPTY_CARD, type CardSettings } from "@/content/card";
+import { EMPTY_CARD, type CardSettings, type CollectedCard } from "@/content/card";
 import { FIRST_SCREEN_ID } from "@/content/story";
 
 /** sceneId/questionId -> choiceId */
@@ -26,6 +26,8 @@ interface GameState {
   card: CardSettings;
   /** Link the card's QR code opens, set when "create my card" is pressed. */
   cardLink: string | null;
+  /** Cards collected by scanning other players' QR codes, newest first (this device; merged with the server's copy). */
+  collected: CollectedCard[];
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
   /** Start (or resume) a play-through. */
@@ -35,6 +37,8 @@ interface GameState {
   setResult: (typeCode: string | null) => void;
   setCard: (patch: Partial<CardSettings>) => void;
   setCardLink: (link: string | null) => void;
+  /** Add or refresh collected cards (by key), keeping newest first. */
+  addCollected: (cards: CollectedCard[]) => void;
   signOut: () => void;
 }
 
@@ -48,13 +52,20 @@ const initial = {
   startedAt: null,
   card: EMPTY_CARD,
   cardLink: null,
+  collected: [],
 };
 
 export const useGame = create<GameState>()(
   persist(
     (set) => ({
       ...initial,
-      setAccount: ({ name, accountId, token }) => set({ name, accountId, token }),
+      // A different account on this device starts with its own card and collection.
+      setAccount: ({ name, accountId, token }) =>
+        set((s) =>
+          s.accountId === accountId && s.name === name
+            ? { name, accountId, token }
+            : { name, accountId, token, card: EMPTY_CARD, cardLink: null, collected: [] },
+        ),
       start: (resume) =>
         set({
           currentSceneId: resume?.currentSceneId ?? FIRST_SCREEN_ID,
@@ -68,6 +79,12 @@ export const useGame = create<GameState>()(
       setResult: (typeCode) => set({ typeCode }),
       setCard: (patch) => set((s) => ({ card: { ...s.card, ...patch } })),
       setCardLink: (cardLink) => set({ cardLink }),
+      addCollected: (cards) =>
+        set((s) => {
+          const byKey = new Map(s.collected.map((c) => [c.key, c]));
+          for (const c of cards) byKey.set(c.key, { ...c, at: Math.max(c.at, byKey.get(c.key)?.at ?? 0) });
+          return { collected: [...byKey.values()].sort((a, b) => b.at - a.at) };
+        }),
       signOut: () => set({ ...initial }),
     }),
     { name: "hcirti.game.v4" },

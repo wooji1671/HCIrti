@@ -12,7 +12,7 @@ researcher types ("HCIrti", 4 axes × 2 poles). Design and storyline live in Fig
 
 ## Conventions
 - Next.js 16 App Router with `cacheComponents` on. Read `node_modules/next/dist/docs/` before using an API you are unsure about; `middleware.ts` is now `proxy.ts`.
-- Frames are built **in order, a few at a time**, from the Figma "Flow → 시나리오" page. Frames 0 … 15-Result, 16-card setting (`/card`) and the finished card (`/card/mine`, public `/c`) exist in code. Do not add later screens unless asked.
+- Frames are built **in order, a few at a time**, from the Figma "Flow → 시나리오" page. Frames 0 … 15-Result, 16-card setting (`/card`), my card (`/card/mine`), QR scanner (`/scan`), card collection (`/cards`) and the public card (`/c`) exist in code. Do not add later screens unless asked.
 - Game content is **data, not JSX**: `SCENARIO` in `src/content/story.ts` has one entry per frame (`advance`: `next` | `auto` | `choice`; `enter`/`exit: "fade"` for the fadein/fadeout frames, bare `(transition)` frames are `auto` beats that cross-fade); `src/content/layout.ts` holds the Figma geometry (402×874 frame coordinates). Screen ids, question ids and choice ids are persisted (localStorage + DB) — never rename them, add new ones.
 - Bubbles pop in (`.pop-in`, origin at the tail) and pills rise in staggered (`.rise-in`); bubbles are keyed by content so one carried to the next screen does not animate again.
 - Every screen renders inside `<Stage>` (the 402×874 frame scaled uniformly to the phone) with absolute Figma coordinates via `<At>`; keep it responsive by never using viewport units inside the stage.

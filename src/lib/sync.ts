@@ -98,3 +98,31 @@ export async function fetchCard(slug: string): Promise<PublicCard | null> {
   }
   return parseCard(data);
 }
+
+/** Add the card with this short id to the player's collection on the server; returns that card. */
+export async function collectCard(token: string | null, slug: string): Promise<PublicCard | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  if (!token) return fetchCard(slug);
+  const { data, error } = await supabase.rpc("collect_card", { p_token: token, p_slug: slug });
+  if (error) {
+    console.warn("[supabase] collect_card failed", error.message);
+    return fetchCard(slug);
+  }
+  return parseCard(data);
+}
+
+/** The player's collection as stored on the server (empty when offline). */
+export async function fetchCollection(token: string | null): Promise<{ slug: string; card: PublicCard; at: number }[]> {
+  const supabase = getSupabase();
+  if (!supabase || !token) return [];
+  const { data, error } = await supabase.rpc("get_collection", { p_token: token });
+  if (error || !Array.isArray(data)) {
+    if (error) console.warn("[supabase] get_collection failed", error.message);
+    return [];
+  }
+  return (data as { card_slug: string; card: unknown; collected_at: string }[]).flatMap((r) => {
+    const card = parseCard(r.card);
+    return card ? [{ slug: r.card_slug, card, at: Date.parse(r.collected_at) || 0 }] : [];
+  });
+}

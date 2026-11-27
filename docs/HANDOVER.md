@@ -109,23 +109,35 @@ with the file tool, not just paths.
 Test accounts on Supabase start with `Type `, `E2E `, `Flow `, `Chk `,
 `Dbg `, `Fresh `, `(Name)` — delete before launch so stats start at 0.
 
-## 4. The shareable card (done)
+## 4. Cards, QR codes and the collection (done)
 
-- `/card` (frame 16): "create my card" calls `saveCard()` → RPC `save_card`
-  (migration `20261129000000_cards.sql`, must be run by the owner) which stores
-  the card on the account and returns a short random id. The QR link is
-  `/c?id=<id>`. Without the server (offline, or before that migration runs)
-  the link carries the card itself: `/c#<base64url JSON>` (`encodeCard` in
-  `src/content/card.ts`), denser QR but works anywhere.
-- `/card/mine`: the card (`MyCard`) + save image (html-to-image → share sheet
-  on phones, download elsewhere) + share card link + edit my card.
-- `/c`: public, no login; reads `?id=` via `get_card` or the hash; offers the
-  test to the visitor.
-- Verified by `scripts/e2e/my-card.cjs` (decodes the on-screen QR with jsQR,
-  opens it on another device, saves the PNG). jsQR is not a project
-  dependency: `npm i jsqr` in a scratch folder and pass its path.
-- Preview deployments on Vercel may require a Vercel login for visitors
-  (Deployment Protection), so QR links only work for everyone on production.
+Routes: `/card` (settings) → "create my card" → `/card/mine` (my card hub:
+scan a friend's QR, my card collection, save image, edit my card) · `/scan`
+(camera or photo) · `/cards` (collection) · `/c` (what a QR opens; public).
+
+- "create my card" calls `save_card` (migration `20261129000000_cards.sql`,
+  applied) → short random id → the QR opens `/c?id=<id>`. Without the server
+  the link carries the card itself (`/c#…`, `encodeCard`), denser QR.
+- Card (`MyCard`): name; character tile; code, type name, collaboration and
+  personality chips; greeting; "Tag me" QR; contact in the footer band.
+- Scanner: rear camera via getUserMedia; BarcodeDetector where it works,
+  jsQR (dependency) otherwise (iPhone); "choose a photo" fallback. A scanned
+  card is collected (`collect()` in `src/lib/collect.ts`) and opened at
+  `/c?…from=scan`. Own card is refused; non-HCIrti QR codes are ignored.
+- Collection: kept on the device (`collected` in the store, reset when another
+  account logs in) and, with migration `20261130000000_card_collections.sql`,
+  on the server (`collect_card`, `get_collection`) so it follows the account.
+  **That second migration had not been applied when this was written.**
+- `/c`: signed-in viewers get "add to my collection"; "what's my HCIrti
+  type?" opens `/result` if this device has a finished game, else `/`.
+- Pages that read the URL do it in an effect: on in-app navigation Next 16
+  updates `window.location` only after the new page's first render.
+- Tests: `my-card.cjs` (QR decodes, opens elsewhere, save image),
+  `scan-collect.cjs` (fake camera via a y4m of a real QR, photo scan, own
+  card, collection, visitor). jsQR for `my-card.cjs` comes from a scratch
+  install.
+- Vercel preview deployments may need a Vercel login (Deployment
+  Protection); QR links work for everyone on production.
 
 ## 5. Open questions for the owner
 

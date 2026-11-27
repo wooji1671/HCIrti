@@ -217,5 +217,21 @@ export const MYCARD = {
   title: { x: 0, y: 30, w: 402, h: 24 },
   subtitle: { x: 0, y: 54, w: 402, h: 18 },
   card: { x: 16, y: 86 },
-  buttons: { x: 66, ys: [541, 624, 707] },
+  /** Four 65px buttons 10px apart under the card (the card ends at y517). */
+  buttons: { x: 66, ys: [533, 608, 683, 758] },
+} as const;
+
+/** /scan: the camera viewfinder (a 330px square) under the heading. */
+export const SCAN = {
+  view: { x: 36, y: 92, size: 330 },
+  status: { x: 0, y: 440, w: 402 },
+  buttons: { x: 66, ys: [533, 608, 683] },
+} as const;
+
+/** /cards: collected cards as 2-column thumbnails of the 369×431 card. */
+export const COLLECTION = {
+  top: 92,
+  scale: 0.47,
+  cols: [19, 210],
+  gapY: 18,
 } as const;

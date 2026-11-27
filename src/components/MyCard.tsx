@@ -8,8 +8,8 @@ import { TYPES, isTypeCode } from "@/content/types";
 /**
  * The shareable card (Figma Flow → 명함 → "명함 이미지", 369×431): name on top;
  * the character with its type code, type name, collaboration style and
- * personality; the greeting beside a "Tag me" QR code; the contact line; and a
- * CHI 2027 footer. Tinted with the type's colours like screens 15 and 16. The
+ * personality; the greeting beside a "Tag me" QR code; and the contact line in
+ * the footer band. Tinted with the type's colours like screens 15 and 16. The
  * same component is shown to the owner, to whoever scans the QR, and is what
  * "save image" exports, so it uses plain CSS only (no masks or transforms).
  */
@@ -53,15 +53,15 @@ export function MyCard({ card, link, ref }: { card: PublicCard; link: string | n
         </div>
       </div>
 
-      <Fit mode="height" max={16} min={10} className="font-silk absolute leading-[1.5] tracking-[-0.01em] break-words" style={{ left: 29, top: 238, width: 188, height: 118, color: INK }}>
+      <Fit mode="height" max={16} min={10} className="font-silk absolute leading-[1.5] tracking-[-0.01em] break-words" style={{ left: 29, top: 254, width: 188, height: 118, color: INK }}>
         {card.about}
       </Fit>
 
-      <span className="font-silk absolute text-center text-[10px] leading-[1.5] tracking-[-0.1px] uppercase" style={{ left: 231, top: 224, width: 108, color: INK }}>
+      <span className="font-silk absolute text-center text-[10px] leading-[1.5] tracking-[-0.1px] uppercase" style={{ left: 231, top: 238, width: 108, color: INK }}>
         Tag me
       </span>
-      <div className="absolute" style={{ left: 231, top: 240, width: 108, height: 108, background: deep, clipPath: stepped(4, 2) }} />
-      <div className="absolute flex items-center justify-center" style={{ left: 234, top: 243, width: 102, height: 102, background: "#fff" }}>
+      <div className="absolute" style={{ left: 231, top: 254, width: 108, height: 108, background: deep, clipPath: stepped(4, 2) }} />
+      <div className="absolute flex items-center justify-center" style={{ left: 234, top: 257, width: 102, height: 102, background: "#fff" }}>
         {link ? (
           <QRCodeSVG value={link} size={94} level={link.length > 100 ? "L" : "M"} fgColor={QR_INK} bgColor="#ffffff" marginSize={0} title="Card link" style={{ shapeRendering: "crispEdges" }} />
         ) : (
@@ -69,20 +69,21 @@ export function MyCard({ card, link, ref }: { card: PublicCard; link: string | n
         )}
       </div>
 
-      {card.contact && (
-        <div className="absolute flex items-baseline gap-[8px]" style={{ left: 29, top: 362, width: 312 }}>
-          <span className="font-silk shrink-0 text-[14px] leading-[1.5] tracking-[-0.1px] lowercase" style={{ color: INK }}>
-            {isEmail ? "email:" : "contact:"}
-          </span>
-          <Fit mode="width" max={18} min={11} className="font-jersey25 min-w-0 flex-1 leading-[1.5] tracking-[-0.2px] whitespace-nowrap" style={{ color: INK }}>
-            {card.contact}
-          </Fit>
-        </div>
-      )}
-
-      {/* footer band */}
-      <div className="font-vt323 absolute flex items-center justify-center text-[16px] tracking-[0.08em]" style={{ left: 4, right: 4, bottom: 4, height: 28, background: soft, color: "#393638", clipPath: stepped(6, 2, "bottom") }}>
-        CHI 2027 · HCIrti · {type.code}
+      {/* footer band: the contact line */}
+      <div
+        className="absolute flex items-center justify-center gap-[8px] px-[16px]"
+        style={{ left: 4, right: 4, bottom: 4, height: 38, background: soft, clipPath: stepped(6, 2, "bottom") }}
+      >
+        {card.contact && (
+          <>
+            <span className="font-silk shrink-0 text-[12px] leading-none tracking-[-0.1px] lowercase" style={{ color: INK }}>
+              {isEmail ? "email:" : "contact:"}
+            </span>
+            <Fit mode="width" max={18} min={10} className="font-jersey25 min-w-0 leading-[1.3] tracking-[-0.2px] whitespace-nowrap" style={{ color: INK, maxWidth: 260 }}>
+              {card.contact}
+            </Fit>
+          </>
+        )}
       </div>
     </div>
   );
