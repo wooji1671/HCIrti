@@ -149,3 +149,33 @@ export function Tinted({ asset, color, className = "" }: { asset: string; color:
     />
   );
 }
+
+/** The 270×65 pixel button (Figma "Pixelated Rectangle 8") in any colour, with a Silkscreen label. */
+export function PixelButton({
+  x,
+  y,
+  color,
+  label,
+  onClick,
+  disabled = false,
+}: {
+  x: number;
+  y: number;
+  color: string;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="absolute cursor-pointer transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
+      style={{ left: x, top: y, width: 270, height: 65 }}
+    >
+      <Tinted asset="button_270x65" color={color} />
+      <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{label}</span>
+    </button>
+  );
+}

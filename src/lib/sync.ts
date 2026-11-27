@@ -5,6 +5,7 @@
  * configured, so the game stays playable offline / in development.
  */
 import { getSupabase } from "@/lib/supabase/client";
+import { parseCard, type PublicCard } from "@/content/card";
 import type { LoginRow, TypeStatRow } from "@/lib/supabase/database.types";
 import type { Answers } from "@/store/game";
 
@@ -69,4 +70,31 @@ export async function fetchTypeStats(): Promise<TypeStatRow[] | null> {
     return null;
   }
   return data as TypeStatRow[];
+}
+
+/**
+ * Publish the player's card; returns its short id (for the QR link), or null
+ * when offline, not logged in, or the server lacks the cards migration.
+ */
+export async function saveCard(token: string | null, card: PublicCard): Promise<string | null> {
+  const supabase = getSupabase();
+  if (!supabase || !token) return null;
+  const { data, error } = await supabase.rpc("save_card", { p_token: token, p_card: card });
+  if (error) {
+    console.warn("[supabase] save_card failed", error.message);
+    return null;
+  }
+  return typeof data === "string" ? data : null;
+}
+
+/** A published card by its short id (anyone may read it). Null if missing or offline. */
+export async function fetchCard(slug: string): Promise<PublicCard | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("get_card", { p_slug: slug });
+  if (error) {
+    console.warn("[supabase] get_card failed", error.message);
+    return null;
+  }
+  return parseCard(data);
 }

@@ -51,3 +51,66 @@ export interface CardSettings {
 }
 
 export const EMPTY_CARD: CardSettings = { name: "", contact: "", about: "", personality: [], collaboration: [] };
+
+/** What a card shows (and what its QR link carries or the server stores). */
+export interface PublicCard {
+  name: string;
+  contact: string;
+  about: string;
+  personality: string;
+  collaboration: string;
+  /** HCIrti type code, e.g. "TSVX". */
+  type: string;
+}
+
+export function toPublicCard(card: CardSettings, type: string): PublicCard {
+  return {
+    name: card.name.trim().slice(0, LIMITS.name),
+    contact: card.contact.trim().slice(0, LIMITS.contact),
+    about: card.about.trim().slice(0, LIMITS.about),
+    personality: card.personality[0] ?? "",
+    collaboration: card.collaboration[0] ?? "",
+    type,
+  };
+}
+
+/** Untrusted input (a link or the server) → a card, or null if it is not one. */
+export function parseCard(value: unknown): PublicCard | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const str = (k: string, max: number) => (typeof v[k] === "string" ? (v[k] as string).slice(0, max) : "");
+  const card: PublicCard = {
+    name: str("name", LIMITS.name),
+    contact: str("contact", LIMITS.contact),
+    about: str("about", LIMITS.about),
+    personality: str("personality", 40),
+    collaboration: str("collaboration", 60),
+    type: str("type", 4),
+  };
+  return card.name && /^[TP][SQ][VI][XN]$/.test(card.type) ? card : null;
+}
+
+/** Card → URL-safe text, for QR links that carry the card themselves (no server). */
+export function encodeCard(card: PublicCard): string {
+  const bytes = new TextEncoder().encode(JSON.stringify([card.name, card.contact, card.about, card.personality, card.collaboration, card.type]));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function decodeCard(text: string): PublicCard | null {
+  try {
+    const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+    const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    if (!Array.isArray(a)) return null;
+    const [name, contact, about, personality, collaboration, type] = a;
+    return parseCard({ name, contact, about, personality, collaboration, type });
+  } catch {
+    return null;
+  }
+}
+
+/** The link a card's QR code opens: a short server id, or the card itself in the hash. */
+export function cardLink(origin: string, card: PublicCard, slug: string | null): string {
+  return slug ? `${origin}/c?id=${encodeURIComponent(slug)}` : `${origin}/c#${encodeCard(card)}`;
+}

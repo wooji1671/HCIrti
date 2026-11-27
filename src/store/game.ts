@@ -24,6 +24,8 @@ interface GameState {
   startedAt: number | null;
   /** Shareable-card settings (frame 16), kept per device until the card is made. */
   card: CardSettings;
+  /** Link the card's QR code opens, set when "create my card" is pressed. */
+  cardLink: string | null;
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
   /** Start (or resume) a play-through. */
@@ -32,6 +34,7 @@ interface GameState {
   answer: (questionId: string, choiceId: string) => void;
   setResult: (typeCode: string | null) => void;
   setCard: (patch: Partial<CardSettings>) => void;
+  setCardLink: (link: string | null) => void;
   signOut: () => void;
 }
 
@@ -44,6 +47,7 @@ const initial = {
   typeCode: null,
   startedAt: null,
   card: EMPTY_CARD,
+  cardLink: null,
 };
 
 export const useGame = create<GameState>()(
@@ -63,6 +67,7 @@ export const useGame = create<GameState>()(
         set((s) => ({ answers: { ...s.answers, [questionId]: choiceId } })),
       setResult: (typeCode) => set({ typeCode }),
       setCard: (patch) => set((s) => ({ card: { ...s.card, ...patch } })),
+      setCardLink: (cardLink) => set({ cardLink }),
       signOut: () => set({ ...initial }),
     }),
     { name: "hcirti.game.v4" },

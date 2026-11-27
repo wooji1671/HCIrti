@@ -4,12 +4,13 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
-import { COLLABORATION, LIMITS, PERSONALITY } from "@/content/card";
+import { COLLABORATION, LIMITS, PERSONALITY, cardLink, toPublicCard } from "@/content/card";
 import { CARD } from "@/content/layout";
 import type { Accent } from "@/content/palette";
 import { Tinted } from "@/components/pixel-ui";
 import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
 import { computeResult, isComplete } from "@/lib/scoring";
+import { saveCard } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
 const C = CARD;
@@ -27,6 +28,17 @@ export default function CardSettingsPage() {
     return complete ? computeResult(g.answers).type : null;
   }, [g.typeCode, g.answers, complete]);
   const [note, setNote] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+
+  /** Publish the card (short server id when possible) and open it with its QR code. */
+  async function createCard(code: string) {
+    setMaking(true);
+    const live = useGame.getState();
+    const card = toPublicCard(live.card, code);
+    const slug = await saveCard(live.token, card);
+    live.setCardLink(cardLink(window.location.origin, card, slug));
+    router.push("/card/mine");
+  }
 
   useEffect(() => {
     if (!hydrated) return;
@@ -77,13 +89,13 @@ export default function CardSettingsPage() {
 
       <button
         type="button"
-        disabled={!ready}
-        onClick={() => setNote("Your card is coming soon!")}
+        disabled={!ready || making}
+        onClick={() => void createCard(type.code)}
         className="absolute cursor-pointer transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
         style={{ left: C.button.x, top: C.button.y, width: C.button.w, height: C.button.h }}
       >
         <Tinted asset="button_270x65" color={type.accent.deep} />
-        <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">create my card</span>
+        <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{making ? "making..." : "create my card"}</span>
       </button>
       {note && (
         <At x={0} y={C.note.y} w={402} className="font-jersey25 text-center text-[16px]" style={{ color: type.accent.deep }} aria-live="polite">

@@ -190,7 +190,7 @@ export const AXIS_EMPTY = "#d9d9d9";
  * 505) are the vertical centres of the 49px pills.
  */
 export const CARD = {
-  h: 1131,
+  h: 1111,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -204,7 +204,18 @@ export const CARD = {
   collaboration: { label: { x: 31, y: 788 }, chips: { x: 31, y: 828 } },
   /** Chips sit in 3 rows that scroll sideways (3 × 34 + 2 × 9 = 120 tall). */
   chip: { h: 34, gap: 9, px: 10, rows: 3 },
-  /** The frame's button slot is 270×75 at y1037; the 65px pixel button is centred in it. */
-  button: { x: 66, y: 1042, w: 270, h: 65 },
-  note: { y: 1112 },
+  /** The frame's button slot is 270×75 at y1037; nudged up 20px (owner's request). */
+  button: { x: 66, y: 1022, w: 270, h: 65 },
+  note: { y: 1092 },
+} as const;
+
+/**
+ * The finished card (/card/mine) and the page its QR opens (/c): a heading,
+ * the 369×431 card centred, then buttons. Same 402-wide stage as the game.
+ */
+export const MYCARD = {
+  title: { x: 0, y: 30, w: 402, h: 24 },
+  subtitle: { x: 0, y: 54, w: 402, h: 18 },
+  card: { x: 16, y: 86 },
+  buttons: { x: 66, ys: [541, 624, 707] },
 } as const;

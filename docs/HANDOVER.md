@@ -14,8 +14,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/result` | 15-Result (402×1801)                 | done, 1:1 with the frame |
 | `/card`   | 16-card setting (402×1131)           | done   |
 
-**Next job (the owner said so explicitly): the shareable card image itself.**
-See §4.
+The shareable card is built (§4). Next work comes from the owner.
 
 ## 2. Things that are easy to get wrong
 
@@ -110,45 +109,23 @@ with the file tool, not just paths.
 Test accounts on Supabase start with `Type `, `E2E `, `Flow `, `Chk `,
 `Dbg `, `Fresh `, `(Name)` — delete before launch so stats start at 0.
 
-## 4. Next: the shareable card (명함)
+## 4. The shareable card (done)
 
-Figma Flow page → section **"명함"** (`93:230`):
-
-- `93:214` **"명함 이미지"** — the card, 369×431, white:
-  - name: Press Start 2P 24 `#1e1e1e` at (54, 29)
-  - avatar slot (29, 92) 118×120 (image 53 = the character)
-  - type code: Press Start 2P 24 `#785ce2` at (145, 92) — use the type's
-    `accent.deep`
-  - Korean type name "기술 이식가" Inter Bold 16 at (249, 98) — the game is
-    English: use `TYPES[code].name` instead, and ask the owner if unsure
-  - collaboration style: Silkscreen 16 `#1e1e1e` at (147, 134)
-  - personality: Silkscreen 16 at (147, 164)
-  - greeting ("Hi I'am Eunchae from DxD lab / nice to meet you!!"):
-    Silkscreen 16, 170 wide, at (39, 239)
-  - "email:" Silkscreen 16 at (44, 349) + the contact in an italic serif
-    (Noto Serif Tamil Slanted in Figma; pick something available) at (109, 349)
-  - The frame may have changed since — re-read it.
-- `93:231` is the old Korean version of frame 16 (ignore, already built).
-- `.env.example` mentions `NEXT_PUBLIC_SITE_URL` for a QR code on the card;
-  not used yet — optional.
-
-Data is already collected: `useGame().card` =
-`{ name, contact, about, personality: [one], collaboration: [one] }`, kept in
-localStorage only. The "create my card" button on `/card` currently shows
-"Your card is coming soon!" (`src/app/card/page.tsx`).
-
-Suggested shape (not decided with the owner — propose, then build):
-1. Route `/card/preview` (or a step on `/card`) rendering the card with the
-   same `<Stage>`/`<At>` pattern, type-tinted.
-2. Export to PNG: draw to a `<canvas>` (fonts are next/font — wait for
-   `document.fonts.ready`), or use `html-to-image`; then Web Share API with a
-   file where supported, else download. Pixel art must stay crisp in the
-   export (draw the avatar at an integer multiple).
-3. Persist the card on the server: new migration adding e.g.
-   `accounts.card jsonb` + `save_card(p_token, p_card)` RPC in
-   `src/lib/sync.ts` (no-op offline).
-4. "Result Explanation" button on `/result` has no frame yet — leave as
-   "Coming soon!" until a frame exists.
+- `/card` (frame 16): "create my card" calls `saveCard()` → RPC `save_card`
+  (migration `20261129000000_cards.sql`, must be run by the owner) which stores
+  the card on the account and returns a short random id. The QR link is
+  `/c?id=<id>`. Without the server (offline, or before that migration runs)
+  the link carries the card itself: `/c#<base64url JSON>` (`encodeCard` in
+  `src/content/card.ts`), denser QR but works anywhere.
+- `/card/mine`: the card (`MyCard`) + save image (html-to-image → share sheet
+  on phones, download elsewhere) + share card link + edit my card.
+- `/c`: public, no login; reads `?id=` via `get_card` or the hash; offers the
+  test to the visitor.
+- Verified by `scripts/e2e/my-card.cjs` (decodes the on-screen QR with jsQR,
+  opens it on another device, saves the PNG). jsQR is not a project
+  dependency: `npm i jsqr` in a scratch folder and pass its path.
+- Preview deployments on Vercel may require a Vercel login for visitors
+  (Deployment Protection), so QR links only work for everyone on production.
 
 ## 5. Open questions for the owner
 
@@ -157,5 +134,4 @@ Suggested shape (not decided with the owner — propose, then build):
   Figma 캐릭터 section.
 - Whether the complement code under the complementary avatar should be the
   player's colour (currently the complement's).
-- Card: English type name vs the Korean one in the mock; QR code yes/no;
-  where the card is saved (server or device only).
+- Card: English type name used instead of the mock's Korean one.
