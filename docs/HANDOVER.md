@@ -171,10 +171,14 @@ tall as the browser leaves (`fillHeight`, `useStageHeight`; screens shorter
 than 600 frame-px, tablets, landscape and desktop show the whole frame as
 before). Screens lay out in `<Band>`s: the counter stays at the top; captions,
 choices and NEXT keep their distance to the bottom (`mode="bottom"`); the
-scene and its bubbles are `SCENE_BAND` in `src/app/play/page.tsx` — original
-scenes cover the screen (cropped top/bottom on short screens, so choices sit
-over the lower part of the scene), 시안2 shrinks illustration + bubbles to fit
-between the counter and the choices on a pink page. The owner rejected two
+scene and its bubbles are `sceneBand()` in `src/app/play/page.tsx`. Original
+scenes keep their text on the dark strip at the bottom of the art: on a short
+screen the scene moves up with the text (cropping the ceiling), as far as the
+topmost bubble on that scene image allows (one value per image, so nothing
+jumps); captions and choices also give back the extra room the frames leave
+below them (`textBottoms()`). The desk scenes (chapters 4–8) are too tall to
+avoid all overlap on ~700px-tall screens. 시안2 shrinks illustration + bubbles
+to fit between the counter and the choices on a pink page. The owner rejected two
 other approaches: mirrored copies of the scene in the margins (duplicated
 characters) and the browser Fullscreen API (they want the browser bars kept;
 iPhone Safari does not support it anyway).

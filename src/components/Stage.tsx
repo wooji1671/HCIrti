@@ -117,10 +117,15 @@ export function fillHeight(vw: number, vh: number): number | null {
 /**
  * A layer of frame-positioned content in a filling stage. With the stage at
  * 874 it does nothing. Otherwise (d = stage height − 874):
- *   - "bottom": moves down/up by d, so it keeps its distance to the bottom edge
- *   - "cover":  full-bleed art and what points into it (scene, bubbles): centred,
- *               scaled up to cover a taller screen, and on a shorter one moved up
- *               by d/2 but never so far that `region[0]` rises above `minTop`
+ *   - "bottom": moves down/up by d, so it keeps its distance to the bottom edge;
+ *               with `contentBottom`, a shorter screen moves it up only until
+ *               that frame y is `margin` above the bottom edge (the frames
+ *               leave more room below captions and choices than they need)
+ *   - "cover":  full-bleed art and what points into it (scene, bubbles): centred
+ *               and scaled up to cover a taller screen; on a shorter one it moves
+ *               up with the bottom band (by d, cropping the top of the art), so
+ *               text keeps its place on the art, but never so far that
+ *               `region[0]` (its topmost bubble) rises above `minTop`
  *   - "fit":    content in `region` (frame y) is centred like "cover" and, if it
  *               does not fit between `minTop` and `bottomGap` above the bottom
  *               edge, shrunk to fit and pinned to `minTop`
@@ -133,10 +138,14 @@ export function Band({
   minTop = -Infinity,
   bottomGap = -Infinity,
   sized = false,
+  contentBottom,
+  margin = 0,
   children,
 }: {
   mode: "bottom" | "cover" | "fit";
   sized?: boolean;
+  contentBottom?: number;
+  margin?: number;
   region?: readonly [number, number];
   minTop?: number;
   bottomGap?: number;
@@ -147,7 +156,7 @@ export function Band({
   let transform: string | undefined;
   let origin = `${FRAME.w / 2}px ${FRAME.h / 2}px`;
   if (d !== 0) {
-    if (mode === "bottom") transform = `translateY(${d}px)`;
+    if (mode === "bottom") transform = `translateY(${d < 0 && contentBottom !== undefined ? Math.max(d, H - margin - contentBottom) : d}px)`;
     else if (d > 0)
       transform = `translateY(${d / 2}px)${mode === "cover" ? ` scale(${H / FRAME.h})` : ""}`;
     else {
@@ -155,8 +164,8 @@ export function Band({
       const lo = minTop;
       const hi = H - bottomGap;
       const f = mode === "fit" ? Math.min(1, (hi - lo) / (b - a)) : 1;
-      const t = f < 1 ? lo - a : Math.max(lo - a, Math.min(d / 2, hi - b));
-      origin = `${FRAME.w / 2}px ${a}px`;
+      const t = f < 1 ? lo - a : mode === "cover" ? Math.max(lo - a, d) : Math.max(lo - a, Math.min(d / 2, hi - b));
+      if (f < 1) origin = `${FRAME.w / 2}px ${a}px`;
       transform = `translateY(${t}px)${f < 1 ? ` scale(${f})` : ""}`;
     }
   }
