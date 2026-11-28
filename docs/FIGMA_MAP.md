@@ -43,18 +43,18 @@ Text styles come from the text nodes (Silkscreen 18 white captions and
 counter; Jersey 20 18 `#798ea5` bubble text; Jersey 25 18 `#393638` pill labels;
 Silkscreen 16 `#545454` field placeholders; Silkscreen 32 white START).
 
-## Scene variant 2 — section "시나리오_시안2" (`141:150`)
+## Scene variant 2 — section "시나리오_시안2" (`143:68021`; was `141:150` before the owner rebuilt it)
 
 A test version of the play screens (1 … 13-2) with simplified art: one spot
-illustration per chapter on flat `#FEF4FF`, dark text, the counter at the
-bottom centre (purple Silkscreen) and NEXT>> in purple Jersey 25 32px. The
+illustration per chapter on flat `#FEF4FF`, dark text, the counter top-left
+at (27, 37) in purple Silkscreen and NEXT>> in purple Jersey 25 32px. The
 player picks it on the start screen (`BG 1 / 2`) or with `?bg=2` on `/` or
 `/play`; it is a device setting (`sceneVariant` in the store). The result and
 later screens are the same in both.
 
 | 시안2 frame | Node | Screens | Scene (`public/scenes/simple/`) |
 | --- | --- | --- | --- |
-| "7" | `141:151` | 1, 3-0 | `walk` (image 50) |
+| "22" | `143:34102` | 1, 3-0 | `walk` (image 50) |
 | "8" | `141:166` | 2-1a … 2-2 | `colleague` (image 53) |
 | "9" | `141:4392` | 3-1 … 3-3 | `juniors` (image 54) |
 | 3/11 | `141:14626` | 4-1, 4-2, 6-0a, 8-3 | `desk_happy` |

@@ -9,8 +9,8 @@ import type { Bubble, Screen } from "./story";
  *
  *   - "original": Figma Flow → section "시나리오" (public/scenes/*.png)
  *   - "simple":   Figma Flow → section "시나리오_시안2" (`141:150`): one spot
- *                 illustration on flat #FEF4FF per chapter, dark text, the
- *                 counter at the bottom centre (public/scenes/simple/*.png)
+ *                 illustration on flat #FEF4FF per chapter, dark text, a
+ *                 purple counter and NEXT>> (public/scenes/simple/*.png)
  *
  * The loading screen and everything from the result (15) on are the same in both.
  */
@@ -37,14 +37,14 @@ export interface SimpleOverride {
   caption?: string;
   captionStyle?: CaptionStyle;
   pillYs?: readonly number[];
-  /** The 시안2 frame has no question counter (frame "7" = 1, and the CHI arrival). */
+  /** The 시안2 frame has no question counter (frame "22" = 1, and the CHI arrival). */
   noCounter?: boolean;
 }
 
-// 시안2 frames: "7" (1), "8" (2-2), "9" (3-3), then one 시작화면 frame per
+// 시안2 frames: "22" (1), "23" (2-2), "24" (3-3), then one 시작화면 frame per
 // question (3/11 … 11/11) and the CHI arrival. Screens without a frame of their
 // own (captions, transition beats) use their chapter's illustration and the
-// frame-"7" narration style.
+// frame-"22" narration style.
 const N = "s2-narration" as const;
 /** 4-option questions sit at the reception layout in every 시안2 frame. */
 const FOUR_PILLS = [557, 616, 675, 734] as const;

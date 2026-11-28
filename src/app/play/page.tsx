@@ -21,6 +21,8 @@ const HOLD_MS = 450;
 const WASH_IN_MS = 200;
 const WASH_HOLD_MS = 300;
 const WASH_OUT_MS = 370;
+/** Full-screen overlays reach this far past the frame, into the space around it (Stage bleed). */
+const OUTSIDE = 900;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -171,7 +173,7 @@ export default function PlayPage() {
   const chrome = variant;
 
   return (
-    <Stage background="#2a2238">
+    <Stage background="#2a2238" bleed>
       <SceneBackground name={sceneUrl(screen, variant)} />
       {showsCounter(screen, variant) && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />}
 
@@ -203,7 +205,7 @@ export default function PlayPage() {
       <div
         className="pointer-events-none absolute"
         style={{
-          inset: -2,
+          inset: -OUTSIDE,
           background: washColor ?? "transparent",
           opacity: wash ? 1 : 0,
           transitionProperty: "opacity",
@@ -215,8 +217,8 @@ export default function PlayPage() {
 
       {/* Figma "Rectangle 50": dip to black between chapters */}
       <div
-        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-        style={{ opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        className="pointer-events-none absolute bg-black transition-opacity ease-in-out"
+        style={{ inset: -OUTSIDE, opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {fade === "in" && <FadeInOverlay />}
     </Stage>
@@ -232,8 +234,8 @@ function FadeInOverlay() {
   }, []);
   return (
     <div
-      className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-      style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+      className="pointer-events-none absolute bg-black transition-opacity ease-in-out"
+      style={{ inset: -OUTSIDE, opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
   );
 }

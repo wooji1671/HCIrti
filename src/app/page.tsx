@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SceneTiles } from "@/components/SceneBackground";
 import { At, Stage } from "@/components/Stage";
 import { START } from "@/content/layout";
 import { SCENE_VARIANTS, VARIANT_LABEL, parseVariant } from "@/content/variants";
@@ -66,13 +67,13 @@ export default function StartPage() {
   }
 
   return (
-    <Stage background="#2a2238">
+    <Stage background="#2a2238" bleed>
       <form onSubmit={onStart} className="absolute inset-0">
         {/* image 55 with the 2.5px layer blur from the design */}
-        <div
-          className="absolute inset-[-6px]"
-          style={{ backgroundImage: "url(/scenes/start_room.png)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(2.5px)" }}
-        />
+        {/* Mirrored past the frame edges too, so the room fills the whole phone. */}
+        <div className="pointer-events-none absolute inset-0 isolate" style={{ filter: "blur(2.5px)" }}>
+          <SceneTiles url="/scenes/start_room.png" edge={6} />
+        </div>
         <At {...START.logo}>
           <Image src="/ui/logo.png" alt="HCI — What's your researcher type?" width={710} height={182} className="pixel h-full w-full" priority />
         </At>

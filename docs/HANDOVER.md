@@ -164,6 +164,12 @@ the top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`.
 See "Scene variant 2" in `docs/FIGMA_MAP.md`. Nothing on the server records
 which variant a player used.
 
+**No bars on the sides**: the start and play screens use `<Stage bleed>`;
+the scene art continues past the frame as mirror images of itself
+(`SceneTiles`), and the fade / wash overlays reach 900px past the frame.
+The scene layer is `isolate` + `pointer-events-none`: without that its
+z-indexed tiles covered the choice pills.
+
 ## 6. Open questions for the owner
 
 - Purple highlight phrases in the type descriptions exist only for TSVX

@@ -123,14 +123,14 @@ export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "j
 export const NEXT: Rect = { x: 269, y: 798, w: 102, h: 31 };
 export const COUNTER: Rect = { x: 34, y: 23, w: 60, h: 27 };
 
-/** Counter and NEXT>> per scene variant: 시안2 centres the counter at the bottom and draws both in purple. */
+/** Counter and NEXT>> per scene variant: 시안2 draws both in purple (counter top-left at 27,37). */
 export const CHROME = {
   original: {
-    counter: { box: COUNTER, align: "left", color: "#ffffff" },
+    counter: { box: COUNTER, color: "#ffffff" },
     next: { box: NEXT, font: "silk", size: 24, color: "#ffffff" },
   },
   simple: {
-    counter: { box: { x: 0, y: 804, w: 402, h: 27 }, align: "center", color: "#785ce2" },
+    counter: { box: { x: 27, y: 37, w: 60, h: 27 }, color: "#785ce2" },
     next: { box: { x: 269, y: 802, w: 96, h: 32 }, font: "jersey25", size: 32, color: "#785ce2" },
   },
 } as const;

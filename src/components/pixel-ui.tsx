@@ -59,7 +59,7 @@ export function Caption({ style = "silk-white", children }: { style?: CaptionSty
 
 type Chrome = keyof typeof CHROME;
 
-/** "0/11": top-left in white (시나리오), bottom-centre in purple (시안2). */
+/** "0/11" in the top-left corner: white (시나리오) or purple (시안2). */
 export function Counter({ value, total, chrome = "original" }: { value: number; total: number; chrome?: Chrome }) {
   const c = CHROME[chrome].counter;
   return (
@@ -67,7 +67,7 @@ export function Counter({ value, total, chrome = "original" }: { value: number; 
       x={c.box.x}
       y={c.box.y}
       w={c.box.w}
-      className={`font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap ${c.align === "center" ? "text-center" : ""}`}
+      className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap"
       style={{ color: c.color }}
     >
       {value}/{total}

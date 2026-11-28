@@ -11,14 +11,21 @@ import { FRAME } from "@/content/layout";
  * aspect ratio the leftover space is filled with `background`, never cropped.
  * `window.innerHeight` (not the visual viewport) is used so the on-screen
  * keyboard does not rescale the stage while typing.
+ *
+ * `bleed`: children may draw outside the frame (negative coordinates), into
+ * the leftover space around it, so full-screen art reaches the phone's edges
+ * instead of leaving bars (see SceneBackground). The viewport still clips.
  */
 export function Stage({
   children,
   background = "#000",
   height = FRAME.h,
+  bleed = false,
 }: {
   children: React.ReactNode;
   background?: string;
+  /** Let the frame's content spill into the space around it (single-screen stages only). */
+  bleed?: boolean;
   /** Taller than the frame (the result page): same scale as the play screens, page scrolls.
    *  "auto" measures the content (forms whose height depends on the data). */
   height?: number | "auto";
@@ -59,7 +66,7 @@ export function Stage({
       <div style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
         <div
           ref={inner}
-          className={`pixel absolute top-0 left-0 select-none ${height === "auto" ? "" : "overflow-hidden"}`}
+          className={`pixel absolute top-0 left-0 select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
           style={{
             width: FRAME.w,
             height: height === "auto" ? undefined : height,
