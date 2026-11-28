@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CARD_SIZE, MyCard } from "@/components/MyCard";
 import { BackArrow, PixelButton, Tinted } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardLink, cardRefKey, cardRefPath, matchesSearch } from "@/content/card";
 import { COLLECTION, MYCARD } from "@/content/layout";
-import { TYPES, TYPE_CODES, isTypeCode, type TypeCode } from "@/content/types";
+import { TYPES, TYPE_CODES, isTypeCode, type TypeCode, type TypeDef } from "@/content/types";
 import { fetchCollection } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
@@ -27,6 +27,8 @@ export default function CollectionPage() {
   const soft = type?.accent.soft ?? "#e3d7fd";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TypeCode | null>(null);
+  /** Height of the selected type's description panel (it depends on the text). */
+  const [infoH, setInfoH] = useState(0);
 
   useEffect(() => {
     if (hydrated && !g.name) router.replace("/");
@@ -50,7 +52,8 @@ export default function CollectionPage() {
   const tileW = Math.round(CARD_SIZE.w * C.scale);
   const tileH = Math.round(CARD_SIZE.h * C.scale);
   const narrowing = query.trim() !== "" || active !== null;
-  const gridTop = all.length ? C.top : C.emptyTop;
+  // A selected type filter shows what that type is, between the filters and the cards.
+  const gridTop = (all.length ? C.top : C.emptyTop) + (active ? infoH + C.info.gap : 0);
   const rows = Math.ceil(shown.length / 2);
   const gridEnd = shown.length ? gridTop + rows * (tileH + C.gapY) : gridTop + 150;
   const height = Math.max(874, gridEnd + 75 + 40);
@@ -115,6 +118,8 @@ export default function CollectionPage() {
         </>
       )}
 
+      {active && <TypeInfo key={active} type={TYPES[active]} onHeight={setInfoH} />}
+
       {all.length === 0 && (
         <At x={40} y={gridTop + 20} w={322} className="font-jersey25 text-ink-soft text-center text-[18px] leading-[1.5] tracking-[-0.2px]">
           Scan a friend&apos;s card QR to start your collection!
@@ -142,6 +147,41 @@ export default function CollectionPage() {
 
       <PixelButton x={66} y={gridEnd + 10} color={deep} label="scan a friend's qr" onClick={() => router.push("/scan")} />
     </Stage>
+  );
+}
+
+/**
+ * What the selected filter's type is: code, name and the type description
+ * (all 20px or larger, as the owner asked). Reports its height so the cards
+ * start right under it.
+ */
+function TypeInfo({ type, onHeight }: { type: TypeDef; onHeight: (h: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => onHeight(el.offsetHeight));
+    ro.observe(el);
+    onHeight(el.offsetHeight);
+    return () => ro.disconnect();
+  }, [onHeight]);
+  return (
+    <div
+      ref={ref}
+      role="note"
+      aria-label={`About ${type.code}`}
+      className="pixel-chip absolute"
+      style={{ left: C.info.x, top: C.top, width: C.info.w, padding: "12px 16px 14px", background: type.accent.soft }}
+    >
+      <p className="flex flex-wrap items-baseline gap-x-[10px]">
+        <span className="font-press text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
+          {type.code}
+        </span>
+        <span className="font-jersey25 text-ink text-[22px] leading-[1.4] tracking-[-0.24px]">{type.name}</span>
+      </p>
+      {/* Descriptions may carry line breaks made for the result screen's narrow column. */}
+      <p className="font-jersey25 text-ink-soft mt-[2px] text-[20px] leading-[1.35] tracking-[-0.22px]">{type.description.replace(/\s*\n\s*/g, " ")}</p>
+    </div>
   );
 }
 

@@ -141,7 +141,11 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   collection → my card. Test: `nav-arrows.cjs`.
 - Collection (`/cards`): search by name and affiliation only
   (`matchesSearch`), and a filter strip of the HCIrti types present, one at a
-  time. Test: `collection-search.cjs`.
+  time. Choosing a type filter shows that type's code, name and description
+  in a panel under the filters (`TypeInfo`, text 20px or larger at the
+  owner's request; the cards start below its measured height); "All" or a
+  second tap hides it. Tests: `collection-search.cjs`,
+  `collection-type-info.cjs` (offline).
 - Scanner: rear camera via getUserMedia; BarcodeDetector where it works,
   jsQR (dependency) otherwise (iPhone); "choose a photo" fallback. A scanned
   card is collected (`collect()` in `src/lib/collect.ts`) and opened at

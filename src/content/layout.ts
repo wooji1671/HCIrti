@@ -266,11 +266,13 @@ export const SCAN = {
   buttons: { x: 66, ys: [533, 608, 683] },
 } as const;
 
-/** /cards: search pill, a sideways strip of type filters, then 2-column thumbnails of the 369×431 card. */
+/** /cards: search pill, a sideways strip of type filters, the selected type's description, then 2-column thumbnails of the 369×431 card. */
 export const COLLECTION = {
   search: { x: 25, y: 84, w: 352, h: 49 },
   filters: { x: 25, y: 144, h: 34, gap: 8 },
   top: 196,
+  /** Description of the selected type filter: a panel at `top`, the cards start `gap` below it. */
+  info: { x: 25, w: 352, gap: 16 },
   emptyTop: 92,
   scale: 0.47,
   cols: [19, 210],

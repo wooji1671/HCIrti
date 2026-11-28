@@ -18,6 +18,7 @@ set -a; . ./.env.local; set +a; node scripts/e2e/capture-card-flow.cjs  # screen
 node scripts/e2e/nav-arrows.cjs       # "<<" arrows and the result's "view my card" button
 node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: 11 questions, one pick each, pole tags, "<<" back
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
+node scripts/e2e/collection-type-info.cjs  # 16-4: a type filter shows that type's description (≥ 20px); offline
 node scripts/e2e/variants.cjs [dir]   # every play screen in both scene variants (시나리오 / 시안2) at 402×874, offline
 ```
 
