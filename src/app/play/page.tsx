@@ -7,7 +7,7 @@ import { SceneBackground } from "@/components/SceneBackground";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
 import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
-import { parseVariant, sceneUrl } from "@/content/variants";
+import { forVariant, parseVariant, sceneUrl, showsCounter } from "@/content/variants";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -165,34 +165,38 @@ export default function PlayPage() {
   }
 
   const interactive = fade === "none";
+  // What this screen looks like in the chosen scene variant (시나리오 or 시안2).
+  const variant = g.sceneVariant;
+  const view = forVariant(screen, variant);
+  const chrome = variant;
 
   return (
     <Stage background="#2a2238">
-      <SceneBackground name={sceneUrl(screen, g.sceneVariant)} />
-      <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
+      <SceneBackground name={sceneUrl(screen, variant)} />
+      {showsCounter(screen, variant) && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />}
 
       {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
       <div
         style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : afterWash ? WASH_HOLD_MS + WASH_OUT_MS / 2 : 0}ms` } as React.CSSProperties}
       >
-        {screen.bubbles?.map((b) => (
+        {view.bubbles?.map((b) => (
           <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
         ))}
-        {screen.sfx && <RingRing />}
-        {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
+        {view.sfx && <RingRing />}
+        {view.caption && <Caption style={view.captionStyle}>{fill(view.caption, g.name)}</Caption>}
 
-        {screen.advance === "choice" && (
+        {view.advance === "choice" && (
           <Pills
-            choices={screen.choices}
-            height={screen.pillHeight}
-            colors={screen.pillColors}
-            ys={screen.pillYs}
-            selected={g.answers[screen.questionId]}
-            onSelect={interactive ? (id) => choose(screen, id) : () => {}}
+            choices={view.choices}
+            height={view.pillHeight}
+            colors={view.pillColors}
+            ys={view.pillYs}
+            selected={g.answers[view.questionId]}
+            onSelect={interactive ? (id) => choose(view, id) : () => {}}
           />
         )}
       </div>
-      {screen.advance === "next" && interactive && <NextButton onClick={advance} />}
+      {screen.advance === "next" && interactive && <NextButton onClick={advance} chrome={chrome} />}
 
       {/* Figma 10-0 "Rectangle 50": the screen turns lavender while moving between places */}
       {/* Always mounted, so the first wash fades in instead of popping. */}

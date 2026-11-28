@@ -67,6 +67,33 @@ export const BUBBLES = {
     portrait: { asset: "caller", x: 293, y: 127, w: 102, h: 92 },
     origin: "45% 100%",
   },
+
+  // Figma Flow → "시나리오_시안2" (simplified backgrounds, scene variant "simple").
+  // Same bubble art unless noted; positions from the 시안2 frames. Files under ui/simple/
+  // are 2× exports of the 시안2 nodes with the frame colour keyed out.
+  /** 2-1 / 2-2 (시안2): 45px higher. */
+  "s2-lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 132, w: 306, h: 174 }, text: { x: 76, y: 159, w: 263, h: 92 }, wrap: true, origin: "68% 100%" },
+  "s2-junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 144, w: 185, h: 150 }, text: { x: 216, y: 172, w: 147, h: 46 }, origin: "45% 100%" },
+  "s2-junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 255, w: 106, h: 73 }, text: { x: 195, y: 270, w: 53, h: 23 }, origin: "30% 100%" },
+  /** 4-2, 5-2, 6-2, 8-2 (시안2): "Rectangle 17" in light lavender #e3d7fd with dark text. */
+  "s2-desk": { font: "jersey20", color: "#393638", lineHeight: 1.3, asset: "simple/bubble_light_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, origin: "50% 100%" },
+  /** 7-2 (시안2): pixel call bubble (Pixelated Union 190×265) + image 90. */
+  "s2-call": {
+    font: "jersey25",
+    color: "#393638",
+    lineHeight: 1.2,
+    asset: "simple/bubble_call_190x265.png",
+    art: { x: 186, y: 137, w: 190, h: 265 },
+    text: { x: 209, y: 186, w: 157, h: 66 },
+    portrait: { asset: "caller", x: 293, y: 127, w: 102, h: 92 },
+    origin: "45% 100%",
+  },
+  /** 10-2 (시안2): mirrored node spanning x31…276 (export already mirrored). */
+  "s2-poster-left": { ...LIGHT, asset: "simple/bubble_245x171_left.png", art: { x: 31, y: 170, w: 245, h: 171 }, text: { x: 90, y: 201, w: 131, h: 69 }, origin: "53% 100%" },
+  "s2-poster": { ...LIGHT, asset: "simple/bubble_245x171.png", art: { x: 129, y: 170, w: 245, h: 171 }, text: { x: 146, y: 213, w: 212, h: 46 }, origin: "43% 100%" },
+  "s2-table": { ...LIGHT, asset: "bubble_230x98.png", art: { x: 136, y: 130, w: 230, h: 98 }, text: { x: 170, y: 141, w: 163, h: 46 }, origin: "50% 100%" },
+  "s2-dinner-main": { ...LIGHT, asset: "simple/bubble_215x150.png", art: { x: 157, y: 175, w: 215, h: 150 }, text: { x: 181, y: 209, w: 169, h: 46 }, origin: "43% 100%" },
+  "s2-dinner-small": { ...LIGHT, asset: "simple/bubble_106x73.png", art: { x: 46, y: 256, w: 106, h: 73 }, text: { x: 72, y: 271, w: 52, h: 23 }, origin: "23% 100%" },
 } satisfies Record<string, BubbleSpec>;
 
 export type BubblePreset = keyof typeof BUBBLES;
@@ -78,17 +105,35 @@ export const PILL = { 50: { x: 28, w: 345, h: 50 }, 65: { x: 29, w: 345, h: 65 }
 export type PillHeight = keyof typeof PILL;
 
 export const CAPTION: Rect = { x: 26, y: 655, w: 349, h: 81 };
-export type CaptionStyle = "silk-white" | "silk-black" | "jersey-center-624";
-export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; align: "left" | "center"; lineHeight: number; color: string }> = {
+export type CaptionStyle = "silk-white" | "silk-black" | "jersey-center-624" | "s2-narration" | "s2-chi" | "s2-question";
+export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; align: "left" | "center"; lineHeight: number; color: string; size?: number }> = {
   "silk-white": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#ffffff" },
   /** CHI scenes (9-1, 9-2, 12-0): black on the bright floor. */
   "silk-black": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#000000" },
   /** 3-2 / 3-3: Jersey 25, centred, just above the two pills. */
   "jersey-center-624": { box: { x: 27, y: 624, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#ffffff" },
+  /** 시안2 frame "7" (1): Jersey 25 24px, dark, centred under the illustration. */
+  "s2-narration": { box: { x: 27, y: 601, w: 349, h: 87 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#393638", size: 24 },
+  /** 시안2 CHI frame (9-1): Jersey 25 24px under the plane. */
+  "s2-chi": { box: { x: 80, y: 621, w: 242, h: 62 }, font: "jersey25", align: "center", lineHeight: 1.3, color: "#393638", size: 24 },
+  /** 시안2 3-3: the question above the two pills. */
+  "s2-question": { box: { x: 27, y: 567, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#393638" },
 };
 
 export const NEXT: Rect = { x: 269, y: 798, w: 102, h: 31 };
 export const COUNTER: Rect = { x: 34, y: 23, w: 60, h: 27 };
+
+/** Counter and NEXT>> per scene variant: 시안2 centres the counter at the bottom and draws both in purple. */
+export const CHROME = {
+  original: {
+    counter: { box: COUNTER, align: "left", color: "#ffffff" },
+    next: { box: NEXT, font: "silk", size: 24, color: "#ffffff" },
+  },
+  simple: {
+    counter: { box: { x: 0, y: 804, w: 402, h: 27 }, align: "center", color: "#785ce2" },
+    next: { box: { x: 269, y: 802, w: 96, h: 32 }, font: "jersey25", size: 32, color: "#785ce2" },
+  },
+} as const;
 
 /** "Ring" / "ring!" on frame 7-0 (Silkscreen Bold 20, #f9d782). */
 export const SFX = [

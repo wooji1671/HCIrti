@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { At } from "@/components/Stage";
 import type { Bubble, Choice } from "@/content/story";
-import { BUBBLES, CAPTION_STYLES, COUNTER, NEXT, PILL, SFX, type BubbleSpec, type CaptionStyle, type PillColor, type PillHeight } from "@/content/layout";
+import { BUBBLES, CAPTION_STYLES, CHROME, PILL, SFX, type BubbleSpec, type CaptionStyle, type PillColor, type PillHeight } from "@/content/layout";
 
 const FONT = { jersey20: "font-jersey20", jersey25: "font-jersey25" } as const;
 
@@ -49,31 +49,41 @@ export function Caption({ style = "silk-white", children }: { style?: CaptionSty
       x={c.box.x}
       y={c.box.y}
       w={c.box.w}
-      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} text-[18px] tracking-[-0.2px] whitespace-pre-wrap ${c.align === "center" ? "text-center" : ""}`}
-      style={{ lineHeight: c.lineHeight, color: c.color }}
+      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} tracking-[-0.2px] whitespace-pre-wrap ${c.align === "center" ? "text-center" : ""}`}
+      style={{ lineHeight: c.lineHeight, color: c.color, fontSize: c.size ?? 18 }}
     >
       {children}
     </At>
   );
 }
 
-/** "0/11" in the top-left corner. */
-export function Counter({ value, total }: { value: number; total: number }) {
+type Chrome = keyof typeof CHROME;
+
+/** "0/11": top-left in white (시나리오), bottom-centre in purple (시안2). */
+export function Counter({ value, total, chrome = "original" }: { value: number; total: number; chrome?: Chrome }) {
+  const c = CHROME[chrome].counter;
   return (
-    <At x={COUNTER.x} y={COUNTER.y} w={COUNTER.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap text-white">
+    <At
+      x={c.box.x}
+      y={c.box.y}
+      w={c.box.w}
+      className={`font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap ${c.align === "center" ? "text-center" : ""}`}
+      style={{ color: c.color }}
+    >
       {value}/{total}
     </At>
   );
 }
 
-export function NextButton({ onClick }: { onClick: () => void }) {
+export function NextButton({ onClick, chrome = "original" }: { onClick: () => void; chrome?: Chrome }) {
+  const n = CHROME[chrome].next;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label="Next"
-      className="font-silk absolute cursor-pointer text-left text-[24px] leading-none text-white active:translate-y-[2px]"
-      style={{ left: NEXT.x - 12, top: NEXT.y - 12, width: NEXT.w + 24, height: NEXT.h + 24, paddingLeft: 12, paddingTop: 12 }}
+      className={`${n.font === "silk" ? "font-silk" : "font-jersey25"} absolute cursor-pointer text-left leading-none active:translate-y-[2px]`}
+      style={{ left: n.box.x - 12, top: n.box.y - 12, width: n.box.w + 24, height: n.box.h + 24, paddingLeft: 12, paddingTop: 12, fontSize: n.size, color: n.color }}
     >
       NEXT&gt;&gt;
     </button>

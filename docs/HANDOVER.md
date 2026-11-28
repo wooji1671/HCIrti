@@ -156,7 +156,15 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - Vercel preview deployments may need a Vercel login (Deployment
   Protection); QR links work for everyone on production.
 
-## 5. Open questions for the owner
+## 5. Scene variant 2 (test, branch `claude/friendly-knuth-inptgb`)
+
+The owner wanted to try a simplified look for the play screens (Figma
+"시나리오_시안2") next to the original. Both ship in one build: `BG 1 / 2` at
+the top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`.
+See "Scene variant 2" in `docs/FIGMA_MAP.md`. Nothing on the server records
+which variant a player used.
+
+## 6. Open questions for the owner
 
 - Purple highlight phrases in the type descriptions exist only for TSVX
   (`highlights` in `src/content/types.ts`); the other 15 need marking in the
