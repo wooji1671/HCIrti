@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { START } from "@/content/layout";
+import { SCENE_VARIANTS, VARIANT_LABEL, parseVariant } from "@/content/variants";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
 import { login } from "@/lib/sync";
@@ -31,6 +32,13 @@ export default function StartPage() {
   useEffect(() => {
     void preloadGame();
   }, []);
+
+  // Test links: /?bg=1 (original scenes) or /?bg=2 (시안2, simplified scenes).
+  const setSceneVariant = g.setSceneVariant;
+  useEffect(() => {
+    const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
+    if (v) setSceneVariant(v);
+  }, [setSceneVariant]);
 
   async function onStart(e: React.FormEvent) {
     e.preventDefault();
@@ -109,6 +117,32 @@ export default function StartPage() {
             offline mode: progress is kept on this device only
           </At>
         )}
+
+        {/* Test switch: which scene art the story uses (Figma 시나리오 vs 시나리오_시안2). */}
+        <div
+          role="radiogroup"
+          aria-label="Background version"
+          className="font-silk absolute flex items-center gap-2 text-[14px] leading-none text-white"
+          style={{ left: 0, right: 0, top: 96, justifyContent: "center" }}
+        >
+          <span className="opacity-80">BG</span>
+          {SCENE_VARIANTS.map((v) => {
+            const on = g.sceneVariant === v;
+            return (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setSceneVariant(v)}
+                className="cursor-pointer border-2 border-white px-2 py-1 transition-colors"
+                style={{ background: on ? "#ffffff" : "transparent", color: on ? "#2a2238" : "#ffffff" }}
+              >
+                {VARIANT_LABEL[v]}
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="submit"

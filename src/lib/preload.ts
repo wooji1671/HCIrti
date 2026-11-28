@@ -7,11 +7,13 @@
  */
 import { BUBBLES } from "@/content/layout";
 import { SCENARIO } from "@/content/story";
+import { SCENE_VARIANTS, sceneUrl } from "@/content/variants";
 
 export function gameImageUrls(): string[] {
   const urls = new Set<string>();
   for (const s of SCENARIO) {
-    if (s.advance !== "loading") urls.add(`/scenes/${s.background}.png`);
+    // Both scene variants: the player can switch on the start screen.
+    if (s.advance !== "loading") for (const v of SCENE_VARIANTS) urls.add(sceneUrl(s, v));
   }
   for (const b of Object.values(BUBBLES)) {
     urls.add(`/ui/${b.asset}`);

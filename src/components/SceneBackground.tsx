@@ -6,6 +6,7 @@ import { FRAME } from "@/content/layout";
 
 /**
  * Full-frame scene art (402×874) with a short cross-fade whenever it changes.
+ * `name` is the image URL (see sceneUrl in content/variants.ts).
  */
 export function SceneBackground({ name }: { name: string }) {
   const [current, setCurrent] = useState(name);
@@ -48,7 +49,7 @@ function Layer({ name, fadeIn = false }: { name: string; fadeIn?: boolean }) {
         top: -BLEED,
         width: FRAME.w + 2 * BLEED,
         height: FRAME.h + 2 * BLEED,
-        backgroundImage: `url(/scenes/${name}.png)`,
+        backgroundImage: `url(${name})`,
         backgroundSize: `${FRAME.w + 2 * BLEED}px ${FRAME.h + 2 * BLEED}px`,
         backgroundPosition: "0 0",
         opacity: shown ? 1 : 0,

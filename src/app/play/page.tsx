@@ -7,6 +7,7 @@ import { SceneBackground } from "@/components/SceneBackground";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
 import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
+import { parseVariant, sceneUrl } from "@/content/variants";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -42,6 +43,13 @@ export default function PlayPage() {
   if (wash && wash !== washColor) setWashColor(wash);
   if (wash && screen && washedId !== screen.id) setWashedId(screen.id);
   const afterWash = !wash && !!screen && washedId !== null && nextScreenId(washedId) === screen.id;
+
+  // Test links: /play?bg=1 or /play?bg=2 switch the scene art mid-game.
+  const setSceneVariant = g.setSceneVariant;
+  useEffect(() => {
+    const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
+    if (v) setSceneVariant(v);
+  }, [setSceneVariant]);
 
   // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
   const hydrated = useHydrated();
@@ -160,7 +168,7 @@ export default function PlayPage() {
 
   return (
     <Stage background="#2a2238">
-      <SceneBackground name={screen.background} />
+      <SceneBackground name={sceneUrl(screen, g.sceneVariant)} />
       <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />
 
       {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
