@@ -17,3 +17,13 @@ describe("character avatars", () => {
     }
   });
 });
+
+describe("type descriptions", () => {
+  it("every type has emphasised phrases, each found exactly once in its description", () => {
+    for (const code of TYPE_CODES) {
+      const t = TYPES[code];
+      expect(t.highlights.length, code).toBeGreaterThan(0);
+      for (const phrase of t.highlights) expect(t.description.split(phrase).length - 1, `${code}: ${phrase}`).toBe(1);
+    }
+  });
+});

@@ -190,6 +190,29 @@ export function PixelButton({
   );
 }
 
+/**
+ * Text with some phrases emphasised (a type description and its `highlights`).
+ * `style` is how the emphasis looks: the result screen colours the phrases,
+ * the collection's type panel marks them.
+ */
+export function Highlighted({ text, phrases, style, className }: { text: string; phrases: readonly string[]; style?: React.CSSProperties; className?: string }) {
+  if (phrases.length === 0) return <>{text}</>;
+  const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
+  return (
+    <>
+      {text.split(pattern).map((part, i) =>
+        phrases.includes(part) ? (
+          <mark key={i} className={className} style={{ background: "none", color: "inherit", ...style }}>
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** Top-left back arrow: "<<" in Silkscreen, the mirror of the story's NEXT>> button; 44px tap target. */
 export function BackArrow({ x = 8, y = 20, color = "#1e1e1e", label, onClick }: { x?: number; y?: number; color?: string; label: string; onClick: () => void }) {
   return (

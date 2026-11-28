@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { AXIS_COLORS, AXIS_EMPTY, RESULT } from "@/content/layout";
 import { lastChoiceId } from "@/content/story";
-import { Tinted } from "@/components/pixel-ui";
+import { Highlighted, Tinted } from "@/components/pixel-ui";
 import { TYPES, TYPE_CODES, type TypeCode, type TypeDef } from "@/content/types";
 import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
@@ -105,7 +105,7 @@ export default function ResultPage() {
 
       <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} centerY={R.introCenterY} priority />
       <EndsAt slide={false} right={R.description.x + R.description.w} centerY={R.introCenterY} x={R.description.x} w={R.description.w} h={R.description.h} className="font-jersey25 text-ink text-[24px] leading-[1.5] tracking-[-0.26px] whitespace-pre-line">
-        <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
+        <Highlighted text={type.description} phrases={type.highlights} style={{ color: type.accent.deep }} />
       </EndsAt>
 
       {axes.map((a, i) => (
@@ -243,25 +243,6 @@ function ComplementPair({ type }: { type: TypeDef }) {
       <At x={P.avatar.x} y={top + h + P.codeGap} w={P.avatar.w} h={P.code.h} className="font-press text-center text-[22px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
         {type.code}
       </At>
-    </>
-  );
-}
-
-/** Description with the Figma-highlighted phrases in the type's colour. */
-function Highlighted({ text, phrases, color }: { text: string; phrases: readonly string[]; color: string }) {
-  if (phrases.length === 0) return <>{text}</>;
-  const pattern = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
-  return (
-    <>
-      {text.split(pattern).map((part, i) =>
-        phrases.includes(part) ? (
-          <span key={i} style={{ color }}>
-            {part}
-          </span>
-        ) : (
-          <span key={i}>{part}</span>
-        ),
-      )}
     </>
   );
 }

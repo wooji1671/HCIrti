@@ -144,7 +144,15 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   time. Choosing a type filter shows that type's code, name and description
   in a panel under the filters (`TypeInfo`, text 20px or larger at the
   owner's request; the cards start below its measured height); "All" or a
-  second tap hides it. Tests: `collection-search.cjs`,
+  second tap hides it. The code is nudged 0.125em down so it shares the
+  name's base line (Press Start and Jersey 25 sit differently). Key phrases
+  are marked like a highlighter (dark text on a white wash).
+- **Emphasised phrases**: `highlights` in `src/content/types.ts` holds, for
+  all 16 types, the words set in bold in the Figma "캐릭터" section (texts
+  `88:18104`, `104:4913`; re-read them if the owner edits the bold). Shared
+  `<Highlighted>` in `pixel-ui.tsx`: the result screen colours them in the
+  type's deep colour, the collection panel marks them. A test checks each
+  phrase occurs exactly once in its description. Tests: `collection-search.cjs`,
   `collection-type-info.cjs` (offline).
 - Scanner: rear camera via getUserMedia; BarcodeDetector where it works,
   jsQR (dependency) otherwise (iPhone); "choose a photo" fallback. A scanned
@@ -252,9 +260,6 @@ Asked on 2026-11-28, no answer yet:
 
 Older:
 
-- Purple highlight phrases in the type descriptions exist only for TSVX
-  (`highlights` in `src/content/types.ts`); the other 15 need marking in the
-  Figma 캐릭터 section.
 - Whether the complement code under the complementary avatar should be the
   player's colour (currently the complement's).
 - Card: English type name used instead of the mock's Korean one.

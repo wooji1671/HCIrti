@@ -16,8 +16,9 @@ export interface TypeDef {
   accent: Accent;
   name: string;
   description: string;
-  /** Phrases of `description` drawn in purple on the result screen (Figma
-   *  15-Result colours the words that explain the type's poles). The
+  /** Phrases of `description` that are emphasised: the words set in bold in
+   *  the Figma "캐릭터" section (texts `88:18104`, `104:4913`). The result
+   *  screen colours them, the collection's type panel marks them. The
    *  description may hold "\n" where the Figma text breaks lines. */
   highlights: readonly string[];
   /** Cut-out character under /public/avatars (transparent PNG from the sheet). */
@@ -59,22 +60,22 @@ const t = (code: TypeCode, name: string, description: string, highlights: readon
 });
 
 export const TYPES: Record<TypeCode, TypeDef> = {
-  TSVN: t("TSVN", "Precision Engineer", "An HCI researcher who pushes existing technologies further and proves their improvements through experiments."),
+  TSVN: t("TSVN", "Precision Engineer", "An HCI researcher who pushes existing technologies further and proves their improvements through experiments.", ["further", "proves their improvements"]),
   TSVX: t("TSVX", "Tech Integrator", "An HCI researcher \nwho brings technologies from other fields \ninto new systems and proves their performance with metrics.", ["brings technologies from other fields", "proves"]),
-  TSIN: t("TSIN", "Technology Craftsman", "An HCI researcher who carefully shapes technology around human needs, guided by a deep understanding of HCI values."),
-  TSIX: t("TSIX", "Crossover Maker", "An HCI researcher who combines ideas from different fields to create new tools and explore their value."),
-  TQVN: t("TQVN", "Theory Examiner", "An HCI researcher who revisits established theories through experiments and challenges the community with the findings."),
-  TQVX: t("TQVX", "Tech Detective", "An HCI researcher who uses theories from other fields to investigate how emerging technologies affect our lives."),
-  TQIN: t("TQIN", "Object Experimenter", "An HCI researcher who creates unusual prototypes to make the HCI community think beyond the familiar."),
-  TQIX: t("TQIX", "Boundary-Breaking Artist", "An HCI researcher who uses experimental technology to raise questions beyond HCI."),
-  PSVN: t("PSVN", "Usability Fixer", "An HCI researcher who identifies user pain points and proves improvements through rigorous experiments."),
-  PSVX: t("PSVX", "Evidence Advocate", "An HCI researcher who starts with people's needs and creates evidence-based solutions that benefit other fields."),
-  PSIN: t("PSIN", "Story Collector", "An HCI researcher who uncovers people's needs through interviews and fieldwork and translates them into thoughtful designs."),
-  PSIX: t("PSIX", "Field Collaborator", "An HCI researcher who enters other fields and works with people to create solutions together."),
-  PQVN: t("PQVN", "Big-Picture Analyst", "An HCI researcher who analyzes people across HCI papers to uncover overlooked gaps in the community."),
-  PQVX: t("PQVX", "Social Diagnostician", "An HCI researcher who collaborates with other disciplines to examine how technology changes people's lives."),
-  PQIN: t("PQIN", "Future Thinker", "An HCI researcher who imagines the future of people and technology through speculative design and challenges the HCI community."),
-  PQIX: t("PQIX", "Social Critic", "An HCI researcher who challenges what we take for granted about technology through conversations with other disciplines."),
+  TSIN: t("TSIN", "Technology Craftsman", "An HCI researcher who carefully shapes technology around human needs, guided by a deep understanding of HCI values.", ["technology around human needs", "deep understanding"]),
+  TSIX: t("TSIX", "Crossover Maker", "An HCI researcher who combines ideas from different fields to create new tools and explore their value.", ["combines ideas", "create"]),
+  TQVN: t("TQVN", "Theory Examiner", "An HCI researcher who revisits established theories through experiments and challenges the community with the findings.", ["revisits", "challenges the community"]),
+  TQVX: t("TQVX", "Tech Detective", "An HCI researcher who uses theories from other fields to investigate how emerging technologies affect our lives.", ["theories from other fields to investigate"]),
+  TQIN: t("TQIN", "Object Experimenter", "An HCI researcher who creates unusual prototypes to make the HCI community think beyond the familiar.", ["unusual prototypes", "beyond the familiar"]),
+  TQIX: t("TQIX", "Boundary-Breaking Artist", "An HCI researcher who uses experimental technology to raise questions beyond HCI.", ["experimental", "raise questions beyond HCI"]),
+  PSVN: t("PSVN", "Usability Fixer", "An HCI researcher who identifies user pain points and proves improvements through rigorous experiments.", ["identifies", "proves improvements"]),
+  PSVX: t("PSVX", "Evidence Advocate", "An HCI researcher who starts with people's needs and creates evidence-based solutions that benefit other fields.", ["people's needs", "evidence-based solutions"]),
+  PSIN: t("PSIN", "Story Collector", "An HCI researcher who uncovers people's needs through interviews and fieldwork and translates them into thoughtful designs.", ["uncovers", "thoughtful designs"]),
+  PSIX: t("PSIX", "Field Collaborator", "An HCI researcher who enters other fields and works with people to create solutions together.", ["create solutions together"]),
+  PQVN: t("PQVN", "Big-Picture Analyst", "An HCI researcher who analyzes people across HCI papers to uncover overlooked gaps in the community.", ["uncover overlooked gaps"]),
+  PQVX: t("PQVX", "Social Diagnostician", "An HCI researcher who collaborates with other disciplines to examine how technology changes people's lives.", ["collaborates", "technology changes"]),
+  PQIN: t("PQIN", "Future Thinker", "An HCI researcher who imagines the future of people and technology through speculative design and challenges the HCI community.", ["imagines the future", "challenges"]),
+  PQIX: t("PQIX", "Social Critic", "An HCI researcher who challenges what we take for granted about technology through conversations with other disciplines.", ["challenges what we take for granted", "conversations"]),
 };
 
 export const TYPE_CODES = Object.keys(TYPES) as TypeCode[];

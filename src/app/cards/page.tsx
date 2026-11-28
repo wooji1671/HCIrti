@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CARD_SIZE, MyCard } from "@/components/MyCard";
-import { BackArrow, PixelButton, Tinted } from "@/components/pixel-ui";
+import { BackArrow, Highlighted, PixelButton, Tinted } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardLink, cardRefKey, cardRefPath, matchesSearch } from "@/content/card";
 import { COLLECTION, MYCARD } from "@/content/layout";
@@ -173,14 +173,22 @@ function TypeInfo({ type, onHeight }: { type: TypeDef; onHeight: (h: number) => 
       className="pixel-chip absolute"
       style={{ left: C.info.x, top: C.top, width: C.info.w, padding: "12px 16px 14px", background: type.accent.soft }}
     >
+      {/* Press Start's glyphs stop 0.125em above where Jersey 25's letters sit, so the code is nudged down to share the name's base line. */}
       <p className="flex flex-wrap items-baseline gap-x-[10px]">
-        <span className="font-press text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
+        <span className="font-press relative top-[0.125em] text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
           {type.code}
         </span>
         <span className="font-jersey25 text-ink text-[22px] leading-[1.4] tracking-[-0.24px]">{type.name}</span>
       </p>
-      {/* Descriptions may carry line breaks made for the result screen's narrow column. */}
-      <p className="font-jersey25 text-ink-soft mt-[2px] text-[20px] leading-[1.35] tracking-[-0.22px]">{type.description.replace(/\s*\n\s*/g, " ")}</p>
+      {/* Descriptions may carry line breaks made for the result screen's narrow column.
+          The key phrases (bold in the Figma 캐릭터 section) are marked like a highlighter. */}
+      <p className="font-jersey25 text-ink-soft mt-[2px] text-[20px] leading-[1.45] tracking-[-0.22px]">
+        <Highlighted
+          text={type.description.replace(/\s*\n\s*/g, " ")}
+          phrases={type.highlights}
+          style={{ color: "#1e1e1e", background: "rgba(255,255,255,0.62)", padding: "1px 3px", margin: "0 -1px", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}
+        />
+      </p>
     </div>
   );
 }
