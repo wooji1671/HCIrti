@@ -1,7 +1,15 @@
 # Handover — HCIrti (for the next agent)
 
-Written 2026-11-27 at commit `c33def7` on branch `claude/focused-brown-nnkqft`.
+Updated 2026-11-28 at commit `c52f552` on branch `claude/friendly-knuth-inptgb`
+(first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
+
+**Branches.** `claude/focused-brown-nnkqft` is the stable game (everything up
+to `bb6e734`). `claude/friendly-knuth-inptgb` branched from it and adds, in
+order: the scene-variant test (§5), the enlarged 15-Result frame (§2, "Result
+screen"), and the phone fill layout (§5). New work goes on
+`claude/friendly-knuth-inptgb` unless the owner says otherwise; nothing has
+been merged back into `focused-brown` or `main`.
 
 ## 1. Where things stand
 
@@ -15,7 +23,9 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/card`   | 16-card setting (402×1131)           | done   |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
-The shareable card is built (§4). Next work comes from the owner.
+The shareable card is built (§4). The play screens exist in two looks (BG 1 /
+BG 2, §5) and fill the phone's screen (§5). Pending decisions are in §6; next
+work comes from the owner.
 
 ## 2. Things that are easy to get wrong
 
@@ -84,11 +94,12 @@ The shareable card is built (§4). Next work comes from the owner.
   a new migration file; the owner runs it by hand in the SQL editor — tell
   them exactly which file. `get_type_stats` feeds the result stats;
   `save_result` writes `accounts.type_code`.
-- **Vercel**: preview deploys from this branch at
+- **Vercel**: every branch gets a preview deploy, e.g.
   `https://hcirti-git-claude-focused-brown-nnkqft-eunchae-s-projects.vercel.app`
-  (env vars are per-environment; Preview has them). `main` is still the empty
+  and `…-git-claude-friendly-knuth-inptgb-…` (env vars are per-environment;
+  Preview has them — not verified for the new branch). `main` is still the empty
   README — merging to `main` = production launch, only when the owner asks.
-- **Git**: commit on `claude/focused-brown-nnkqft`, push there; identity
+- **Git**: commit on `claude/friendly-knuth-inptgb`, push there; identity
   `wooji1671 <wooji1671@users.noreply.github.com>`. Run
   `pnpm typecheck && pnpm lint && pnpm test` first. Never put a model name in
   commits or code.
@@ -157,13 +168,34 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - Vercel preview deployments may need a Vercel login (Deployment
   Protection); QR links work for everyone on production.
 
-## 5. Scene variant 2 (test, branch `claude/friendly-knuth-inptgb`)
+## 5. Scene variant 2 and the phone fill layout (branch `claude/friendly-knuth-inptgb`)
 
-The owner wanted to try a simplified look for the play screens (Figma
-"시나리오_시안2") next to the original. Both ship in one build: `BG 1 / 2` at
-the top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`.
-See "Scene variant 2" in `docs/FIGMA_MAP.md`. Nothing on the server records
-which variant a player used.
+**Two looks for the play screens (1 … 13-2).** The owner wanted to test the
+simplified Figma section "시나리오_시안2" (`143:68021`; rebuilt once, it was
+`141:150`) against the original. Both ship in one build: `BG 1 / 2` at the
+top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`; it is a
+device setting (`sceneVariant` in the store, kept across accounts). Story,
+choices, scoring, animations, fades, washes and timings are shared; the
+start, loading, result and card screens are the same in both.
+
+- Code: `src/content/variants.ts` (`SIMPLE_SCREENS`: scene, bubbles, caption
+  style, pill y's, `noCounter` per screen id; `forVariant()`, `sceneUrl()`),
+  `CHROME` (counter / NEXT style per variant), `s2-*` bubble presets and
+  caption styles in `src/content/layout.ts`. Test: `variants.test.ts`
+  (every play screen mapped, files exist, ids/choices untouched).
+- Art: `public/scenes/simple/*.png` (12 scenes, composed at 2× from the
+  frames' layer exports on #FEF4FF) and `public/ui/simple/` (new call / dinner
+  / poster bubble exports, light desk bubble SVG). How they were made is in
+  `docs/FIGMA_MAP.md` → "Scene variant 2".
+- 시안2 differs from 시나리오 beyond the art: dark text, purple Silkscreen
+  counter top-left (27, 37) — moved there by the owner on 11-28, it was
+  bottom-centre — hidden on screen 1 and the CHI arrival, purple Jersey 25
+  NEXT>>, 4-option choices at 557/616/675/734, and four copy changes (8-2,
+  9-1, 11-2, 12-2, listed in FIGMA_MAP). Screens with no 시안2 frame use their
+  chapter's illustration and the frame-"22" narration style.
+- Screenshots of every play screen in both looks:
+  `node scripts/e2e/variants.cjs [outDir]` (402×874, offline, injects the
+  store). Nothing on the server records which look a player used (§6).
 
 **Phones: no bars beside the game** (`<Stage fill>` on `/` and `/play`). On a
 portrait screen the 402-wide frame takes the full width and the stage is as
@@ -177,14 +209,48 @@ screen the scene moves up with the text (cropping the ceiling), as far as the
 topmost bubble on that scene image allows (one value per image, so nothing
 jumps); captions and choices also give back the extra room the frames leave
 below them (`textBottoms()`). The desk scenes (chapters 4–8) are too tall to
-avoid all overlap on ~700px-tall screens. 시안2 shrinks illustration + bubbles
-to fit between the counter and the choices on a pink page. The owner rejected two
-other approaches: mirrored copies of the scene in the margins (duplicated
-characters) and the browser Fullscreen API (they want the browser bars kept;
-iPhone Safari does not support it anyway).
+avoid all overlap on ~700px-tall screens (choices/captions touch the lower
+desk; see §6). 시안2 shrinks illustration + bubbles to fit between the counter
+and the choices on a pink page (bubble text gets small on very short phones).
+The start screen keeps its blurred room full-screen and fits the logo …
+START in the middle. `fitScale()` (NEAR_FIT) still lets the other 874-tall
+pages fill screens within 4 % of the frame's shape.
+
+The owner rejected two other approaches — do not bring them back:
+mirrored copies of the scene in the margins (duplicated characters on wide
+screens) and the browser Fullscreen API (they want the browser bars kept; it
+hid the address bar on Android; iPhone Safari does not support it anyway).
+What they asked for, in their words: the game should grow to fill whatever
+the browser bars leave, on every phone, like full screen.
+
+To check the fill layout at the owner's phone (iPhone Safari with bars ≈
+393×698 CSS px), run `scripts/e2e/variants.cjs` with the viewport changed to
+393×698 (`isMobile: true`), and play through with real taps at that size —
+the scene layer must never cover the choices (it once did: `pointer-events`).
 
 
 ## 6. Open questions for the owner
+
+Asked on 2026-11-28, no answer yet:
+
+- **Desk scenes on short phones** (chapters 4–8, BG 1): choices and captions
+  still overlap the bottom of the desk on ~700px-tall screens. Offered:
+  (1) smaller desk thought bubbles so the scene can move up further, or
+  (2) the designer moves the desk art up. Waiting for their pick.
+- **"0 PEOPLE" colour** on the result stats line: the frame paints it fixed
+  #8f5ffd; the code uses the player's type colour (`accent.deep`) like every
+  other accent. Explained the difference; they have not chosen yet.
+- **시안2 copy**: four lines differ from 시나리오 (8-2, 9-1, 11-2, 12-2); BG 2
+  uses the 시안2 text. Confirm that is intended.
+- **Recording the variant**: if the test results should be compared per
+  look, a new migration has to store `sceneVariant` with the result (the
+  owner runs it in the SQL editor). Offered, not requested.
+- **7-0 "Ring ring!"** is yellow (#f9d782) and hard to read on BG 2's pink;
+  no 시안2 frame for it.
+- The 15-Result frame's complement description is TSVX's own text (a sample
+  in Figma); the code shows the real complement's description.
+
+Older:
 
 - Purple highlight phrases in the type descriptions exist only for TSVX
   (`highlights` in `src/content/types.ts`); the other 15 need marking in the

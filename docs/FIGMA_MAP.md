@@ -52,20 +52,20 @@ player picks it on the start screen (`BG 1 / 2`) or with `?bg=2` on `/` or
 `/play`; it is a device setting (`sceneVariant` in the store). The result and
 later screens are the same in both.
 
-| 시안2 frame | Node | Screens | Scene (`public/scenes/simple/`) |
+| 시안2 frame (node ids of the rebuilt section) | Node | Screens | Scene (`public/scenes/simple/`) |
 | --- | --- | --- | --- |
 | "22" | `143:34102` | 1, 3-0 | `walk` (image 50) |
-| "8" | `141:166` | 2-1a … 2-2 | `colleague` (image 53) |
-| "9" | `141:4392` | 3-1 … 3-3 | `juniors` (image 54) |
-| 3/11 | `141:14626` | 4-1, 4-2, 6-0a, 8-3 | `desk_happy` |
-| 4/11, 7/11 | `141:16392`, `141:11913` | 5-x, 7-0, 8-1, 8-2 | `desk_thinking` (same image) |
-| 5/11 | `141:18156` | 6-1, 6-2 | `desk_frustrated` |
-| 6/11 | `141:8117` | 7-1 … 7-3 | `desk_call` (+ pixel call bubble, `ui/simple/bubble_call_190x265.png`) |
-| CHI | `141:19920` | 9-1, 9-2, 10-0 | `flight` (cloud tile + plane) |
-| 8/11 | `141:22586` | 10-1, 10-2 | `posters` |
-| 9/11 | `141:19925` | 11-1, 11-2, 12-0a | `poster2` |
-| 10/11 | `141:26196` | 12-0b … 12-2 | `reception` (images 116–118) |
-| 11/11 | `141:30159` | 13-x | `group` |
+| "23" | `143:34117` | 2-1a … 2-2 | `colleague` (image 53) |
+| "24" | `143:38343` | 3-1 … 3-3 | `juniors` (image 54) |
+| 3/11 | `143:48577` | 4-1, 4-2, 6-0a, 8-3 | `desk_happy` |
+| 4/11, 7/11 | `143:50343`, `143:45864` | 5-x, 7-0, 8-1, 8-2 | `desk_thinking` (same image) |
+| 5/11 | `143:52107` | 6-1, 6-2 | `desk_frustrated` |
+| 6/11 | `143:42068` | 7-1 … 7-3 | `desk_call` (+ pixel call bubble, `ui/simple/bubble_call_190x265.png`) |
+| CHI | `143:53871` | 9-1, 9-2, 10-0 | `flight` (cloud tile + plane) |
+| 8/11 | `143:56537` | 10-1, 10-2 | `posters` |
+| 9/11 | `143:53876` | 11-1, 11-2, 12-0a | `poster2` |
+| 10/11 | `143:60147` | 12-0b … 12-2 | `reception` (images 116–118) |
+| 11/11 | `143:64110` | 13-x | `group` |
 
 Scenes are pre-composed at 2× (804×1748) from the 2× layer exports, clipped to
 the frame; layers that overlap (plane over clouds, the reception groups) are
@@ -76,7 +76,7 @@ at 632/715, as in the frames. Copy that differs in 시안2 is used there: 8-2
 "Ugh, life's tough for everyone…", 9-1 "Heading to CHI 2027 in Pittsburgh!!",
 11-2 "Though I'm still a bit skeptical…", 12-2 "So many people here, who do I
 chat with first?". Screens with no 시안2 frame (captions, beats) reuse their
-chapter's illustration and the frame-"7" narration style (Jersey 25 24px
+chapter's illustration and the frame-"22" narration style (Jersey 25 24px
 #393638, centred at y601). The 시안2 start frame is not used (the start screen
 is shared).
 
