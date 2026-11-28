@@ -181,13 +181,15 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   on the server (`collect_card`, `get_collection`) so it follows the account.
   Both card migrations are applied on the owner's project (verified: no
   duplicates, own card never collected, edits show in others' collections).
-- `/c` opened for a card that is already in my collection (from `/cards`)
-  shows just the card and the two navigation buttons, moved up 46px: no
-  "nice to meet you" heading and no "in my collection ✓" (owner's request).
-  The greeting and that confirmation still show right after a scan and after
-  pressing "add to my collection" (`added`), and for visitors.
-- `/c`: signed-in viewers get "add to my collection"; "what's my HCIrti
-  type?" opens `/result` if this device has a finished game, else `/`.
+- `/c` (owner's decisions, 2026-11-28): opening a card saves it — there is
+  no "add to my collection" button and no "nice to meet you" heading. A
+  signed-in player who opens a card they do not have (in-app scanner, phone
+  camera or a link) gets it collected and sees one line above the card,
+  "saved to my collection ✓". A card opened from `/cards` shows just the
+  card, moved up 46px. Own card: "this is your card" (never collected).
+  Buttons: "my card collection" + "back to result"; a visitor who has not
+  played on the device sees only "what's my HCIrti type?" (→ `/`).
+  Test: `shared-card.cjs` (offline).
 - Pages that read the URL do it in an effect: on in-app navigation Next 16
   updates `window.location` only after the new page's first render.
 - Next 16 (cacheComponents) keeps visited pages alive and hidden (React

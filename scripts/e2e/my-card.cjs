@@ -60,7 +60,7 @@ const CASES = [
     const other = await (await browser.newContext({ ...devices['Pixel 7'] })).newPage();
     await other.goto(link || stored, { waitUntil: 'networkidle' }); await other.waitForTimeout(1500);
     const body = await other.locator('body').innerText();
-    check(`${k.code}: link opens the card elsewhere`, body.includes(k.code) && body.includes(k.about.slice(0, 12)) && body.toLowerCase().includes('nice to meet you'), body.replace(/\s+/g, ' ').slice(0, 90));
+    check(`${k.code}: link opens the card elsewhere`, body.includes(k.code) && body.includes(k.about.slice(0, 12)), body.replace(/\s+/g, ' ').slice(0, 90));
     if (i === 0) await other.screenshot({ path: 'scripts/e2e/out/card/shared-TSVX.png', fullPage: true });
     await other.context().close();
 

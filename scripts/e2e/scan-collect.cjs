@@ -60,7 +60,7 @@ with open('${OUT}/a-qr.y4m','wb') as o:
   await b.page.waitForTimeout(1500);
   const bText = (await b.page.locator('body').innerText()).replace(/\s+/g, ' ');
   check('camera scan opens A\'s card', b.page.url().includes(a.link.split('/c?')[1]) && bText.includes('Alice Kim') && bText.includes('TSVX'), b.page.url());
-  check('…says it was added', bText.includes("Added Alice Kim's card to your collection!") && /in my collection/i.test(bText), bText.slice(0, 120));
+  check('…says it was saved, with no "add" button', /saved to my collection/i.test(bText) && !/add to my collection|nice to meet you/i.test(bText), bText.slice(0, 120));
   await b.page.screenshot({ path: `${OUT}/b-after-scan.png`, fullPage: true });
   await b.page.getByRole('button', { name: /my card collection/i }).click(); await b.page.waitForURL('**/cards'); await b.page.waitForTimeout(1500);
   const list = (await b.page.locator('body').innerText()).replace(/\s+/g, ' ');
@@ -89,9 +89,9 @@ f=Image.new('L',(480,480),255); f.paste(q,(90,90)); f.save('${OUT}/c-photo.png')
   await c.page.setInputFiles('input[aria-label="QR photo"]', `${OUT}/a-photo.png`);
   await c.page.waitForURL('**/c?**', { timeout: 15000 }).catch(() => {});
   await c.page.waitForTimeout(1500);
-  check('photo scan opens and collects A\'s card', (await c.page.locator('body').innerText()).includes("Added Alice Kim's card"), c.page.url());
-  await c.page.getByRole('button', { name: /what's my hcirti type/i }).click(); await c.page.waitForTimeout(1500);
-  check("player's 'what's my type?' → their result", c.page.url().endsWith('/result'), c.page.url());
+  check('photo scan opens and collects A\'s card', /saved to my collection/i.test(await c.page.locator('body').innerText()), c.page.url());
+  await c.page.getByRole('button', { name: /back to result/i }).click(); await c.page.waitForTimeout(1500);
+  check("player's 'back to result' → their result", c.page.url().endsWith('/result'), c.page.url());
 
   // server copy: C on a fresh device sees A in the collection (needs the collections migration)
   const fresh = await (await browser.newContext({ ...devices['iPhone 14'] })).newPage();
