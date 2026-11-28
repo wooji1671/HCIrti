@@ -43,3 +43,6 @@ next-env.d.ts
 # supabase local
 supabase/.temp
 supabase/.branches
+
+# Figma exports while building scene variants (scratch)
+/scratch_v2/
