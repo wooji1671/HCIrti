@@ -43,6 +43,8 @@ interface GameState {
   /** Add or refresh collected cards (by key), keeping newest first. */
   addCollected: (cards: CollectedCard[]) => void;
   setSceneVariant: (v: SceneVariant) => void;
+  /** Test shortcut (content/demo.ts): a finished game on this device only, with a ready-made collection. */
+  loadDemo: (demo: { name: string; currentSceneId: string; answers: Answers; typeCode: string; collected: CollectedCard[] }) => void;
   signOut: () => void;
 }
 
@@ -91,6 +93,8 @@ export const useGame = create<GameState>()(
           return { collected: [...byKey.values()].sort((a, b) => b.at - a.at) };
         }),
       setSceneVariant: (sceneVariant) => set({ sceneVariant }),
+      // No account and no token: nothing of the test player reaches the server.
+      loadDemo: (demo) => set({ ...demo, accountId: null, token: null, startedAt: Date.now(), card: EMPTY_CARD, cardLink: null }),
       // The scene variant is a device setting, kept across accounts.
       signOut: () => set({ ...initial }),
     }),

@@ -122,6 +122,17 @@ with the file tool, not just paths.
 Test accounts on Supabase start with `Type `, `E2E `, `Flow `, `Chk `,
 `Dbg `, `Fresh `, `(Name)` — delete before launch so stats start at 0.
 
+**Test shortcut (owner's request):** five quick taps (≤ 1 s apart) on START
+while it is inactive (name or password missing) open `/result` as if the
+game had been played — type TSVX, player "Tester" (or the typed name) — with
+eight made-up cards already in the collection (`src/content/demo.ts`,
+`loadDemo` in the store). The test player has no account or token, so nothing
+is saved to the server and the stats are untouched; the player's own card is
+not made, so the card flow can be tested from the result. START is
+`aria-disabled` rather than `disabled` so it can count those taps. It is in
+every build, production included; remove it before launch if the owner wants.
+Test: `scripts/e2e/demo-shortcut.cjs`.
+
 ## 4. Cards, QR codes and the collection (done)
 
 Routes: `/card` (settings) → "create my card" → `/card/mine` (my card hub:

@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
+import { DEMO_NAME, DEMO_TAPS, DEMO_TAP_GAP_MS, DEMO_TYPE, answersFor, demoCollection } from "@/content/demo";
 import { START } from "@/content/layout";
+import { lastChoiceId } from "@/content/story";
 import { SCENE_VARIANTS, VARIANT_LABEL, parseVariant } from "@/content/variants";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
@@ -39,6 +41,19 @@ export default function StartPage() {
     const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
     if (v) setSceneVariant(v);
   }, [setSceneVariant]);
+
+  // Test shortcut: five quick taps on START while it is inactive (name or
+  // password missing) open the result as if the game had been played, with
+  // cards already in the collection. Local only; see content/demo.ts.
+  const taps = useRef({ n: 0, at: 0 });
+  function onInactiveTap() {
+    const now = Date.now();
+    taps.current = { n: now - taps.current.at <= DEMO_TAP_GAP_MS ? taps.current.n + 1 : 1, at: now };
+    if (taps.current.n < DEMO_TAPS) return;
+    taps.current = { n: 0, at: 0 };
+    g.loadDemo({ name: name.trim() || DEMO_NAME, currentSceneId: lastChoiceId(), answers: answersFor(DEMO_TYPE), typeCode: DEMO_TYPE, collected: demoCollection() });
+    router.push("/result");
+  }
 
   async function onStart(e: React.FormEvent) {
     e.preventDefault();
@@ -144,10 +159,12 @@ export default function StartPage() {
           })}
         </div>
 
+        {/* Not `disabled` when inactive: it still has to count taps for the test shortcut. */}
         <button
           type="submit"
-          disabled={!ready}
-          className="font-silk absolute cursor-pointer text-[32px] leading-none text-white transition-opacity disabled:cursor-default disabled:opacity-40"
+          aria-disabled={!ready}
+          onClick={ready || busy ? undefined : onInactiveTap}
+          className={`font-silk absolute text-[32px] leading-none text-white transition-opacity ${ready ? "cursor-pointer" : "cursor-default opacity-40"}`}
           style={{ left: START.start.x - 10, top: START.start.y - 10, padding: 10 }}
         >
           {busy ? "..." : "START"}
