@@ -3,24 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { SceneBackground } from "@/components/SceneBackground";
+import { Scene } from "@/components/Scene";
 import { Stage } from "@/components/Stage";
-import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
-import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
-import { forVariant, parseVariant, sceneUrl, showsCounter } from "@/content/variants";
+import { Caption, Counter, NextButton, Pills, SpeechBubble } from "@/components/pixel-ui";
+import { DIP, SPRITES, STAGE_EDGE } from "@/content/layout";
+import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
-/** Dip-to-black halves: `exit: "fade"` darkens over FADE_MS, `enter: "fade"` clears over FADE_MS. */
+/** The dip between chapters (the "(transition)" frames): `exit: "fade"` covers the scene over FADE_MS, `enter: "fade"` clears over FADE_MS. */
 const FADE_MS = 500;
-/** How long the screen stays black between the two halves (reads as time passing). */
+/** How long the screen stays covered between the two halves (reads as time passing). */
 const HOLD_MS = 450;
-/** Wash (screen.wash): the screen floods with colour fast, holds while the scene
- *  cross-fades underneath (SceneBackground takes 450 ms), then clears. */
-const WASH_IN_MS = 200;
-const WASH_HOLD_MS = 300;
-const WASH_OUT_MS = 370;
+/** The overlays reach this far past the frame, over the scene beside it. */
+const OUTSIDE = 4000;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -35,34 +32,23 @@ export default function PlayPage() {
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
   }, []);
-  // Keep the last wash colour so the overlay can fade out in it after the screen changes,
-  // and remember which screen washed so the next one delays its entrances until it clears.
-  const [washColor, setWashColor] = useState<string | null>(null);
-  const [washedId, setWashedId] = useState<string | null>(null);
-  const wash = screen && screen.advance !== "loading" ? screen.wash : undefined;
-  if (wash && wash !== washColor) setWashColor(wash);
-  if (wash && screen && washedId !== screen.id) setWashedId(screen.id);
-  const afterWash = !wash && !!screen && washedId !== null && nextScreenId(washedId) === screen.id;
-
-  // Test links: /play?bg=1 or /play?bg=2 switch the scene art mid-game.
-  const setSceneVariant = g.setSceneVariant;
-  useEffect(() => {
-    const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
-    if (v) setSceneVariant(v);
-  }, [setSceneVariant]);
-
-  // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
+  // Guard (after hydration): no account → start screen. A save from an earlier
+  // scenario (unknown screen, or one past an unanswered question) continues
+  // where the answers say; see resumeScreenId.
   const hydrated = useHydrated();
+  const checked = useRef(false);
   useEffect(() => {
     if (!hydrated) return;
-    if (!g.name) router.replace("/");
-    else if (!screen) {
-      // A save that stopped on a screen since removed resumes where that screen led; anything else restarts.
-      const moved = RETIRED_SCREENS[g.currentSceneId];
-      if (moved) g.goTo(moved);
-      else g.start();
+    if (!g.name) {
+      router.replace("/");
+      return;
     }
-  }, [hydrated, g, g.name, screen, router]);
+    if (checked.current && screen) return;
+    checked.current = true;
+    const live = useGame.getState();
+    const at = resumeScreenId(live.currentSceneId, live.answers);
+    if (at !== live.currentSceneId) live.goTo(at);
+  }, [hydrated, g.name, screen, router]);
 
   const advance = useCallback(() => {
     if (!screen || screen.advance === "loading" || busy.current) return;
@@ -125,6 +111,8 @@ export default function PlayPage() {
 
   useEffect(() => {
     if (!screen || screen.advance !== "auto") return;
+    // /play?hold=1 keeps auto screens still, for the screenshot script (scripts/e2e/screens.cjs).
+    if (new URLSearchParams(window.location.search).get("hold") === "1") return;
     const t = setTimeout(advance, screen.durationMs);
     return () => clearTimeout(t);
   }, [screen, advance]);
@@ -165,65 +153,43 @@ export default function PlayPage() {
   }
 
   const interactive = fade === "none";
-  // What this screen looks like in the chosen scene variant (시나리오 or 시안2).
-  const variant = g.sceneVariant;
-  const view = forVariant(screen, variant);
-  const chrome = variant;
 
   return (
-    <Stage background="#2a2238">
-      <SceneBackground name={sceneUrl(screen, variant)} />
-      {showsCounter(screen, variant) && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />}
+    <Stage background={STAGE_EDGE} bleed>
+      <Scene backdrop={screen.background} sprites={screen.sprites.map((name) => SPRITES[name])} />
+      {screen.counter !== false && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />}
 
-      {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
-      <div
-        style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : afterWash ? WASH_HOLD_MS + WASH_OUT_MS / 2 : 0}ms` } as React.CSSProperties}
-      >
-        {view.bubbles?.map((b) => (
-          <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
+      {/* Entrances wait for the dip to clear, so bubbles pop once the scene is visible. */}
+      <div style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : 0}ms` } as React.CSSProperties}>
+        {screen.bubbles?.map((b) => (
+          <SpeechBubble key={b.preset} bubble={b} />
         ))}
-        {view.sfx && <RingRing />}
-        {view.caption && <Caption style={view.captionStyle}>{fill(view.caption, g.name)}</Caption>}
+        {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
 
-        {view.advance === "choice" && (
+        {screen.advance === "choice" && (
           <Pills
-            choices={view.choices}
-            height={view.pillHeight}
-            colors={view.pillColors}
-            ys={view.pillYs}
-            selected={g.answers[view.questionId]}
-            onSelect={interactive ? (id) => choose(view, id) : () => {}}
+            choices={screen.choices}
+            height={screen.pillHeight}
+            colors={screen.pillColors}
+            ys={screen.pillYs}
+            selected={g.answers[screen.questionId]}
+            onSelect={interactive ? (id) => choose(screen, id) : () => {}}
           />
         )}
       </div>
-      {screen.advance === "next" && interactive && <NextButton onClick={advance} chrome={chrome} />}
+      {screen.advance === "next" && interactive && <NextButton onClick={advance} y={screen.nextY} />}
 
-      {/* Figma 10-0 "Rectangle 50": the screen turns lavender while moving between places */}
-      {/* Always mounted, so the first wash fades in instead of popping. */}
+      {/* Figma "Rectangle 50" on the (transition) frames: the scene dips into dusk between chapters */}
       <div
-        className="pointer-events-none absolute"
-        style={{
-          inset: -2,
-          background: washColor ?? "transparent",
-          opacity: wash ? 1 : 0,
-          transitionProperty: "opacity",
-          transitionDuration: `${wash ? WASH_IN_MS : WASH_OUT_MS}ms`,
-          transitionDelay: `${wash ? 0 : WASH_HOLD_MS}ms`,
-          transitionTimingFunction: wash ? "ease-out" : "ease-in-out",
-        }}
-      />
-
-      {/* Figma "Rectangle 50": dip to black between chapters */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-        style={{ opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        className="pointer-events-none absolute transition-opacity ease-in-out"
+        style={{ inset: -OUTSIDE, background: DIP.color, opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {fade === "in" && <FadeInOverlay />}
     </Stage>
   );
 }
 
-/** Starts fully black and clears once mounted (second half of the dip). */
+/** Starts fully covered and clears once mounted (second half of the dip). */
 function FadeInOverlay() {
   const [on, setOn] = useState(true);
   useEffect(() => {
@@ -232,8 +198,8 @@ function FadeInOverlay() {
   }, []);
   return (
     <div
-      className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
-      style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+      className="pointer-events-none absolute transition-opacity ease-in-out"
+      style={{ inset: -OUTSIDE, background: DIP.color, opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
   );
 }

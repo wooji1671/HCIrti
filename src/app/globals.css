@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Design tokens from the Figma file (Flow → 시나리오 frames).
+  Design tokens from the Figma file (Flow → 시나리오_게임플레이 / 게임결과 frames).
   The game is laid out in a fixed 402×874 frame (see components/Stage.tsx)
   and scaled to the device, so sizes below are Figma pixels.
 */

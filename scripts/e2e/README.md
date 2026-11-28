@@ -6,7 +6,7 @@ Playwright ships (`require('playwright')` must resolve) and a server:
 ```bash
 pnpm build && pnpm start -p 3100
 mkdir -p scripts/e2e/out
-node scripts/e2e/playthrough.cjs      # plays 1 → 13-2 → loading → /result with real clicks; prints the type and the answers
+node scripts/e2e/playthrough.cjs      # plays 0 → 12-2 → loading → /result with real clicks (needs the server for the account); prints the type and the answers
 node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each type's answers, screenshots /result and /card for all 16
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
@@ -20,8 +20,9 @@ node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: 11 questions, 
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
 node scripts/e2e/collection-type-info.cjs  # 16-4: a type filter shows that type's description (≥ 20px); offline
 node scripts/e2e/shared-card.cjs       # /c: opening a card saves it ("saved to my collection"), no add button; from collection, own card, visitor; offline
+node scripts/e2e/screens.cjs [dir] [w] [h]  # start + every play screen, settled; 402×874 lines up 1:1 with Figma; try 393 698, 360 800, 1440 900
+node scripts/e2e/play-offline.cjs      # plays the whole game with real taps at 393×698, offline: order of screens, auto screens, result
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
-node scripts/e2e/variants.cjs [dir]   # every play screen in both scene variants (시나리오 / 시안2) at 402×874, offline
 ```
 
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured

@@ -1,37 +1,65 @@
 # Figma → code map
 
-File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames are 402×874.
+File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**. Frames are 402×874.
 
-## Built frames
+- **시나리오_게임플레이** (`146:34076`): the start screen and the play screens (final design, 2026-11-28; it replaced the earlier "시나리오" / "시나리오_시안2" looks, which are gone from the code).
+- **배경** (`147:77578`): the five wide backgrounds the play screens share.
+- **시나리오_게임결과** (`48:31182`): loading, result, card pages (frame names there were renumbered: "1-1 / 1-2 (loading)", "2-Result", "3-card setting", "4-1 … 4-4"; the old names "15", "16", "16-4" are still what the owner says).
 
-| Frame | Node       | Screen id | Advance | Notes                                              |
-| ----- | ---------- | --------- | ------- | -------------------------------------------------- |
-| 0     | `75:164`   | route `/` | START   | name (image 65) + password (image 66); logo; hero  |
-| 1     | `75:179`   | `1`       | NEXT    | caption, counter 0/11                              |
-| 2-1   | `53:42618` | `2-1a`    | NEXT    | caption                                            |
-| 2-1   | `48:2881`  | `2-1b`    | NEXT    | labmate bubble                                     |
-| 2-2   | `48:31188` | `2-2`     | choice  | 4 pills at y 590/649/708/767, counter 1/11          |
-| 3-0   | `53:44138` | `3-0`     | auto    | bare scene (cross-fade beat)                        |
-| 3-1   | `50:40650` | `3-1`     | NEXT    | caption                                             |
-| 3-2   | `48:7099`  | `3-2`     | NEXT    | two junior bubbles, Jersey caption at y=624         |
-| 3-3   | `48:35410` | `3-3`     | choice  | 2 pills (65px) at 686/769; then 4-0 fadeout         |
-| 4-0 / 4-1 | `53:45909` / `48:10822` | `4-1` | NEXT | fade in from black; dark thought bubble        |
-| 4-2   | `53:44147` | `4-2`     | choice  | 2 pills at 632/715                                  |
-| 5-0 (transition) | `53:49453` | `5-0` | auto | cross-fade beat                                   |
-| 5-1 / 5-2 | `48:12584` / `53:45916` | `5-1`, `5-2` | NEXT, choice |                              |
-| 6-0 / 6-0 (transition) | `53:47678` / `53:47682` | `6-0a`     | NEXT    | fades out; 6-1 fades in (time passes)             |
-| 6-1 / 6-2 | `48:14346` / `53:47691` | `6-1`, `6-2` | NEXT, choice |                              |
-| 7-0   | `48:16108` | `7-0`     | NEXT    | "Ring ring!"                                        |
-| 7-1 / 7-2 | `61:161` / `48:156` | `7-1`, `7-2` | NEXT, choice | caller bubble (SVG) + portrait  |
-| 7-3   | `61:2885`  | `7-3`     | NEXT    | caption                                             |
-| 8-1 / 8-2 | `75:7203` / `75:4485` | `8-1`, `8-2` | NEXT, choice | short thought bubble; dinner question |
-| 8-3   | `75:9925`  | `8-3`     | NEXT    | caption, then fade out (9-0 fadeout)                |
-| 9-0 (fadein) / 9-1 / 9-2 | `62:2898` / `48:16113` / `62:2908` | `9-1`, `9-2` | NEXT | fade in; black captions |
-| 10-0 (transition) / 10-1 / 10-2 | `62:2912` / `75:13543` / `75:9930` | `10-0`, `10-1`, `10-2` | auto, NEXT, choice | 10-0 = the screen floods opaque lavender rgb(195,190,227) (Figma colour, `wash`), the scene changes under it, then it clears; poster bubble (mirrored); poster question, 4 pills at 597/656/715/774 |
-| 11-1 / 11-2 | `48:16116` / `62:2920` | `11-1`, `11-2` | NEXT, choice | 2 pills at 632/715 |
-| 12-0 (transition) / 12-0 / "10-1" / "10-2" (x=5639) | `62:5581` / `62:13497` / `48:18774` / `62:9540` | `12-0a`, `12-0b`, `12-1`, `12-2` | auto, NEXT, NEXT, choice | 12-0 (transition) = the same lavender wash as 10-0 (floods over the poster hall, clears on the reception); reception; table question, 4 pills at 557/616/675/734 |
-| 13-0 (transition) / 13-1 / 13-1 / 13-2 | `63:18473` / `63:20444` / `48:22731` / `63:14752` | `13-0`, `13-1a`, `13-1b`, `13-2` | auto, NEXT, auto, choice | then fade out (14-0 transition) |
-| 14-1 / 14-2 (loading) | `63:23128` / `63:23156` | `14-loading` | auto | computes + saves the result while the bar fills |
+## Play screens (시나리오_게임플레이)
+
+Columns of the section are chapters, rows are steps. Screen ids are the frame names; frames sharing a name get a letter. Chapter N is question N for 1 … 7; chapter 8 is the flight (no question); chapters 9 … 12 are questions 8 … 11.
+
+| Frame | Node | Screen id | Advance | Background (x) | Sprites · notes |
+| --- | --- | --- | --- | --- | --- |
+| 시작화면 | `146:34082` | route `/` | START | flat `#fef4ff` | logo; hero (image 49) at y251; name / password pills at y590 / 662; START Silkscreen 32 `#5d359d`. "image 55" is an empty layer |
+| 0 | `146:34077` | `0` | NEXT | bg1 (−351) | walk GIF; caption; no counter |
+| 1-1 | `147:77579` | `1-1` | NEXT | bg1 (−487) | pair, drawn larger here (355×282 at 20,278); caption |
+| 1-2 / 1-3 | `147:69625` / `146:34093` | `1-2`, `1-3` | NEXT, choice | bg1 (−487) | pair (325×257 at 39,266); labmate bubble; 4 choices |
+| 2-1 | `147:79102` | `2-1` | auto | bg1 (−487) | walk GIF; no text, no NEXT in the frame |
+| 2-2 / 2-3 / 2-4 | `147:79107` / `146:38319` / `147:73852` | `2-2`, `2-3`, `2-4` | NEXT, NEXT, choice | bg1 (−594) | juniors; caption; two bubbles; 20px question + 2 choices |
+| 3-1 (transition) / 3-2 / 3-3 | `147:82843` / `146:48553` / `147:84610` | `3-2`, `3-3` | NEXT, choice | bg2 (−486) | desk-happy; thought bubble; 3-1 = the dip into the lab |
+| 4-1 / 4-2 / 4-3 | `146:50319` / `147:86385` / `147:89919` | `4-1`, `4-2`, `4-3` | NEXT, choice, NEXT | bg2 | desk-thinking; 4-3 desk-happy "This could be an exciting new direction…" (its counter reads a leftover "3/11"; the code shows 4/11) |
+| 5-1 (transition) / 5-2 / 5-3 | `147:91686` / `146:52083` / `147:88152` | `5-2`, `5-3` | NEXT, choice | bg2 | desk-frustrated (310 wide) |
+| 6-1 / 6-2 / 6-3 | `148:150` / `146:42044` / `147:91695` | `6-1`, `6-2`, `6-3` | auto, NEXT, choice | bg2 | desk-phone + caption (no NEXT in the frame); desk-call + pixel call bubble + caller portrait |
+| 7-1 / 7-2 / 7-3 (transition) | `146:45840` / `147:95494` / `147:98208` | `7-1`, `7-2` | auto, choice | bg2 | desk-thinking; bubble (no NEXT in 7-1: the choices follow); 7-3 = the dip out |
+| 8-1 / 8-1 / 8-2 (transition) | `147:98222` / `147:98215` / `146:53847` | `8-1a`, `8-1b`, `8-2` | auto, NEXT, auto | bg3 (−737), frame fill `#fef4ff` | plane at x −174 → −38 → 106 (it moves); caption on the second; no counter; NEXT at y798 from here on |
+| 9-1 ×3 | `147:101838` / `146:56513` / `147:98227` | `9-1a`, `9-1b`, `9-1c` | NEXT, auto, choice | bg4 (−536) | posters; caption at y655; mirrored bubble; 4 choices; counter 8/11 |
+| 10-1 / 10-2 | `146:53852` / `147:105455` | `10-1`, `10-2` | NEXT, choice | bg4 | posters2 (mirrored node); bubble; 2 choices |
+| 11-1 / 11-2 | `146:60123` / `147:108119` | `11-1`, `11-2` | NEXT, choice | bg5 (−619) | reception-me + reception-group; bubble; 4 choices |
+| 12-1 / 12-2 / 12-3 (transition) | `146:64086` / `147:112084` / `147:164947` | `12-1`, `12-2` | NEXT, choice | bg5 | dinner; bubbles; 12-3 = the dip into the loading screen |
+| 1-1 / 1-2 (loading), 시나리오_게임결과 | `63:23128` / `63:23156` | `14-loading` | auto | flat `#fef4ff` | computes + saves the result while the bar fills |
+
+**Decisions where the frames are ambiguous** (told to the owner 2026-11-28; change if they answer):
+- Frames with no NEXT>> (2-1, 6-1, 7-1, the second 9-1, the first 8-1) advance by themselves (`auto`).
+- The bubble on 9-1 and 10-1 is worded differently on its choice frame ("Wow, great work!…", "…still a bit skeptical about some parts of this paper."). One wording is used for both screens: the first frame's.
+- The counter follows the chapter's question; the frames' leftover "3/11" on 4-3, 5-1, 7-3 is not reproduced.
+- The dip (Rectangle 50, `#43344d` at 73 % in the transition frames) goes fully opaque at its peak, so the scene swaps unseen.
+
+**Text styles**: counter Silkscreen 18 `#785ce2` at (28,37); NEXT>> Jersey 25 32 `#785ce2` at (269, 802 | 798); narration Jersey 25 24 black centred (y601; 8-1 y621 lh 1.3; first 9-1 y655); 2-4 question Jersey 25 20; pixel-bubble text Jersey 20 18 `#798ea5`; thought bubble (Rectangle 17: white, radius 66, noise + blur → `ui/bubble_thought_132.svg`) Jersey 20 18 `#393638`; call bubble and pill labels Jersey 25 18 `#393638`. Browsers set the text 1px higher than Figma (`TEXT_DY`), and Figma counts a space before a line break when centring (`figmaSpaces`).
+
+## Gameplay art (`scripts/assets/build-scenes.py`)
+
+Nothing is redrawn; the script crops and re-encodes the Figma images.
+
+| File | Figma | How |
+| --- | --- | --- |
+| `scenes/bg1.webp`, `bg2.webp` | 배경 bg1 `147:69609` (hash `f789ab27…`, 1448×1086), bg2 `147:69612` (`ec843d11…`) | raw cropped as the node crops it (bottom-aligned), at 60 % over the frame's white |
+| `scenes/bg3.webp`, `bg4.webp`, `bg5.webp` | 배경 `147:69615`, `147:69619`, `147:69622` | colour-adjusted in Figma, so the 1× node exports are used (adjustment, crop and 70 % / 60 % opacity applied), moved from the section colour `#fffaf0` onto the frame fill |
+| `sprites/walk.gif` | "책을 든 아이의 픽셀 걷기 애니메이션 1" (`b4447b11…`) | the GIF as it is |
+| `sprites/pair.webp` | image 53 (`e8dcfef2…`, 3-pose sheet) | first pose (291.54 % × 122.86 % crop) |
+| `sprites/juniors.webp`, `desk_phone.webp`, `caller.webp` | image 54, image 146, image 90 | raw (downscaled to 3× where larger) |
+| `sprites/desk_happy / desk_thinking / desk_frustrated.webp` | image 110 (`64855262…`, 5-pose sheet) | Figma's own cropped renditions of each pose |
+| `sprites/desk_call.webp`, `reception_group.webp` | image 110 on 6-x (`e1aaa3e1…`), image 142 | raw cropped as the node |
+| `sprites/plane / posters / posters2 / reception_me / dinner.webp` | image 112, 113, 114 (mirrored → file flipped), 118, 144 | colour-adjusted in Figma → Figma's renditions (1024px) |
+| `ui/bubble_*.png`, `ui/pill_*` | Pixelated Union / Pixelated Group exports (2×, background keyed out) | unchanged from the earlier build; positions are in `BUBBLES` |
+
+Backgrounds are WebP quality 95 (they are shown washed out), sprites lossless WebP. To rebuild: download the raws (`download_assets` → `rawImages`), the five 배경 node exports and the design-context renditions of the adjusted images into a scratch folder with `raw/`, `node_export/`, `figma_adjusted/`, then run the script. `get_design_context` on a whole frame works for frames without pixel art and gives crop percentages and opacity; colour adjustments are not exposed, compare against a render.
+
+## Result and card pages (시나리오_게임결과)
+
+| Frame | Node | Route | Advance | Notes |
+| --- | --- | --- | --- | --- |
 | 15-Result | `48:26452` (402×2090; enlarged type, re-read 2026-11-28) | route `/result` | — | type, avatar + description (purple highlights per type), 4 × 10-cell axis meters (one cell per vote, filled from the winning pole), Create Shareable Card / Result Explanation (→ `/result/explain`), complement, CHI 2027 stats (all 16 types, share %, total players), share test link, Test again |
 | 16-card setting | `96:4842` (402×1131, cream background) + "명함" section `93:230` (expression lists `93:225` / `93:226`) | route `/card` | — | name / contact / about pills, "my personality" (36) and "my collaboration style" (16) chips, one each; create my card (y1022) publishes the card and opens `/card/mine` |
 | 명함 이미지 (card) | `93:214` (369×431) in section "명함" `93:230` | `/card/mine` (my card hub), `/c` (what the QR opens), thumbnails in `/cards` | — | `src/components/MyCard.tsx`: name; character on a soft tile; code, type name, collaboration + personality chips; greeting; "Tag me" QR (`qrcode.react`); contact in the footer band; pixel frame in the type colour. Save image = `html-to-image` 3× PNG. `/scan` and `/cards` were built without a design; frames 16-1 … 16-4 (`124:271` … `124:274`; 16-4 = collection) are screenshots of them. On 16-4 a selected type filter shows that type's description under the filters |
@@ -39,68 +67,6 @@ File: `TASJFCTDYKl0CK7vQjTTmH`, page **Flow**, section **시나리오**. Frames 
 | Type colours | label pill colour of each character on the sheet (`src/content/palette.ts`: soft, derived deep, pale page tint) | type code, buttons, highlights, chips, stat cards and the result background on 15 / 16 |
 | Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, label fragments and specks removed; drawn smoothly at one fixed scale per slot, `RESULT.avatarScale`, so all 16 characters are the same size) | | |
 
-Text styles come from the text nodes (Silkscreen 18 white captions and
-counter; Jersey 20 18 `#798ea5` bubble text; Jersey 25 18 `#393638` pill labels;
-Silkscreen 16 `#545454` field placeholders; Silkscreen 32 white START).
-
-## Scene variant 2 — section "시나리오_시안2" (`143:68021`; was `141:150` before the owner rebuilt it)
-
-A test version of the play screens (1 … 13-2) with simplified art: one spot
-illustration per chapter on flat `#FEF4FF`, dark text, the counter top-left
-at (27, 37) in purple Silkscreen and NEXT>> in purple Jersey 25 32px. The
-player picks it on the start screen (`BG 1 / 2`) or with `?bg=2` on `/` or
-`/play`; it is a device setting (`sceneVariant` in the store). The result and
-later screens are the same in both.
-
-| 시안2 frame (node ids of the rebuilt section) | Node | Screens | Scene (`public/scenes/simple/`) |
-| --- | --- | --- | --- |
-| "22" | `143:34102` | 1, 3-0 | `walk` (image 50) |
-| "23" | `143:34117` | 2-1a … 2-2 | `colleague` (image 53) |
-| "24" | `143:38343` | 3-1 … 3-3 | `juniors` (image 54) |
-| 3/11 | `143:48577` | 4-1, 4-2, 6-0a, 8-3 | `desk_happy` |
-| 4/11, 7/11 | `143:50343`, `143:45864` | 5-x, 7-0, 8-1, 8-2 | `desk_thinking` (same image) |
-| 5/11 | `143:52107` | 6-1, 6-2 | `desk_frustrated` |
-| 6/11 | `143:42068` | 7-1 … 7-3 | `desk_call` (+ pixel call bubble, `ui/simple/bubble_call_190x265.png`) |
-| CHI | `143:53871` | 9-1, 9-2, 10-0 | `flight` (cloud tile + plane) |
-| 8/11 | `143:56537` | 10-1, 10-2 | `posters` |
-| 9/11 | `143:53876` | 11-1, 11-2, 12-0a | `poster2` |
-| 10/11 | `143:60147` | 12-0b … 12-2 | `reception` (images 116–118) |
-| 11/11 | `143:64110` | 13-x | `group` |
-
-Scenes are pre-composed at 2× (804×1748) from the 2× layer exports, clipped to
-the frame; layers that overlap (plane over clouds, the reception groups) are
-keyed from the frame colour first. The per-screen data (bubble presets
-`s2-*`, caption styles `s2-*`, pill y's) is `SIMPLE_SCREENS` in
-`src/content/variants.ts`. 4-option pills all sit at 557/616/675/734 and 3-3's
-at 632/715, as in the frames. Copy that differs in 시안2 is used there: 8-2
-"Ugh, life's tough for everyone…", 9-1 "Heading to CHI 2027 in Pittsburgh!!",
-11-2 "Though I'm still a bit skeptical…", 12-2 "So many people here, who do I
-chat with first?". Screens with no 시안2 frame (captions, beats) reuse their
-chapter's illustration and the frame-"22" narration style (Jersey 25 24px
-#393638, centred at y601). The 시안2 start frame is not used (the start screen
-is shared).
-
-## Assets in `public/`
-
-| Asset                | Figma                     | File                               |
-| -------------------- | ------------------------- | ---------------------------------- |
-| Start room (blurred) | image 55                  | `scenes/start_room.png`            |
-| Logo chips           | frame 12-1 render, keyed  | `ui/logo.png`                      |
-| Hero                 | image 49                  | `start-hero.png`                   |
-| Name / password pill | image 65 / image 66       | `ui/name_pill.png`, `ui/password_pill.png` |
-| Lab walk / colleague | scene_04 / scene_03 (up50px) | `scenes/lab_walk.png`, `scenes/lab_colleague.png` |
-| Labmate bubble       | Pixelated Union 306×174   | `ui/bubble_306x174.png`            |
-| Pills (50px)         | Pixelated Group 5/9/6/10  | `ui/pill_{orange,pink,blue,green}_50.png` |
-
-Scene fills that Figma crops (image fill scaled and offset inside the frame)
-are pre-composed into `public/scenes/*.png` at 2× (804×1748), exactly as the
-frame shows them: `lab_walk` (frames 1, 3-0) 121.05 % at (−10.28 %, −10.53 %),
-`lab_colleague` (2-1, 2-2) 108.47 % at (−4.23 %, −8.47 %), `lab_juniors`
-(3-1 … 3-3) 108.12 % at (−1.33 %, −8.12 %); `lab_phone_call` (7-3) is
-likewise pre-composited. All other scenes fill the frame at 100 %. Check the
-fill transform with `get_design_context` on the image node whenever a scene
-changes.
-
 Exports come from the Figma MCP `download_assets` tool; PNG exports of the
-pixel groups fill the bounding box with white, which is keyed out from the
-image border inwards.
+pixel groups fill the bounding box with the frame colour, which is keyed out
+from the image border inwards.

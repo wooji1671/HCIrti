@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BACKGROUNDS, FRAME, type BackgroundName } from "@/content/layout";
+import { BACKGROUNDS, type BackgroundName } from "@/content/layout";
 
 /** Where a screen's wide background sits: the image and its x in frame coordinates (Figma). */
 export interface SceneBackdrop {
@@ -65,29 +65,18 @@ export function Scene({ backdrop, sprites }: { backdrop: SceneBackdrop; sprites:
   );
 }
 
-/** One wide background, drawn as its Figma node: the frame's white under it, the image cropped and at its opacity. */
+/** One wide background at its place: 874 high from the top of the frame, as wide as its Figma node. */
 function Backdrop({ backdrop }: { backdrop: SceneBackdrop }) {
   const b = BACKGROUNDS[backdrop.image];
   return (
-    <div
-      className="absolute top-0 left-0 overflow-hidden"
-      style={{
-        width: b.w,
-        height: FRAME.h,
-        background: "#fff",
-        transform: `translateX(${backdrop.x}px)`,
-        transition: `transform ${MOVE_MS}ms ease-in-out`,
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/scenes/${b.file}`}
-        alt=""
-        draggable={false}
-        className="smooth absolute max-w-none"
-        style={{ left: b.crop.left, top: b.crop.top, width: b.crop.w, height: b.crop.h, opacity: b.opacity }}
-      />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element -- exact file, no optimizer
+    <img
+      src={`/scenes/${b.file}`}
+      alt=""
+      draggable={false}
+      className="smooth absolute top-0 left-0 max-w-none"
+      style={{ width: b.w, height: b.h, transform: `translateX(${backdrop.x}px)`, transition: `transform ${MOVE_MS}ms ease-in-out` }}
+    />
   );
 }
 

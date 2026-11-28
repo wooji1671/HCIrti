@@ -80,14 +80,14 @@ The repo is connected to Vercel (project `hcirti`).
 
 ```
 src/
-  app/                 routes: / (frame 0, account) → /play (frames 1 … 14) → /result (15) → /card (16)
-  components/          Stage (402×874 frame scaled to the phone), SceneBackground, pixel-ui
+  app/                 routes: / (start, account) → /play (frames 0 … 12-2, loading) → /result → /card …
+  components/          Stage (402×874 frame scaled to the phone), Scene (wide background + sprites), pixel-ui
   content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
   lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
   lib/supabase/        browser client, RPC row types
   store/game.ts        zustand store (persisted)
 supabase/migrations/   SQL schema (init + accounts)
-public/scenes, ui      art exported from Figma for the built frames
+public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 ```
 

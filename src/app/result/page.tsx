@@ -57,7 +57,7 @@ export default function ResultPage() {
 
   // Once the result is on screen, "where the player is" in the story becomes the
   // last question (on this device only; the server keeps the finished state).
-  // Phone Back returns to /play, which then shows 13-2 to answer again instead
+  // Phone Back returns to /play, which then shows 12-2 to answer again instead
   // of the loading screen, which would bounce straight back here.
   useEffect(() => {
     if (!hydrated || !complete) return;

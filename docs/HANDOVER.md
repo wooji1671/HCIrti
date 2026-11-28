@@ -1,13 +1,14 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-11-28 (after the fill-layout rollback) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-11-28 (final play screens) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
 **Branches.** `claude/focused-brown-nnkqft` is the stable game (everything up
 to `bb6e734`). `claude/friendly-knuth-inptgb` branched from it and adds, in
 order: the scene-variant test (§5), the enlarged 15-Result frame (§2, "Result
-screen"). A phone "fill" layout was added and then rolled back (§5). New work goes on
+screen"), the collection / card-page changes (§4) and the final play screens
+(§5), which replaced both earlier looks. New work goes on
 `claude/friendly-knuth-inptgb` unless the owner says otherwise; nothing has
 been merged back into `focused-brown` or `main`.
 
@@ -17,15 +18,15 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 
 | Route     | Figma frames                         | Status |
 | --------- | ------------------------------------ | ------ |
-| `/`       | 0 (account: name + password → START) | done   |
-| `/play`   | 1 … 13-2 (11 questions) + 14 loading | done   |
+| `/`       | 시작화면 (account: name + password → START) | done   |
+| `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
 | `/card`   | 16-card setting (402×1131)           | done   |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
-The shareable card is built (§4). The play screens exist in two looks (BG 1 /
-BG 2, §5). Next: the owner is drawing wider (≈540×874) scenes to hide the bars
-beside the game on phones (§5). Pending decisions are in §6.
+The shareable card is built (§4). The play screens were rebuilt from the final
+Figma section 시나리오_게임플레이 with wide backgrounds that fill any phone
+(§5). Pending decisions are in §6.
 
 ## 2. Things that are easy to get wrong
 
@@ -35,10 +36,9 @@ beside the game on phones (§5). Pending decisions are in §6.
   nodes for font/colour) before matching a layout, and compare 1:1 with
   `scripts/e2e/*-1to1.cjs` overlaid on a frame screenshot. Twice we shipped a
   layout from a stale read.
-- **Scene crops**: some frames scale/offset their background image inside the
-  frame; the game draws scenes at 100 %, so those scenes are pre-composed with
-  the crop (see "Scene fills" in `docs/FIGMA_MAP.md`). Compare against the
-  frame render from `download_assets` before shipping a new scene.
+- **Scene art**: backgrounds and sprites are cropped / colour-adjusted inside
+  Figma; never use a raw image without comparing against a frame render
+  (FIGMA_MAP → "Gameplay art").
 - **Copy is verbatim and English only.** Labels like "Solution",
   "Who Do You Talk To? - in/outside of HCI" came from the frame, not from us.
 - **Avatars**: `public/avatars/<code>.png` are cut out of the sheet
@@ -61,12 +61,8 @@ beside the game on phones (§5). Pending decisions are in §6.
 - **Scoring**: 2-2, 4-2, 6-2 count double → 5 votes per axis, no ties
   (`scoring.test.ts` checks all 65,536 combinations). Documented in Figma
   Flow → "채점 로직" (section `84:150`, which we created). Keep both in sync.
-- **Transitions**: `enter`/`exit: "fade"` = dip to black; bare `auto` beats
-  cross-fade; `wash` (10-0 and 12-0 transition frames) floods the screen with
-  opaque Figma lavender in 0.2 s, holds while the scene swaps underneath,
-  then clears, about 1 s in all (the owner wants it fully purple and quick).
-  10-2 → 11-1 is a plain cross-fade. Removed screen ids go in
-  `RETIRED_SCREENS` so old saves resume instead of restarting.
+- **Transitions**: see §5 (the dip between chapters, slides, cross-fades).
+  The earlier lavender "wash" and `RETIRED_SCREENS` are gone.
 - **Result screen feedback** (share) swaps the button's own
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
@@ -205,81 +201,75 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - Vercel preview deployments may need a Vercel login (Deployment
   Protection); QR links work for everyone on production.
 
-## 5. Scene variant 2 and phone margins (branch `claude/friendly-knuth-inptgb`)
+## 5. The play screens (final design, 2026-11-28)
 
-**Two looks for the play screens (1 … 13-2).** The owner wanted to test the
-simplified Figma section "시나리오_시안2" (`143:68021`; rebuilt once, it was
-`141:150`) against the original. Both ship in one build: `BG 1 / 2` at the
-top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`; it is a
-device setting (`sceneVariant` in the store, kept across accounts). Story,
-choices, scoring, animations, fades, washes and timings are shared; the
-start, loading, result and card screens are the same in both.
+The owner replaced the earlier looks ("시나리오", "시나리오_시안2", the BG 1 / 2
+switch — all removed from the code) with the Figma section
+**시나리오_게임플레이**; `docs/FIGMA_MAP.md` lists every frame.
 
-- Code: `src/content/variants.ts` (`SIMPLE_SCREENS`: scene, bubbles, caption
-  style, pill y's, `noCounter` per screen id; `forVariant()`, `sceneUrl()`),
-  `CHROME` (counter / NEXT style per variant), `s2-*` bubble presets and
-  caption styles in `src/content/layout.ts`. Test: `variants.test.ts`
-  (every play screen mapped, files exist, ids/choices untouched).
-- Art: `public/scenes/simple/*.png` (12 scenes, composed at 2× from the
-  frames' layer exports on #FEF4FF) and `public/ui/simple/` (new call / dinner
-  / poster bubble exports, light desk bubble SVG). How they were made is in
-  `docs/FIGMA_MAP.md` → "Scene variant 2".
-- 시안2 differs from 시나리오 beyond the art: dark text, purple Silkscreen
-  counter top-left (27, 37) — moved there by the owner on 11-28, it was
-  bottom-centre — hidden on screen 1 and the CHI arrival, purple Jersey 25
-  NEXT>>, 4-option choices at 557/616/675/734, and four copy changes (8-2,
-  9-1, 11-2, 12-2, listed in FIGMA_MAP). Screens with no 시안2 frame use their
-  chapter's illustration and the frame-"22" narration style.
-- Screenshots of every play screen in both looks:
-  `node scripts/e2e/variants.cjs [outDir]` (402×874, offline, injects the
-  store). Nothing on the server records which look a player used (§6).
+**How a screen is built** (`src/content/story.ts`, `layout.ts`):
+- one of five **wide backgrounds** (`BACKGROUNDS`, Figma section 배경,
+  1240–1672px wide) at an x the frame gives; the same image at another x
+  slides there (the camera follows the walk in chapters 0–2);
+- **sprites** (`SPRITES`: characters, transparent) on top; the same file at
+  another place moves there (the plane in chapter 8), anything else
+  cross-fades — see `src/components/Scene.tsx`;
+- bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`),
+  counter and NEXT>> in purple.
+- Chapters are questions now (chapter N = question N up to 7; chapter 8 is the
+  flight; 9 … 12 = questions 8 … 11). Screen ids are the frame names
+  ("9-1a/b/c", "8-1a/b" where names repeat). Question and choice ids did not
+  change, so scoring and saved answers are untouched; a saved *screen* id from
+  the earlier scenario is placed by the answers (`resumeScreenId`: nobody
+  skips a question).
 
-**Phone margins: rolled back, waiting for wider art (2026-11-28).** The
-402×874 frame is scaled uniformly and shown whole ("contain"), so phones whose
-visible screen is squatter than the frame (browser bars; e.g. iPhone Safari ≈
-393×698) show bars in the stage colour beside the game. That is the current,
-intended state. Three attempts to remove the bars were tried and reverted —
-do not bring them back:
+**Phones of any shape: no bars** (`<Stage bleed>`, `bleedScale`). The frame is
+as tall as the screen and is not clipped; on screens squatter than 402:874
+(browser bars) the wide background and sprites that overhang the frame simply
+show more of themselves beside it. Element positions never change with the
+screen size — this is the plan agreed after three failed attempts (mirrored
+scene copies, the Fullscreen API, and re-anchoring elements per height; do
+not bring those back). On screens narrower than the frame up to 16px is cut
+at each side (nothing sits in the outer 26px); very wide windows show
+`STAGE_EDGE` beyond the art. The dip overlay reaches 4000px past the frame.
+The scene layer is `pointer-events-none isolate` so it can never cover the
+choices.
 
-1. mirrored copies of the scene in the margins (duplicated characters);
-2. the browser Fullscreen API (the owner wants the browser bars kept; iPhone
-   Safari does not support it anyway);
-3. a "fill" layout that anchored the counter to the top and text to the
-   bottom and moved the scene between them (commits `ccb66ae`, `c52f552`):
-   text overlapped the art differently on every screen height, and fixing it
-   per scene never ends. The owner called this out explicitly.
+**Transitions**: `exit: "fade"` / `enter: "fade"` = the dip of the Figma
+"(transition)" frames (colour `DIP`, opaque at its peak) between chapters
+2→3, 4→5, 7→8, 8→9 and into the loading screen. Frames without a NEXT>> are
+`auto` screens. `/play?hold=1` keeps auto screens still (for screenshots).
 
-**Agreed plan:** keep the uniformly scaled frame (positions never change, so
-nothing can overlap on any phone) and make the bars invisible with *bleed*:
-scene art wider than the frame. The owner is drawing new BG 1 scenes at about
-540×874 (≈ 70px extra on each side; the Figma sources are exactly 402:874, no
-spare art — checked for the desk, poster, colleague and call scenes). When
-they arrive: draw the scene at the frame's scale, centred, in a layer that may
-extend past the 402-wide frame into the bars (the frame itself must keep
-clipping bubbles and pills as now; fades and the lavender wash should cover
-the bleed too), and fall back to a flat colour beyond the art. BG 2 needs no
-new art: its page is flat #FEF4FF, so its bars only need that colour instead
-of the dark `#2a2238` (not done yet; the 9-1 cloud tile would stop at the
-frame edge). Characters and UI stay inside the central 402.
+**Checks** (all offline, server on :3100):
+- `node scripts/e2e/screens.cjs [dir] [w] [h]` — every screen, settled;
+  at 402×874 it lines up 1:1 with frame renders (compare against a 1×
+  `get_screenshot` of the section; text regions matched within 1px on
+  2026-11-28). Try `393 698` (iPhone Safari), `360 800`, `1440 900`.
+- `node scripts/e2e/play-offline.cjs` — plays with real taps at 393×698,
+  checks every screen in order, auto screens, the result.
+- `node scripts/e2e/back-button.cjs` — phone Back (server checks are skipped
+  without Supabase).
 
-To check at the owner's phone size, run `scripts/e2e/variants.cjs` with the
-viewport changed to 393×698.
+**Art**: `scripts/assets/build-scenes.py` (see FIGMA_MAP → "Gameplay art").
+Three backgrounds and five sprites are colour-adjusted inside Figma, which the
+API does not expose: for those the Figma renders are used, not the raw files.
 
 
 ## 6. Open questions for the owner
 
 Asked on 2026-11-28, no answer yet:
 
+- **Frames without NEXT>>** (2-1, 6-1, 7-1, second 9-1): built as automatic
+  screens. If a NEXT>> was simply forgotten, switch them to `advance: "next"`.
+- **Bubble wording** on 9-1 / 10-1 differs from the choice frame; the first
+  frame's wording is used on both. Confirm which is meant.
+- **1-1** draws the pair larger (355×282) than 1-2 / 1-3 (325×257); built as
+  drawn, so the pair shrinks a little when the bubble appears.
+- **Copy as written in the frames**: "going to be busy day...", "Finally,
+  it’s CHI time !", "Pittsburgh, here i come !!" (kept verbatim).
 - **"0 PEOPLE" colour** on the result stats line: the frame paints it fixed
   #8f5ffd; the code uses the player's type colour (`accent.deep`) like every
   other accent. Explained the difference; they have not chosen yet.
-- **시안2 copy**: four lines differ from 시나리오 (8-2, 9-1, 11-2, 12-2); BG 2
-  uses the 시안2 text. Confirm that is intended.
-- **Recording the variant**: if the test results should be compared per
-  look, a new migration has to store `sceneVariant` with the result (the
-  owner runs it in the SQL editor). Offered, not requested.
-- **7-0 "Ring ring!"** is yellow (#f9d782) and hard to read on BG 2's pink;
-  no 시안2 frame for it.
 - The 15-Result frame's complement description is TSVX's own text (a sample
   in Figma); the code shows the real complement's description.
 

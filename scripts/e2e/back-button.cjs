@@ -47,15 +47,15 @@ function expectedType(answers) {
   await page.locator('input[aria-label="Your password"]').pressSequentially('back-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
 
-  // 1. play with real taps to 5-1 (answered 2-2, 3-3, 4-2), then Back three times in a row
-  await playUntil('5-1', {});
+  // 1. play with real taps to 4-1 (answered 1-3, 2-4, 3-3), then Back three times in a row
+  await playUntil('4-1', {});
   const h0 = await histLen();
   const seen = [];
   for (let i = 0; i < 3; i++) { await back(); seen.push(await scene()); }
-  check('Back ×3 in a row: 5-1 → 4-2 → 3-3 → 2-2', seen.join(',') === '4-2,3-3,2-2', seen.join(' → '));
+  check('Back ×3 in a row: 4-1 → 3-3 → 2-4 → 1-3', seen.join(',') === '3-3,2-4,1-3', seen.join(' → '));
   check('still on /play', page.url().endsWith('/play'), page.url());
   check('Back never adds history entries', (await histLen()) === h0, `before ${h0}, after ${await histLen()}`);
-  check('earlier answer highlighted on 2-2', (await page.locator('button[aria-pressed="true"]').count()) === 1);
+  check('earlier answer highlighted on 1-3', (await page.locator('button[aria-pressed="true"]').count()) === 1);
 
   // 2. play to the result with plan A (first choice everywhere)
   await playUntil('__end__', {});
@@ -64,14 +64,14 @@ function expectedType(answers) {
   const shownA = (await page.locator('.font-press').first().innerText()).trim();
   check('plan A result = computed from answers', shownA === expectedType(a.answers) && a.typeCode === shownA, `${shownA} / ${expectedType(a.answers)} / ${a.typeCode}`);
 
-  // 3. Back from the result → 13-2, then Back again ×6 → 12-2, 11-2, 10-2, 8-2, 7-2, 6-2
+  // 3. Back from the result → 12-2, then Back again ×6 → 11-2, 10-2, 9-1c, 7-2, 6-3, 5-3
   await back(); await page.waitForTimeout(800);
   const chain = [await scene()];
   for (let i = 0; i < 6; i++) { await back(); chain.push(await scene()); }
-  check('Back from result, then ×6: 13-2 → … → 6-2', chain.join(',') === '13-2,12-2,11-2,10-2,8-2,7-2,6-2', chain.join(' → '));
+  check('Back from result, then ×6: 12-2 → … → 5-3', chain.join(',') === '12-2,11-2,10-2,9-1c,7-2,6-3,5-3', chain.join(' → '));
 
-  // 4. re-answer from 6-2 onward with the opposite choices (plan B) and finish
-  const planB = { '6-2': 1, '7-2': 3, '8-2': 3, '10-2': 3, '11-2': 1, '12-2': 3, '13-2': 1 };
+  // 4. re-answer from 5-3 onward with the opposite choices (plan B) and finish
+  const planB = { '5-3': 1, '6-3': 3, '7-2': 3, '9-1c': 3, '10-2': 1, '11-2': 3, '12-2': 1 };
   await playUntil('__end__', planB);
   await page.waitForURL('**/result', { timeout: 30000 }); await page.waitForTimeout(1500);
   const b = await st();
@@ -83,7 +83,9 @@ function expectedType(answers) {
   check('plan B result = computed from the new answers', shownB === expectedType(b.answers) && b.typeCode === shownB, `A=${shownA} B=${shownB} expected ${expectedType(b.answers)}`);
   await page.screenshot({ path: 'scripts/e2e/out/back-result-b.png' });
 
-  // 5. the server has the new answers: log in again on a fresh device
+  // 5. the server has the new answers: log in again on a fresh device (skipped offline)
+  const offline = !process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (offline) { console.log('SKIP server checks (no Supabase configured)'); console.log('types: plan A', shownA, '→ plan B', shownB); console.log('errors', errors); await browser.close(); return; }
   const other = await (await browser.newContext({ ...devices['iPhone 14'] })).newPage();
   await other.goto(base + '/', { waitUntil: 'networkidle' });
   await other.locator('input[aria-label="Your name"]').pressSequentially(name);

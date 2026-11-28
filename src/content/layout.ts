@@ -1,5 +1,6 @@
 /**
- * Pixel geometry of the UI, taken from the Figma "Flow → 시나리오" frames.
+ * Pixel geometry of the UI, taken from the Figma "Flow → 시나리오_게임플레이"
+ * frames (and 시나리오_게임결과 for the loading and result screens).
  * All numbers are in the 402×874 frame coordinate space (see <Stage />).
  */
 
@@ -12,88 +13,120 @@ export interface Rect {
   h: number;
 }
 
+/**
+ * The five wide backgrounds (Figma section "배경"). Each is far wider than the
+ * frame: a screen shows it at some x (story.ts), the rest continues past the
+ * frame's edges and fills the sides of phones squatter than 402:874.
+ * Files are under /public/scenes, already cropped and at the opacity the
+ * frames give them (scripts/assets/build-scenes.py). `w` is the node width;
+ * all are drawn 874 high from y 0 (bg2's node is 875, bg3's 873).
+ */
+export const BACKGROUNDS = {
+  /** bg1 (0~2): the lab corridor. */
+  bg1: { file: "bg1.webp", w: 1240, h: 874 },
+  /** bg2 (3~7): the lab, at the desk. */
+  bg2: { file: "bg2.webp", w: 1376, h: 875 },
+  /** bg3 (8): the sky on the way to CHI. */
+  bg3: { file: "bg3.webp", w: 1552, h: 873 },
+  /** bg4 (9~10): the poster hall. */
+  bg4: { file: "bg4.webp", w: 1672, h: 874 },
+  /** bg5 (11~12): the reception. */
+  bg5: { file: "bg5.webp", w: 1671, h: 874 },
+} as const;
+export type BackgroundName = keyof typeof BACKGROUNDS;
+
+/**
+ * Character illustrations on top of the background (transparent, under
+ * /public/sprites), with the box their Figma node has in the frame. Several
+ * reach past the frame's edges on purpose (the juniors, the plane, the
+ * posters): wider screens simply show more of them.
+ */
+export const SPRITES = {
+  /** 0, 2-1: the walk cycle (GIF). */
+  walk: { asset: "walk.gif", x: 58, y: 291, w: 286, h: 286 },
+  /** 1-1: with the labmate (the frame draws this pair larger than 1-2 / 1-3). */
+  "pair-large": { asset: "pair.webp", x: 20, y: 278, w: 355, h: 282 },
+  /** 1-2, 1-3 */
+  pair: { asset: "pair.webp", x: 39, y: 266, w: 325, h: 257 },
+  /** 2-2 … 2-4: the two juniors and their robot. */
+  juniors: { asset: "juniors.webp", x: -97, y: 269, w: 596, h: 298 },
+  /** 3-x, 4-3: at the desk, pleased. */
+  "desk-happy": { asset: "desk_happy.webp", x: 59, y: 240, w: 285, h: 304 },
+  /** 4-1, 4-2, 7-x: thinking. */
+  "desk-thinking": { asset: "desk_thinking.webp", x: 59, y: 240, w: 285, h: 304 },
+  /** 5-2, 5-3: head on the desk. */
+  "desk-frustrated": { asset: "desk_frustrated.webp", x: 44, y: 240, w: 310, h: 304 },
+  /** 6-1: the phone rings. */
+  "desk-phone": { asset: "desk_phone.webp", x: 42, y: 275, w: 308.2, h: 288 },
+  /** 6-2, 6-3: on the phone. */
+  "desk-call": { asset: "desk_call.webp", x: 43, y: 275, w: 306, h: 286 },
+  /** 8-1 … 8-2: the plane flies in, pauses, flies on. */
+  "plane-in": { asset: "plane.webp", x: -174, y: 278, w: 478, h: 319 },
+  plane: { asset: "plane.webp", x: -38, y: 278, w: 478, h: 319 },
+  "plane-out": { asset: "plane.webp", x: 106, y: 278, w: 478, h: 319 },
+  /** 9-1: at a poster with its author. */
+  posters: { asset: "posters.webp", x: -31, y: 236, w: 460.8, h: 307.2 },
+  /** 10-x: the other poster (the Figma node is mirrored; the file is already flipped). */
+  posters2: { asset: "posters2.webp", x: -31, y: 236, w: 460.8, h: 307.2 },
+  /** 11-x: me, and the group to join. */
+  "reception-me": { asset: "reception_me.webp", x: 4, y: 227, w: 200, h: 299 },
+  "reception-group": { asset: "reception_group.webp", x: 181, y: 252, w: 221, h: 265 },
+  /** 12-x: around the table. */
+  dinner: { asset: "dinner.webp", x: -38, y: 267, w: 514, h: 342 },
+} as const;
+export type SpriteName = keyof typeof SPRITES;
+
 export interface BubbleSpec {
-  /** File under /public/ui: a 2× PNG export of a pixel bubble, or the Figma SVG for the blurred ones. */
+  /** File under /public/ui: a 2× PNG export of a pixel bubble, or the Figma SVG for the blurred one. */
   asset: string;
-  /** Where the art is drawn (the exports of the dark/call bubbles carry 8.4px of blur padding, already included). */
+  /** Where the art is drawn (the SVG carries 8.4px of blur padding, already included). */
   art: Rect;
   /** Text block from the frame. */
   text: Rect;
   font: "jersey20" | "jersey25";
   color: string;
   lineHeight: number;
-  /** Mirror the art horizontally (tail on the other side). */
-  flip?: boolean;
-  /** Text box wraps inside its width (only the big lab bubble); others are auto-width. */
+  /** Text box wraps inside its width; others are auto-width. */
   wrap?: boolean;
-  /** Portrait drawn next to the bubble (e.g. the caller), under /public/sprites. */
+  /** Portrait drawn next to the bubble (the caller), under /public/sprites. */
   portrait?: { asset: string } & Rect;
   /** Where the pop-in animation grows from (CSS transform-origin), i.e. the tail. */
   origin?: string;
 }
 
+/** Pixel speech bubbles: Jersey 20 18px #798ea5. */
 const LIGHT = { font: "jersey20", color: "#798ea5", lineHeight: 1.3 } as const;
-const DARK = { font: "jersey20", color: "#ffffff", lineHeight: 1.3 } as const;
 
 export const BUBBLES = {
-  /** 2-1 / 2-2: the labmate. */
-  "lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 177, w: 306, h: 174 }, text: { x: 76, y: 204, w: 263, h: 92 }, wrap: true, origin: "68% 100%" },
-  /** 3-2 / 3-3: junior A. */
-  "junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 177, w: 185, h: 150 }, text: { x: 216, y: 205, w: 147, h: 46 }, origin: "45% 100%" },
-  /** 3-2 / 3-3: junior B ("Me too!!"). */
-  "junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 295, w: 106, h: 73 }, text: { x: 195, y: 310, w: 53, h: 23 }, origin: "30% 100%" },
-  /** 4-1, 5-1, 6-1: the player's thoughts at the desk ("Rectangle 17", 274×132). */
-  "desk-dark": { ...DARK, asset: "bubble_dark_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, origin: "50% 100%" },
-  /** 8-1: the shorter thought bubble (274×114). */
-  "desk-dark-short": { ...DARK, asset: "bubble_dark_114.svg", art: { x: 33 - 8.4, y: 156 - 8.4, w: 274 + 16.8, h: 114 + 16.8 }, text: { x: 57, y: 187, w: 242, h: 46 }, origin: "50% 100%" },
-  /** 10-1 / 10-2: at the posters, tail pointing right (Figma node is mirrored; export is pre-flipped). */
-  "poster-right": { ...LIGHT, asset: "bubble_245x171_flip.png", art: { x: 96, y: 226, w: 245, h: 171 }, text: { x: 155, y: 257, w: 131, h: 69 }, origin: "60% 100%" },
-  /** 11-1 / 11-2: at the posters, tail pointing left. */
-  poster: { ...LIGHT, asset: "bubble_245x171.png", art: { x: 111, y: 229, w: 245, h: 171 }, text: { x: 143, y: 272, w: 164, h: 46 }, origin: "45% 100%" },
-  /** 12-1 / 12-2: "Which table should I join?" */
-  table: { ...LIGHT, asset: "bubble_230x98.png", art: { x: 79, y: 247, w: 230, h: 98 }, text: { x: 108, y: 270, w: 168, h: 23 }, origin: "50% 100%" },
-  /** 13-1 / 13-2: the dinner question. */
-  "dinner-main": { ...LIGHT, asset: "bubble_213x173.png", art: { x: 167, y: 160, w: 213, h: 173 }, text: { x: 191, y: 193.7, w: 169, h: 46 }, origin: "45% 100%" },
-  /** 13-1 / 13-2: "I think..." (mirrored node; export is pre-flipped). */
-  "dinner-small": { ...LIGHT, asset: "bubble_106x73_flip.png", art: { x: 61, y: 290, w: 106, h: 73 }, text: { x: 87, y: 305, w: 52, h: 23 }, origin: "70% 100%" },
-  /** 7-1 / 7-2: the caller ("Union" 184×259.5 at 186,137 + image 90). */
+  /** 1-2, 1-3: the labmate. */
+  "lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 132, w: 306, h: 174 }, text: { x: 76, y: 159, w: 263, h: 92 }, wrap: true, origin: "68% 100%" },
+  /** 2-3, 2-4: junior A. */
+  "junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 144, w: 185, h: 150 }, text: { x: 216, y: 172, w: 147, h: 46 }, origin: "45% 100%" },
+  /** 2-3, 2-4: junior B ("Me too!!"). */
+  "junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 255, w: 106, h: 73 }, text: { x: 195, y: 270, w: 53, h: 23 }, origin: "30% 100%" },
+  /** 3-x, 4-x, 5-x, 7-x: my thoughts at the desk ("Rectangle 17": white, radius 66, rough blurred edge). */
+  desk: { font: "jersey20", color: "#393638", lineHeight: 1.3, asset: "bubble_thought_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, wrap: true, origin: "50% 100%" },
+  /** 6-2, 6-3: the caller (Pixelated Union 190×265 + image 90). */
   call: {
     font: "jersey25",
     color: "#393638",
     lineHeight: 1.2,
-    asset: "bubble_call.svg",
-    art: { x: 186 - 8.4, y: 137 - 8.4, w: 200.8, h: 276.3 },
-    text: { x: 202, y: 181, w: 157, h: 66 },
-    portrait: { asset: "caller", x: 293, y: 127, w: 102, h: 92 },
-    origin: "45% 100%",
-  },
-
-  // Figma Flow → "시나리오_시안2" (simplified backgrounds, scene variant "simple").
-  // Same bubble art unless noted; positions from the 시안2 frames. Files under ui/simple/
-  // are 2× exports of the 시안2 nodes with the frame colour keyed out.
-  /** 2-1 / 2-2 (시안2): 45px higher. */
-  "s2-lab-big": { ...LIGHT, asset: "bubble_306x174.png", art: { x: 46, y: 132, w: 306, h: 174 }, text: { x: 76, y: 159, w: 263, h: 92 }, wrap: true, origin: "68% 100%" },
-  "s2-junior-main": { ...LIGHT, asset: "bubble_185x150.png", art: { x: 195, y: 144, w: 185, h: 150 }, text: { x: 216, y: 172, w: 147, h: 46 }, origin: "45% 100%" },
-  "s2-junior-small": { ...LIGHT, asset: "bubble_106x73.png", art: { x: 169, y: 255, w: 106, h: 73 }, text: { x: 195, y: 270, w: 53, h: 23 }, origin: "30% 100%" },
-  /** 4-2, 5-2, 6-2, 8-2 (시안2): "Rectangle 17" in light lavender #e3d7fd with dark text. */
-  "s2-desk": { font: "jersey20", color: "#393638", lineHeight: 1.3, asset: "simple/bubble_light_132.svg", art: { x: 33 - 8.4, y: 138 - 8.4, w: 274 + 16.8, h: 132 + 16.8 }, text: { x: 57, y: 169, w: 242, h: 69 }, origin: "50% 100%" },
-  /** 7-2 (시안2): pixel call bubble (Pixelated Union 190×265) + image 90. */
-  "s2-call": {
-    font: "jersey25",
-    color: "#393638",
-    lineHeight: 1.2,
-    asset: "simple/bubble_call_190x265.png",
+    asset: "bubble_call_190x265.png",
     art: { x: 186, y: 137, w: 190, h: 265 },
     text: { x: 209, y: 186, w: 157, h: 66 },
-    portrait: { asset: "caller", x: 293, y: 127, w: 102, h: 92 },
+    portrait: { asset: "caller.webp", x: 293, y: 127, w: 102, h: 92 },
     origin: "45% 100%",
   },
-  /** 10-2 (시안2): mirrored node spanning x31…276 (export already mirrored). */
-  "s2-poster-left": { ...LIGHT, asset: "simple/bubble_245x171_left.png", art: { x: 31, y: 170, w: 245, h: 171 }, text: { x: 90, y: 201, w: 131, h: 69 }, origin: "53% 100%" },
-  "s2-poster": { ...LIGHT, asset: "simple/bubble_245x171.png", art: { x: 129, y: 170, w: 245, h: 171 }, text: { x: 146, y: 213, w: 212, h: 46 }, origin: "43% 100%" },
-  "s2-table": { ...LIGHT, asset: "bubble_230x98.png", art: { x: 136, y: 130, w: 230, h: 98 }, text: { x: 170, y: 141, w: 163, h: 46 }, origin: "50% 100%" },
-  "s2-dinner-main": { ...LIGHT, asset: "simple/bubble_215x150.png", art: { x: 157, y: 175, w: 215, h: 150 }, text: { x: 181, y: 209, w: 169, h: 46 }, origin: "43% 100%" },
-  "s2-dinner-small": { ...LIGHT, asset: "simple/bubble_106x73.png", art: { x: 46, y: 256, w: 106, h: 73 }, text: { x: 72, y: 271, w: 52, h: 23 }, origin: "23% 100%" },
+  /** 9-1: at the poster (mirrored node spanning x31…276; the export is already mirrored). */
+  "poster-left": { ...LIGHT, asset: "bubble_245x171_left.png", art: { x: 31, y: 170, w: 245, h: 171 }, text: { x: 90, y: 201, w: 131, h: 69 }, origin: "53% 100%" },
+  /** 10-x */
+  poster: { ...LIGHT, asset: "bubble_245x171.png", art: { x: 129, y: 170, w: 245, h: 171 }, text: { x: 146, y: 213, w: 212, h: 46 }, origin: "43% 100%" },
+  /** 11-x */
+  table: { ...LIGHT, asset: "bubble_230x98.png", art: { x: 136, y: 189, w: 230, h: 98 }, text: { x: 170, y: 200, w: 163, h: 46 }, origin: "50% 100%" },
+  /** 12-x: the question at the table. */
+  "dinner-main": { ...LIGHT, asset: "bubble_215x150.png", art: { x: 157.36, y: 181, w: 215, h: 150 }, text: { x: 181.36, y: 214.7, w: 169, h: 46 }, origin: "43% 100%" },
+  /** 12-2: "I think..." */
+  "dinner-small": { ...LIGHT, asset: "bubble_106x73_think.png", art: { x: 46.36, y: 256, w: 106, h: 73 }, text: { x: 72.36, y: 271, w: 52, h: 23 }, origin: "23% 100%" },
 } satisfies Record<string, BubbleSpec>;
 
 export type BubblePreset = keyof typeof BUBBLES;
@@ -103,51 +136,44 @@ export type PillColor = "orange" | "pink" | "blue" | "green";
 /** Choice pills: 345 wide; 50px single-line (x=28) or 65px two-line (x=29). */
 export const PILL = { 50: { x: 28, w: 345, h: 50 }, 65: { x: 29, w: 345, h: 65 } } as const;
 export type PillHeight = keyof typeof PILL;
+/** Pill y's: four 50px choices, or two 65px ones (the same on every frame). */
+export const PILL_YS = { 4: [557, 616, 675, 734], 2: [632, 715] } as const;
 
-export const CAPTION: Rect = { x: 26, y: 655, w: 349, h: 81 };
-export type CaptionStyle = "silk-white" | "silk-black" | "jersey-center-624" | "s2-narration" | "s2-chi" | "s2-question";
-export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; font: "silk" | "jersey25"; align: "left" | "center"; lineHeight: number; color: string; size?: number }> = {
-  "silk-white": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#ffffff" },
-  /** CHI scenes (9-1, 9-2, 12-0): black on the bright floor. */
-  "silk-black": { box: CAPTION, font: "silk", align: "left", lineHeight: 1.5, color: "#000000" },
-  /** 3-2 / 3-3: Jersey 25, centred, just above the two pills. */
-  "jersey-center-624": { box: { x: 27, y: 624, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#ffffff" },
-  /** 시안2 frame "7" (1): Jersey 25 24px, dark, centred under the illustration. */
-  "s2-narration": { box: { x: 27, y: 601, w: 349, h: 87 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#393638", size: 24 },
-  /** 시안2 CHI frame (9-1): Jersey 25 24px under the plane. */
-  "s2-chi": { box: { x: 80, y: 621, w: 242, h: 62 }, font: "jersey25", align: "center", lineHeight: 1.3, color: "#393638", size: 24 },
-  /** 시안2 3-3: the question above the two pills. */
-  "s2-question": { box: { x: 27, y: 567, w: 349, h: 44 }, font: "jersey25", align: "center", lineHeight: 1.2, color: "#393638" },
+/** Narration and prompts: Jersey 25, black, centred. */
+export type CaptionStyle = "intro" | "narration" | "narration-low" | "chi" | "question";
+export const CAPTION_STYLES: Record<CaptionStyle, { box: Rect; lineHeight: number; size: number }> = {
+  /** 0: as "narration", its box 1px to the right. */
+  intro: { box: { x: 27, y: 601, w: 349, h: 87 }, lineHeight: 1.2, size: 24 },
+  /** 1-1, 2-2, 6-1: 24px under the characters. */
+  narration: { box: { x: 26, y: 601, w: 349, h: 87 }, lineHeight: 1.2, size: 24 },
+  /** 9-1 (first): the same, lower (y 655). */
+  "narration-low": { box: { x: 26, y: 655, w: 349, h: 29 }, lineHeight: 1.2, size: 24 },
+  /** 8-1: under the plane. */
+  chi: { box: { x: 80, y: 621, w: 242, h: 62 }, lineHeight: 1.3, size: 24 },
+  /** 2-4: the question above the two choices, 20px. */
+  question: { box: { x: 27, y: 567, w: 349, h: 48 }, lineHeight: 1.2, size: 20 },
 };
+export const CAPTION_COLOR = "#000000";
 
-export const NEXT: Rect = { x: 269, y: 798, w: 102, h: 31 };
-export const COUNTER: Rect = { x: 34, y: 23, w: 60, h: 27 };
+/** NEXT>>: Jersey 25 32px #785ce2 at x269; y802 on chapters 0–7, y798 from chapter 8 on (story.ts). */
+export const NEXT = { x: 269, w: 96, h: 32, size: 32, color: "#785ce2" } as const;
+/** "N/11": Silkscreen 18px #785ce2, top-left. */
+export const COUNTER = { x: 28, y: 37, w: 60, h: 27, color: "#785ce2" } as const;
 
-/** Counter and NEXT>> per scene variant: 시안2 draws both in purple (counter top-left at 27,37). */
-export const CHROME = {
-  original: {
-    counter: { box: COUNTER, color: "#ffffff" },
-    next: { box: NEXT, font: "silk", size: 24, color: "#ffffff" },
-  },
-  simple: {
-    counter: { box: { x: 27, y: 37, w: 60, h: 27 }, color: "#785ce2" },
-    next: { box: { x: 269, y: 802, w: 96, h: 32 }, font: "jersey25", size: 32, color: "#785ce2" },
-  },
-} as const;
+/** The dip between chapters (Figma "Rectangle 50" on the (transition) frames: #43344d at 73 %). */
+export const DIP = { color: "#43344d", opacity: 0.73 } as const;
+/** Colour beside the scene where even the wide background ends (very wide windows). */
+export const STAGE_EDGE = "#ece6f5";
 
-/** "Ring" / "ring!" on frame 7-0 (Silkscreen Bold 20, #f9d782). */
-export const SFX = [
-  { text: "Ring", box: { x: 285, y: 390, w: 70, h: 42 } },
-  { text: "ring!", box: { x: 316, y: 414, w: 75, h: 30 } },
-] as const;
-
-/** Frame 0: account screen. */
+/** Frame "시작화면": account screen on the flat #fef4ff page. */
 export const START = {
-  logo: { x: 27, y: 167.5, w: 355, h: 91 },
-  hero: { x: 39, y: 302, w: 321, h: 351 },
-  namePill: { x: 95, y: 623, w: 212, h: 49 },
-  passwordPill: { x: 95, y: 695, w: 212, h: 49 },
-  start: { x: 244, y: 787, w: 112, h: 41 },
+  background: "#fef4ff",
+  logo: { x: 27, y: 166.5, w: 355, h: 91 },
+  hero: { x: 39, y: 251, w: 321, h: 351 },
+  namePill: { x: 95, y: 590, w: 212, h: 49 },
+  passwordPill: { x: 95, y: 662, w: 212, h: 49 },
+  /** Silkscreen 32px #5d359d */
+  start: { x: 145, y: 787, w: 112, h: 41, color: "#5d359d" },
 } as const;
 
 /** Frames 14-1 / 14-2 (loading). */

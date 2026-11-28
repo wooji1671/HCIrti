@@ -5,21 +5,20 @@
  * screen changes never wait on the network. The list is derived from the
  * scenario, so new frames are covered automatically.
  */
-import { BUBBLES } from "@/content/layout";
+import { BACKGROUNDS, BUBBLES, SPRITES } from "@/content/layout";
 import { SCENARIO } from "@/content/story";
-import { SCENE_VARIANTS, sceneUrl } from "@/content/variants";
 
 export function gameImageUrls(): string[] {
   const urls = new Set<string>();
   for (const s of SCENARIO) {
-    // Both scene variants: the player can switch on the start screen.
-    if (s.advance !== "loading") for (const v of SCENE_VARIANTS) urls.add(sceneUrl(s, v));
-  }
-  for (const b of Object.values(BUBBLES)) {
-    urls.add(`/ui/${b.asset}`);
-    if ("portrait" in b && b.portrait) urls.add(`/sprites/${b.portrait.asset}.png`);
-  }
-  for (const s of SCENARIO) {
+    if (s.advance === "loading") continue;
+    urls.add(`/scenes/${BACKGROUNDS[s.background.image].file}`);
+    for (const name of s.sprites) urls.add(`/sprites/${SPRITES[name].asset}`);
+    for (const b of s.bubbles ?? []) {
+      const spec = BUBBLES[b.preset];
+      urls.add(`/ui/${spec.asset}`);
+      if ("portrait" in spec && spec.portrait) urls.add(`/sprites/${spec.portrait.asset}`);
+    }
     if (s.advance === "choice") for (const c of s.pillColors) urls.add(`/ui/pill_${c}_${s.pillHeight}.png`);
   }
   urls.add("/ui/logo.png");

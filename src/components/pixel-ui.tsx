@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { At } from "@/components/Stage";
 import type { Bubble, Choice } from "@/content/story";
-import { BUBBLES, CAPTION_STYLES, CHROME, PILL, SFX, type BubbleSpec, type CaptionStyle, type PillColor, type PillHeight } from "@/content/layout";
+import { BUBBLES, CAPTION_COLOR, CAPTION_STYLES, COUNTER, NEXT, PILL, type BubbleSpec, type CaptionStyle, type PillColor, type PillHeight } from "@/content/layout";
 
 const FONT = { jersey20: "font-jersey20", jersey25: "font-jersey25" } as const;
 
@@ -19,18 +19,18 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
         w={art.w}
         h={art.h}
         className="pop-in"
-        style={{ "--pop-origin": spec.origin ?? "50% 100%", ...(spec.flip ? { transform: "scaleX(-1)" } : {}) } as React.CSSProperties}
+        style={{ "--pop-origin": spec.origin ?? "50% 100%" } as React.CSSProperties}
       >
         <Image src={`/ui/${spec.asset}`} alt="" width={Math.round(art.w * 2)} height={Math.round(art.h * 2)} className={`h-full w-full ${spec.asset.endsWith(".png") ? "pixel" : ""}`} priority />
       </At>
       {spec.portrait && (
         <At x={spec.portrait.x} y={spec.portrait.y} w={spec.portrait.w} h={spec.portrait.h} className="pop-in" style={{ "--pop-origin": "50% 100%" } as React.CSSProperties}>
-          <Image src={`/sprites/${spec.portrait.asset}.png`} alt="" width={400} height={355} className="pixel h-full w-full object-contain" />
+          <Image src={`/sprites/${spec.portrait.asset}`} alt="" width={306} height={275} className="smooth h-full w-full" />
         </At>
       )}
       <At
         x={text.x}
-        y={text.y}
+        y={text.y + TEXT_DY}
         w={text.w}
         className={`fade-in-late ${FONT[spec.font]} text-[18px] tracking-[-0.2px] ${spec.wrap ? "whitespace-pre-wrap" : "whitespace-pre"}`}
         style={{ color: spec.color, lineHeight: spec.lineHeight }}
@@ -41,65 +41,55 @@ export function SpeechBubble({ bubble }: { bubble: Bubble }) {
   );
 }
 
-/** Bottom narration (Silkscreen white by default; 3-2 / 3-3 use Jersey 25 centred). */
-export function Caption({ style = "silk-white", children }: { style?: CaptionStyle; children: React.ReactNode }) {
+/** Narration and prompts under the scene: Jersey 25, black, centred (see CAPTION_STYLES). */
+export function Caption({ style = "narration", children }: { style?: CaptionStyle; children: React.ReactNode }) {
   const c = CAPTION_STYLES[style];
   return (
     <At
       x={c.box.x}
-      y={c.box.y}
+      y={c.box.y + (c.size >= 24 ? TEXT_DY : 0)}
       w={c.box.w}
-      className={`${c.font === "silk" ? "font-silk" : "font-jersey25"} tracking-[-0.2px] whitespace-pre-wrap ${c.align === "center" ? "text-center" : ""}`}
-      style={{ lineHeight: c.lineHeight, color: c.color, fontSize: c.size ?? 18 }}
+      className="font-jersey25 text-center whitespace-pre-wrap"
+      style={{ lineHeight: c.lineHeight, color: CAPTION_COLOR, fontSize: c.size, letterSpacing: `${-0.011 * c.size}px` }}
     >
-      {children}
+      {typeof children === "string" ? figmaSpaces(children) : children}
     </At>
   );
 }
 
-type Chrome = keyof typeof CHROME;
+/** Browsers set these fonts 1px higher in the line box than Figma does (18px bubble text, 24px narration). */
+const TEXT_DY = 1;
 
-/** "0/11" in the top-left corner: white (시나리오) or purple (시안2). */
-export function Counter({ value, total, chrome = "original" }: { value: number; total: number; chrome?: Chrome }) {
-  const c = CHROME[chrome].counter;
+/**
+ * Figma counts a space before a line break when it centres the line (not one
+ * at the very end of the text); CSS lets it hang. A no-break space is counted,
+ * so centred lines land where the frames have them.
+ */
+function figmaSpaces(text: string): string {
+  return text.replace(/ +$/, "").replace(/ (?=\n)/g, "\u00a0");
+}
+
+/** "N/11" in the top-left corner (Silkscreen 18px, purple). */
+export function Counter({ value, total }: { value: number; total: number }) {
   return (
-    <At
-      x={c.box.x}
-      y={c.box.y}
-      w={c.box.w}
-      className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap"
-      style={{ color: c.color }}
-    >
+    <At x={COUNTER.x} y={COUNTER.y} w={COUNTER.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap" style={{ color: COUNTER.color }}>
       {value}/{total}
     </At>
   );
 }
 
-export function NextButton({ onClick, chrome = "original" }: { onClick: () => void; chrome?: Chrome }) {
-  const n = CHROME[chrome].next;
+/** NEXT>> (Jersey 25 32px, purple) at the frame's y. */
+export function NextButton({ onClick, y = 802 }: { onClick: () => void; y?: number }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label="Next"
-      className={`${n.font === "silk" ? "font-silk" : "font-jersey25"} absolute cursor-pointer text-left leading-none active:translate-y-[2px]`}
-      style={{ left: n.box.x - 12, top: n.box.y - 12, width: n.box.w + 24, height: n.box.h + 24, paddingLeft: 12, paddingTop: 12, fontSize: n.size, color: n.color }}
+      className="font-jersey25 absolute flex cursor-pointer items-start text-left leading-none whitespace-nowrap active:translate-y-[2px]"
+      style={{ left: NEXT.x - 12, top: y - 12, width: NEXT.w + 24, height: NEXT.h + 24, paddingLeft: 12, paddingTop: 12, fontSize: NEXT.size, color: NEXT.color }}
     >
       NEXT&gt;&gt;
     </button>
-  );
-}
-
-/** "Ring ring!" on frame 7-0. */
-export function RingRing() {
-  return (
-    <>
-      {SFX.map((s) => (
-        <At key={s.text} x={s.box.x} y={s.box.y} w={s.box.w} className="font-silk text-[20px] leading-[1.5] font-bold tracking-[-0.2px] whitespace-nowrap text-[#f9d782]">
-          {s.text}
-        </At>
-      ))}
-    </>
   );
 }
 
@@ -134,7 +124,7 @@ export function Pills({
         >
           <Image src={`/ui/pill_${colors[i]}_${height}.png`} alt="" width={p.w * 2} height={p.h * 2} className="pixel absolute inset-0 h-full w-full" priority />
           <span
-            className={`font-jersey25 text-ink-soft absolute inset-x-2 top-0 flex items-center justify-center text-center text-[18px] tracking-[-0.2px] whitespace-pre ${tall ? "bottom-[4px] leading-[1.2]" : "bottom-[2px] leading-[1.5]"}`}
+            className={`font-jersey25 text-ink-soft absolute inset-x-2 top-0 flex items-center justify-center text-center text-[18px] tracking-[-0.2px] whitespace-pre ${tall ? "bottom-[8px] leading-[1.2]" : "bottom-[5px] leading-[1.5]"}`}
           >
             {c.text}
           </span>

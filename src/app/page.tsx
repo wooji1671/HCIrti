@@ -7,7 +7,6 @@ import { At, Stage } from "@/components/Stage";
 import { DEMO_NAME, DEMO_TAPS, DEMO_TAP_GAP_MS, DEMO_TYPE, answersFor, demoCollection } from "@/content/demo";
 import { START } from "@/content/layout";
 import { lastChoiceId } from "@/content/story";
-import { SCENE_VARIANTS, VARIANT_LABEL, parseVariant } from "@/content/variants";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
 import { login } from "@/lib/sync";
@@ -16,7 +15,7 @@ import { useGame } from "@/store/game";
 const MIN_PASSWORD = 4;
 
 /**
- * Figma frame "0": blurred lab, logo, hero, name + password, START.
+ * Figma frame "시작화면": logo, hero, name + password, START on the flat page.
  * Name + password is the player's account: the same pair resumes the same
  * progress on any device.
  */
@@ -34,13 +33,6 @@ export default function StartPage() {
   useEffect(() => {
     void preloadGame();
   }, []);
-
-  // Test links: /?bg=1 (original scenes) or /?bg=2 (시안2, simplified scenes).
-  const setSceneVariant = g.setSceneVariant;
-  useEffect(() => {
-    const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
-    if (v) setSceneVariant(v);
-  }, [setSceneVariant]);
 
   // Test shortcut: five quick taps on START while it is inactive (name or
   // password missing) open the result as if the game had been played, with
@@ -81,13 +73,8 @@ export default function StartPage() {
   }
 
   return (
-    <Stage background="#2a2238">
+    <Stage background={START.background}>
       <form onSubmit={onStart} className="absolute inset-0">
-        {/* image 55 with the 2.5px layer blur from the design */}
-        <div
-          className="absolute inset-[-6px]"
-          style={{ backgroundImage: "url(/scenes/start_room.png)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(2.5px)" }}
-        />
         <At {...START.logo}>
           <Image src="/ui/logo.png" alt="HCI — What's your researcher type?" width={710} height={182} className="pixel h-full w-full" priority />
         </At>
@@ -112,7 +99,7 @@ export default function StartPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="your Password"
+            placeholder="Password"
             minLength={MIN_PASSWORD}
             maxLength={64}
             autoComplete="current-password"
@@ -123,49 +110,23 @@ export default function StartPage() {
         </Field>
 
         {error && (
-          <At x={26} y={752} w={350} className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#ffb4b4]">
+          <At x={26} y={752} w={350} className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#c2416b]">
             {error}
           </At>
         )}
         {!isSupabaseConfigured && (
-          <At x={26} y={752} w={350} className="font-jersey25 text-center text-[14px] leading-[1.3] text-white/60">
+          <At x={26} y={752} w={350} className="font-jersey25 text-ink/45 text-center text-[14px] leading-[1.3]">
             offline mode: progress is kept on this device only
           </At>
         )}
-
-        {/* Test switch: which scene art the story uses (Figma 시나리오 vs 시나리오_시안2). */}
-        <div
-          role="radiogroup"
-          aria-label="Background version"
-          className="font-silk absolute flex items-center gap-2 text-[14px] leading-none text-white"
-          style={{ left: 0, right: 0, top: 96, justifyContent: "center" }}
-        >
-          <span className="opacity-80">BG</span>
-          {SCENE_VARIANTS.map((v) => {
-            const on = g.sceneVariant === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setSceneVariant(v)}
-                className="cursor-pointer border-2 border-white px-2 py-1 transition-colors"
-                style={{ background: on ? "#ffffff" : "transparent", color: on ? "#2a2238" : "#ffffff" }}
-              >
-                {VARIANT_LABEL[v]}
-              </button>
-            );
-          })}
-        </div>
 
         {/* Not `disabled` when inactive: it still has to count taps for the test shortcut. */}
         <button
           type="submit"
           aria-disabled={!ready}
           onClick={ready || busy ? undefined : onInactiveTap}
-          className={`font-silk absolute text-[32px] leading-none text-white transition-opacity ${ready ? "cursor-pointer" : "cursor-default opacity-40"}`}
-          style={{ left: START.start.x - 10, top: START.start.y - 10, padding: 10 }}
+          className={`font-silk absolute text-[32px] leading-none transition-opacity ${ready ? "cursor-pointer" : "cursor-default opacity-40"}`}
+          style={{ left: START.start.x - 10, top: START.start.y - 5, padding: 10, color: START.start.color }}
         >
           {busy ? "..." : "START"}
         </button>

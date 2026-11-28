@@ -1,35 +1,41 @@
 import type { Pole } from "./axes";
-import type { BubblePreset, CaptionStyle, PillColor, PillHeight } from "./layout";
+import { PILL_YS, type BackgroundName, type BubblePreset, type CaptionStyle, type PillColor, type PillHeight, type SpriteName } from "./layout";
 
 /**
- * The HCIrti scenario, screen by screen — frames 1 … 14 of the Figma page
- * "Flow", section "시나리오". Frame 0 is the account screen (`/`).
+ * The HCIrti scenario, screen by screen: the frames of the Figma page "Flow",
+ * section "시나리오_게임플레이" (frame "시작화면" is the account screen, `/`;
+ * the loading screen is in "시나리오_게임결과").
+ *
+ * Screen ids are the frame names; frames that share a name get a letter
+ * (two "8-1", three "9-1"). A chapter is a question: 1 … 7 in the lab,
+ * 8 is the flight to CHI (no question), 9 … 12 are questions 8 … 11.
  *
  * How a screen advances:
  *   - `choice`: tapping a choice records the answer and moves on
  *   - `next`:   the NEXT>> button moves on
- *   - `auto`:   no button; moves on after `durationMs`
+ *   - `auto`:   no button in the frame; moves on after `durationMs`
  *
- * Transitions between screens:
- *   - default: cross-fade of the background (bare "(transition)" frames are
- *     `auto` beats)
- *   - `exit: "fade"` on the screen being left: dip to black ("(fadeout)")
- *   - `enter: "fade"` on the screen arriving: fade up from black ("(fadein)")
- *   - both together = a chapter break that reads as time passing
+ * What changes between screens (see <Scene>):
+ *   - the same background at another x: the camera slides (the walk in 0 … 2)
+ *   - the same sprite somewhere else: it moves there (the plane in 8)
+ *   - anything else cross-fades
+ *   - `exit: "fade"` on the screen being left and `enter: "fade"` on the one
+ *     arriving: the dip of the "(transition)" frames (3-1, 5-1, 7-3, 8-2, 12-3)
  *
- * Screen ids, question ids and choice ids are persisted (localStorage + DB):
- * never rename them, only add new ones.
+ * Screen ids, question ids and choice ids are persisted (localStorage + DB).
+ * Question and choice ids never change; screen ids were renumbered with this
+ * scenario, so a saved screen id is checked against the answers on resume
+ * (`resumeScreenId`).
  */
 
 /** The counter in the top-left corner reads "question/TOTAL_QUESTIONS". */
 export const TOTAL_QUESTIONS = 11;
 
-const BEAT = 1400; // ms for a "(transition)" screen: the scene alone, no text
-/** Figma 10-0 (transition) colour, used opaque: the screen turns lavender while the scene changes underneath. */
-const LAVENDER_WASH = "rgb(195, 190, 227)";
-/** How long a wash screen (10-0, 12-0) lasts, including its 200 ms flood-in. */
-const WASH_BEAT = 600;
-const LINGER = 3000; // ms for a caption with no NEXT button
+/** A frame with nothing to read and no NEXT>> (the walk, the plane flying in). */
+const BEAT = 1400;
+/** A frame with a line to read and no NEXT>>: narration, or a bubble before its choices appear. */
+const READ = 2600;
+const BUBBLE_BEAT = 1700;
 
 export interface Choice {
   id: string;
@@ -46,20 +52,21 @@ export interface Bubble {
 
 interface ScreenBase {
   id: string;
-  /** Figma frame name, for cross-referencing the design. */
+  /** Figma frame name (and node id where names repeat), for cross-referencing the design. */
   figma: string;
-  /** File under /public/scenes (without .png). */
-  background: string;
+  /** The wide background and where it sits (x of the image in frame coordinates). */
+  background: { image: BackgroundName; x: number };
+  /** Character illustrations on top of it (layout.SPRITES). */
+  sprites: readonly SpriteName[];
   bubbles?: readonly Bubble[];
   caption?: string;
   captionStyle?: CaptionStyle;
-  /** Show the "Ring ring!" sound-effect text (layout.SFX). */
-  sfx?: boolean;
+  /** Chapters 0 and 8 have no question counter. */
+  counter?: false;
+  /** y of NEXT>> in the frame: 802, or 798 from chapter 8 on. */
+  nextY?: number;
   enter?: "fade";
   exit?: "fade";
-  /** Tint laid over the scene while this screen shows; fades in on entry and out
-   *  as the next screen (and its scene) arrives. Figma "Rectangle 50" on 10-0. */
-  wash?: string;
 }
 
 export interface NextScreen extends ScreenBase {
@@ -83,7 +90,7 @@ export interface ChoiceScreen extends ScreenBase {
   pillYs: readonly number[];
 }
 
-/** Frames 14-1 / 14-2: the result is computed and saved while the bar fills, then /result opens. */
+/** Frames "1-1 / 1-2 (loading)" of 시나리오_게임결과: the result is computed and saved while the bar fills, then /result opens. */
 export interface LoadingScreen {
   id: string;
   figma: string;
@@ -92,42 +99,59 @@ export interface LoadingScreen {
 }
 
 export type Screen = NextScreen | AutoScreen | ChoiceScreen | LoadingScreen;
+/** Every screen but the loading one. */
+export type PlayScreen = Exclude<Screen, LoadingScreen>;
+
+// Backgrounds as the frames place them ------------------------------------------
+
+const CORRIDOR_0 = { image: "bg1", x: -351 } as const;
+const CORRIDOR_1 = { image: "bg1", x: -487 } as const;
+const CORRIDOR_2 = { image: "bg1", x: -594 } as const;
+const LAB = { image: "bg2", x: -486 } as const;
+const SKY = { image: "bg3", x: -737 } as const;
+const POSTERS = { image: "bg4", x: -536 } as const;
+const RECEPTION = { image: "bg5", x: -619 } as const;
+
+const FOUR = { pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: PILL_YS[4] } as const;
+const two = (a: PillColor, b: PillColor) => ({ pillHeight: 65, pillColors: [a, b], pillYs: PILL_YS[2] }) as const;
+/** NEXT>> sits 4px higher from chapter 8 on. */
+const NEXT_HIGH = 798;
 
 // Recurring lines ------------------------------------------------------------
 
-const tabletsPrompt =
-  "We got a project with a senior center. They received 10 tablets, \nbut no one uses them. \nWhat should we do?";
-const juniorBubbles: readonly Bubble[] = [
+const tablets: Bubble = { preset: "lab-big", text: "We got a project with a senior center. They received 10 tablets, \nbut no one uses them. \nWhat should we do?" };
+const juniors: readonly Bubble[] = [
   { preset: "junior-main", text: "Research is so hard... \nPlease be my mentor!" },
   { preset: "junior-small", text: "Me too!!" },
 ];
-const coauthorCaption = "Whose family communication device study \nwould you co-author?";
-const readingPrompt = "It's my turn to pick a paper for \nthis week's lab reading group. \nWhat should I share?";
-const topicPrompt = "Technology keeps advancing. \nWhat direction should \nmy next research take?";
-const aiPrompt = "I've picked my topic, \nbut AI solved it overnight! \nWhat's next?";
-const callBubble: Bubble = { preset: "call", text: "“Hey, buddy... \nResearch life has been \nso hard lately...”" };
-const dinnerPrompt = "Phew... I'm getting hungry.\nWhat should I have for dinner?";
-const posterBubble: Bubble = { preset: "poster-right", text: "Wow, great work! \nIs that the author? \nI should go say....." };
-const badPaperBubble: Bubble = { preset: "poster", text: "Hmm... I'm not quite \nconvinced by this paper." };
-const tableBubble: Bubble = { preset: "table", text: "Which table should I join?" };
-const goodPaperBubble: Bubble = { preset: "dinner-main", text: "What do you think makes \nan HCI paper meaningful?" };
-const iThinkBubble: Bubble = { preset: "dinner-small", text: "I think..." };
+const reading: Bubble = { preset: "desk", text: "It's my turn to pick a paper for \nthis week's lab reading group. \nWhat should I share?" };
+const topic: Bubble = { preset: "desk", text: "Technology keeps advancing. \nWhat direction should \nmy next research take?" };
+const ai: Bubble = { preset: "desk", text: "I've picked my topic, \nbut AI solved it overnight! \nWhat's next?" };
+const call: Bubble = { preset: "call", text: "“Hey, buddy... \nResearch life has been \nso hard lately...”" };
+const dinner: Bubble = { preset: "desk", text: "Ugh, life's tough for everyone...\nWhatever. Let's just get dinner.\nWhat should I eat?" };
+// 9-1 (146:56513) and 10-1 word these two differently from their choice frames
+// (147:98227 "Wow, great work!", 10-2 "…still a bit skeptical about some parts of
+// this paper."); the bubble stays up across both, so one wording is used: the
+// first frame's, which is the newer edit.
+const poster: Bubble = { preset: "poster-left", text: "What a great work! \nIs that the author? \nI should go say....." };
+const badPaper: Bubble = { preset: "poster", text: "Though I'm a bit skeptical about\n some parts of this paper..." };
+const table: Bubble = { preset: "table", text: "So many people here, \nwho do I chat with first?" };
+const goodPaper: Bubble = { preset: "dinner-main", text: "What do you think makes \nan HCI paper meaningful?" };
+const iThink: Bubble = { preset: "dinner-small", text: "I think..." };
 
 // The scenario -----------------------------------------------------------------
 
 export const SCENARIO: readonly Screen[] = [
-  // 1 · A day at the lab
-  { id: "1", figma: "1", background: "lab_walk", advance: "next",
-    caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research." },
+  // 0 · On the way to the lab
+  { id: "0", figma: "0", background: CORRIDOR_0, sprites: ["walk"], advance: "next", counter: false,
+    caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research.", captionStyle: "intro" },
 
-  // 2 · The senior-center tablets
-  { id: "2-1a", figma: "2-1 (top)", background: "lab_colleague", advance: "next",
-    caption: "hmm... something tells you today’s going to be busy day..." },
-  { id: "2-1b", figma: "2-1", background: "lab_colleague", advance: "next",
-    bubbles: [{ preset: "lab-big", text: tabletsPrompt }] },
-  { id: "2-2", figma: "2-2", background: "lab_colleague", advance: "choice", questionId: "q-tablets",
-    bubbles: [{ preset: "lab-big", text: tabletsPrompt }],
-    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [590, 649, 708, 767],
+  // 1 · The senior-center tablets
+  { id: "1-1", figma: "1-1", background: CORRIDOR_1, sprites: ["pair-large"], advance: "next",
+    caption: "Hmm... Something tells you today’s going to be busy day..." },
+  { id: "1-2", figma: "1-2", background: CORRIDOR_1, sprites: ["pair"], advance: "next", bubbles: [tablets] },
+  { id: "1-3", figma: "1-3", background: CORRIDOR_1, sprites: ["pair"], advance: "choice", questionId: "q-tablets",
+    bubbles: [tablets], ...FOUR,
     choices: [
       { id: "tv", poles: ["T", "V"], text: "Build a voice interface and track usage." },
       { id: "ti", poles: ["T", "I"], text: "Turn tablets into something else and observe." },
@@ -135,101 +159,86 @@ export const SCENARIO: readonly Screen[] = [
       { id: "pi", poles: ["P", "I"], text: "Spend a month chatting with seniors." },
     ] },
 
-  // 3 · The juniors
-  { id: "3-0", figma: "3-0", background: "lab_walk", advance: "auto", durationMs: BEAT },
-  { id: "3-1", figma: "3-1", background: "lab_juniors", advance: "next",
+  // 2 · The juniors (2-1: walking on, no text and no NEXT>> in the frame)
+  { id: "2-1", figma: "2-1", background: CORRIDOR_1, sprites: ["walk"], advance: "auto", durationMs: BEAT },
+  { id: "2-2", figma: "2-2", background: CORRIDOR_2, sprites: ["juniors"], advance: "next",
     caption: "OH? You spot two junior lab members heading your way." },
-  { id: "3-2", figma: "3-2", background: "lab_juniors", advance: "next",
-    bubbles: juniorBubbles, caption: coauthorCaption, captionStyle: "jersey-center-624" },
-  { id: "3-3", figma: "3-3", background: "lab_juniors", advance: "choice", questionId: "q-coauthor", exit: "fade",
-    bubbles: juniorBubbles, caption: coauthorCaption, captionStyle: "jersey-center-624",
-    pillHeight: 65, pillColors: ["orange", "blue"], pillYs: [686, 769],
+  { id: "2-3", figma: "2-3", background: CORRIDOR_2, sprites: ["juniors"], advance: "next", bubbles: juniors },
+  { id: "2-4", figma: "2-4", background: CORRIDOR_2, sprites: ["juniors"], advance: "choice", questionId: "q-coauthor", exit: "fade",
+    bubbles: juniors, caption: "Whose family communication device study \nwould you co-author?", captionStyle: "question",
+    ...two("orange", "blue"),
     choices: [
       { id: "i", poles: ["I"], text: "Study one family closely \nand observe their stories over 3 years." },
       { id: "v", poles: ["V"], text: "Track device usage \nacross 1000 families for 3 weeks." },
     ] },
 
-  // 4 · Paper reading day (4-0 fadeout → fadein)
-  { id: "4-1", figma: "4-0 (fadein) / 4-1", background: "desk_happy", advance: "next", enter: "fade",
-    bubbles: [{ preset: "desk-dark", text: readingPrompt }] },
-  { id: "4-2", figma: "4-2", background: "desk_happy", advance: "choice", questionId: "q-reading-group",
-    bubbles: [{ preset: "desk-dark", text: readingPrompt }],
-    pillHeight: 65, pillColors: ["orange", "blue"], pillYs: [632, 715],
+  // 3 · Paper reading day (3-1 transition: the dip into the lab)
+  { id: "3-2", figma: "3-1 (transition) / 3-2", background: LAB, sprites: ["desk-happy"], advance: "next", enter: "fade", bubbles: [reading] },
+  { id: "3-3", figma: "3-3", background: LAB, sprites: ["desk-happy"], advance: "choice", questionId: "q-reading-group",
+    bubbles: [reading], ...two("orange", "blue"),
     choices: [
       { id: "n", poles: ["N"], text: "A classic HCI paper, still full of insight" },
       { id: "x", poles: ["X"], text: "An interesting column \nby a famous scholar from another field" },
     ] },
 
-  // 5 · My next research topic
-  { id: "5-0", figma: "5-0 (transition)", background: "desk_thinking", advance: "auto", durationMs: BEAT },
-  { id: "5-1", figma: "5-1", background: "desk_thinking", advance: "next",
-    bubbles: [{ preset: "desk-dark", text: topicPrompt }] },
-  { id: "5-2", figma: "5-2", background: "desk_thinking", advance: "choice", questionId: "q-next-topic",
-    bubbles: [{ preset: "desk-dark", text: topicPrompt }],
-    pillHeight: 65, pillColors: ["green", "pink"], pillYs: [632, 715],
+  // 4 · My next research topic
+  { id: "4-1", figma: "4-1", background: LAB, sprites: ["desk-thinking"], advance: "next", bubbles: [topic] },
+  { id: "4-2", figma: "4-2", background: LAB, sprites: ["desk-thinking"], advance: "choice", questionId: "q-next-topic",
+    bubbles: [topic], ...two("green", "pink"),
     choices: [
       { id: "t", poles: ["T"], text: "Study interactions between AI agents, \nwithout humans." },
       { id: "p", poles: ["P"], text: "Ask what people really need. \nDo we even need technology?" },
     ] },
+  { id: "4-3", figma: "4-3", background: LAB, sprites: ["desk-happy"], advance: "next", exit: "fade",
+    bubbles: [{ preset: "desk", text: "This could be an exciting new direction.\nLet’s see where it takes me!" }] },
 
-  // 6 · AI stole my idea
-  // 6-0 → 6-1: time passes (fade out, fade in), per the designer.
-  { id: "6-0a", figma: "6-0", background: "desk_happy", advance: "next", exit: "fade",
-    caption: "this could be an exciting new direction.\nlet’s see where it takes me!" },
-  { id: "6-1", figma: "6-0 (transition) / 6-1", background: "desk_frustrated", advance: "next", enter: "fade",
-    bubbles: [{ preset: "desk-dark", text: aiPrompt }] },
-  { id: "6-2", figma: "6-2", background: "desk_frustrated", advance: "choice", questionId: "q-ai",
-    bubbles: [{ preset: "desk-dark", text: aiPrompt }],
-    pillHeight: 65, pillColors: ["pink", "green"], pillYs: [632, 715],
+  // 5 · AI stole my idea (5-1 transition: time passes)
+  { id: "5-2", figma: "5-1 (transition) / 5-2", background: LAB, sprites: ["desk-frustrated"], advance: "next", enter: "fade", bubbles: [ai] },
+  { id: "5-3", figma: "5-3", background: LAB, sprites: ["desk-frustrated"], advance: "choice", questionId: "q-ai",
+    bubbles: [ai], ...two("pink", "green"),
     choices: [
       { id: "s", poles: ["S"], text: "Use AI as a tool and \ntackle a bigger problem." },
       { id: "q", poles: ["Q"], text: "Ask what we lose \nwhen AI does research for us." },
     ] },
 
-  // 7 · A late-night call
-  { id: "7-0", figma: "7-0", background: "desk_phone_ringing", advance: "next", sfx: true },
-  { id: "7-1", figma: "7-1", background: "desk_phone_call", advance: "next", bubbles: [callBubble] },
-  { id: "7-2", figma: "7-2", background: "desk_phone_call", advance: "choice", questionId: "q-call",
-    bubbles: [callBubble],
-    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [588, 647, 706, 765],
+  // 6 · A call from a fellow researcher (6-1 has no NEXT>> in the frame)
+  { id: "6-1", figma: "6-1", background: LAB, sprites: ["desk-phone"], advance: "auto", durationMs: READ,
+    caption: "Suddenly, the phone rings. \nIt's a fellow researcher." },
+  { id: "6-2", figma: "6-2", background: LAB, sprites: ["desk-call"], advance: "next", bubbles: [call] },
+  { id: "6-3", figma: "6-3", background: LAB, sprites: ["desk-call"], advance: "choice", questionId: "q-call",
+    bubbles: [call], ...FOUR,
     choices: [
       { id: "sv", poles: ["S", "V"], text: "\"Have you tried exercising and sleeping well?\"" },
       { id: "si", poles: ["S", "I"], text: "\"I know someone you should grab coffee with!\"" },
       { id: "qv", poles: ["Q", "V"], text: "\"Let's look back on your day and find out why.\"" },
       { id: "qi", poles: ["Q", "I"], text: "\"Hmm... what is being a researcher, really?\"" },
     ] },
-  { id: "7-3", figma: "7-3", background: "lab_phone_call", advance: "next",
-    caption: "Research is tough... but I'm glad we're in this together!" },
 
-  // 8 · Dinner
-  { id: "8-1", figma: "8-1", background: "desk_thinking", advance: "next",
-    bubbles: [{ preset: "desk-dark-short", text: dinnerPrompt }] },
+  // 7 · Dinner (7-1 has no NEXT>> in the frame: the choices follow the bubble; 7-3 transition)
+  { id: "7-1", figma: "7-1", background: LAB, sprites: ["desk-thinking"], advance: "auto", durationMs: BUBBLE_BEAT, bubbles: [dinner] },
   // Dinner question: N/X × V/I, confirmed by the designer.
-  { id: "8-2", figma: "8-2", background: "desk_thinking", advance: "choice", questionId: "q-dinner",
-    bubbles: [{ preset: "desk-dark-short", text: dinnerPrompt }],
-    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [586, 645, 704, 763],
+  { id: "7-2", figma: "7-2", background: LAB, sprites: ["desk-thinking"], advance: "choice", questionId: "q-dinner", exit: "fade",
+    bubbles: [dinner], ...FOUR,
     choices: [
       { id: "nv", poles: ["N", "V"], text: "My usual spot, my usual dish" },
       { id: "xv", poles: ["X", "V"], text: "A new place with 10,000 reviews" },
       { id: "ni", poles: ["N", "I"], text: "My usual spot, whatever feels right today" },
       { id: "xi", poles: ["X", "I"], text: "A no-name alley spot, on gut feeling" },
     ] },
-  { id: "8-3", figma: "8-3", background: "desk_happy", advance: "next", exit: "fade",
-    caption: "Another day in the lab, complete!\nLet's keep going until CHI 2027!" },
 
-  // 9 · Off to CHI (9-0 fadeout → fadein)
-  { id: "9-1", figma: "9-0 (fadein) / 9-1", background: "chi_arrival", advance: "next", enter: "fade",
-    caption: "yay! it’s chi time!\npittsburgh, here i come!", captionStyle: "silk-black" },
-  { id: "9-2", figma: "9-2", background: "chi_arrival", advance: "next",
-    caption: "So much to see! Where should I start?", captionStyle: "silk-black" },
+  // 8 · Off to CHI: the plane flies in (8-1, first frame), pauses for the line (8-1, second), flies on into the dip (8-2 transition)
+  { id: "8-1a", figma: "7-3 (transition) / 8-1 (147:98222)", background: SKY, sprites: ["plane-in"], advance: "auto", durationMs: BEAT, enter: "fade", counter: false },
+  { id: "8-1b", figma: "8-1 (147:98215)", background: SKY, sprites: ["plane"], advance: "next", counter: false, nextY: NEXT_HIGH,
+    caption: "Finally, it’s CHI time !\nPittsburgh, here i come !!", captionStyle: "chi" },
+  { id: "8-2", figma: "8-2 (transition)", background: SKY, sprites: ["plane-out"], advance: "auto", durationMs: 250, exit: "fade", counter: false },
 
-  // 10 · The poster session
-  { id: "10-0", figma: "10-0 (transition)", background: "chi_arrival", advance: "auto", durationMs: WASH_BEAT, wash: LAVENDER_WASH },
-  { id: "10-1", figma: "10-1", background: "chi_posters", advance: "next", bubbles: [posterBubble] },
+  // 9 · The poster session (question 8; the second 9-1 has no NEXT>>)
+  { id: "9-1a", figma: "9-1 (147:101838)", background: POSTERS, sprites: ["posters"], advance: "next", enter: "fade", nextY: NEXT_HIGH,
+    caption: "Wow, there’s so much to see! ", captionStyle: "narration-low" },
+  { id: "9-1b", figma: "9-1 (146:56513)", background: POSTERS, sprites: ["posters"], advance: "auto", durationMs: BUBBLE_BEAT, bubbles: [poster] },
   // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
-  { id: "10-2", figma: "10-2", background: "chi_posters", advance: "choice", questionId: "q-poster",
-    bubbles: [posterBubble],
-    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [597, 656, 715, 774],
+  { id: "9-1c", figma: "9-1 (147:98227)", background: POSTERS, sprites: ["posters"], advance: "choice", questionId: "q-poster",
+    bubbles: [poster], ...FOUR,
     choices: [
       { id: "ts", poles: ["T", "S"], text: "\"I wanna use what you built in my own project!\"" },
       { id: "tq", poles: ["T", "Q"], text: "\"Your demo changed how I see this tech.\"" },
@@ -237,26 +246,19 @@ export const SCENARIO: readonly Screen[] = [
       { id: "pq", poles: ["P", "Q"], text: "\"It made me wonder what people really need.\"" },
     ] },
 
-  // 11 · A paper I hate
-  { id: "11-1", figma: "11-1", background: "chi_poster2", advance: "next", bubbles: [badPaperBubble] },
-  { id: "11-2", figma: "11-2", background: "chi_poster2", advance: "choice", questionId: "q-bad-paper",
-    bubbles: [badPaperBubble],
-    pillHeight: 65, pillColors: ["pink", "orange"], pillYs: [632, 715],
+  // 10 · A paper I am not convinced by (question 9)
+  { id: "10-1", figma: "10-1", background: POSTERS, sprites: ["posters2"], advance: "next", nextY: NEXT_HIGH, bubbles: [badPaper] },
+  { id: "10-2", figma: "10-2", background: POSTERS, sprites: ["posters2"], advance: "choice", questionId: "q-bad-paper",
+    bubbles: [badPaper], ...two("pink", "orange"),
     choices: [
       { id: "s", poles: ["S"], text: "A paper that promises solutions \nbut solves nothing." },
       { id: "q", poles: ["Q"], text: "A paper that solves everything \nbut raises no new questions." },
     ] },
 
-  // 12 · The reception (Figma names these frames 12-0, 10-1, 10-2)
-  // Figma 12-0 (transition) is the same lavender wash as 10-0; it floods over the
-  // poster hall and clears on the reception (the scene swaps under it).
-  { id: "12-0a", figma: "12-0 (transition)", background: "chi_poster2", advance: "auto", durationMs: WASH_BEAT, wash: LAVENDER_WASH },
-  { id: "12-0b", figma: "12-0", background: "chi_crowd", advance: "next",
-    caption: "Wow! The room is buzzing with researchers!", captionStyle: "silk-black" },
-  { id: "12-1", figma: "10-1 (reception)", background: "chi_crowd", advance: "next", bubbles: [tableBubble] },
-  { id: "12-2", figma: "10-2 (reception)", background: "chi_crowd", advance: "choice", questionId: "q-dinner-table",
-    bubbles: [tableBubble],
-    pillHeight: 50, pillColors: ["orange", "pink", "blue", "green"], pillYs: [557, 616, 675, 734],
+  // 11 · The reception (question 10)
+  { id: "11-1", figma: "11-1", background: RECEPTION, sprites: ["reception-me", "reception-group"], advance: "next", nextY: NEXT_HIGH, bubbles: [table] },
+  { id: "11-2", figma: "11-2", background: RECEPTION, sprites: ["reception-me", "reception-group"], advance: "choice", questionId: "q-dinner-table",
+    bubbles: [table], ...FOUR,
     choices: [
       { id: "tn", poles: ["T", "N"], text: "HCI researchers discussing new prototypes." },
       { id: "tx", poles: ["T", "X"], text: "Engineers showcasing new gadgets." },
@@ -264,21 +266,17 @@ export const SCENARIO: readonly Screen[] = [
       { id: "px", poles: ["P", "X"], text: "Practitioners sharing field stories." },
     ] },
 
-  // 13 · What makes a good HCI paper?
-  { id: "13-0", figma: "13-0 (transition)", background: "chi_group", advance: "auto", durationMs: BEAT },
-  { id: "13-1a", figma: "13-1", background: "chi_group", advance: "next", bubbles: [goodPaperBubble] },
-  { id: "13-1b", figma: "13-1 (I think...)", background: "chi_group", advance: "auto", durationMs: LINGER / 2,
-    bubbles: [goodPaperBubble, iThinkBubble] },
-  { id: "13-2", figma: "13-2", background: "chi_group", advance: "choice", questionId: "q-good-paper", exit: "fade",
-    bubbles: [goodPaperBubble, iThinkBubble],
-    pillHeight: 65, pillColors: ["pink", "orange"], pillYs: [632, 715],
+  // 12 · What makes a good HCI paper? (question 11; 12-3 transition: the dip into the loading screen)
+  { id: "12-1", figma: "12-1", background: RECEPTION, sprites: ["dinner"], advance: "next", nextY: NEXT_HIGH, bubbles: [goodPaper] },
+  { id: "12-2", figma: "12-2 / 12-3 (transition)", background: RECEPTION, sprites: ["dinner"], advance: "choice", questionId: "q-good-paper", exit: "fade",
+    bubbles: [goodPaper, iThink], ...two("pink", "orange"),
     choices: [
       { id: "x", poles: ["X"], text: "Being widely cited outside HCI matters more." },
       { id: "n", poles: ["N"], text: "Being widely cited within HCI matters more." },
     ] },
 
-  // 14 · Loading (14-0 transition is the fade-out of 13-2)
-  { id: "14-loading", figma: "14-1 / 14-2 (loading)", advance: "loading", durationMs: 3200 },
+  // Loading (시나리오_게임결과 "1-1 / 1-2 (loading)"); the id is kept from the earlier scenario
+  { id: "14-loading", figma: "게임결과 1-1 / 1-2 (loading)", advance: "loading", durationMs: 3200 },
 ];
 
 export const FIRST_SCREEN_ID = SCENARIO[0].id;
@@ -306,26 +304,47 @@ export function previousChoiceId(id: string): string | null {
   return null;
 }
 
-/** Screens removed from the story, mapped to where a save that stopped on them resumes. */
-export const RETIRED_SCREENS: Readonly<Record<string, string>> = {
-  "10-3": "11-1", // code-only wash between 10-2 and 11-1, dropped for a plain cross-fade
-};
+/** The loading screen (the last entry). */
+export const LOADING_SCREEN_ID = SCENARIO[SCENARIO.length - 1].id;
+
+/** The first screen of the chapter a screen belongs to. */
+export function chapterStartId(id: string): string {
+  const chapter = chapterOf(id);
+  return SCENARIO.find((s) => chapterOf(s.id) === chapter)?.id ?? FIRST_SCREEN_ID;
+}
+
+/**
+ * Where a saved game continues. A save may name a screen that no longer
+ * exists, or (the ids were renumbered) one that now lies beyond a question
+ * the player has not answered. The player never skips a question: if one
+ * before the saved screen is unanswered, or the screen is unknown, the game
+ * continues at the start of the first unanswered question's chapter (the
+ * loading screen when everything is answered).
+ */
+export function resumeScreenId(id: string, answers: Readonly<Record<string, string>>): string {
+  const at = screenIndex(id);
+  const firstOpen = SCENARIO.findIndex((s) => s.advance === "choice" && !(s.questionId in answers));
+  if (at >= 0 && (firstOpen < 0 || at <= firstOpen)) return id;
+  if (firstOpen < 0) return LOADING_SCREEN_ID;
+  // Nothing answered and an unknown screen: from the very beginning.
+  return Object.keys(answers).length === 0 && at < 0 ? FIRST_SCREEN_ID : chapterStartId(SCENARIO[firstOpen].id);
+}
 
 /** The last question screen (Back from the result returns here). */
 export function lastChoiceId(): string {
   return previousChoiceId(SCENARIO[SCENARIO.length - 1].id) ?? SCENARIO[0].id;
 }
 
-/** Chapter of a screen id: "7-3" → "7", "2-1a" → "2". */
+/** Chapter of a screen id: "7-2" → "7", "9-1b" → "9", "0" → "0". */
 export function chapterOf(id: string): string {
   return id.split("-")[0];
 }
 
 /**
  * The "N/11" counter, as on the frames. Every screen of a chapter shows that
- * chapter's question number (3-0 … 3-3 → 2, 7-0 … 7-3 → 6). A chapter without
- * a question shows the next question's number, and screens before the first
- * question show 0.
+ * chapter's question number (2-1 … 2-4 → 2; chapters 9 … 12 → 8 … 11, as the
+ * flight in chapter 8 has no question). Chapters 0 and 8 show no counter
+ * (`counter: false`); for them this gives the number of the next question.
  */
 export function questionNumber(id: string): number {
   const chapter = chapterOf(id);
