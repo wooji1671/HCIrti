@@ -5,7 +5,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { EMPTY_CARD, type CardSettings, type CollectedCard } from "@/content/card";
 import { FIRST_SCREEN_ID } from "@/content/story";
-import { DEFAULT_SCENE_VARIANT, type SceneVariant } from "@/content/variants";
 
 /** sceneId/questionId -> choiceId */
 export type Answers = Readonly<Record<string, string>>;
@@ -29,8 +28,6 @@ interface GameState {
   cardLink: string | null;
   /** Cards collected by scanning other players' QR codes, newest first (this device; merged with the server's copy). */
   collected: CollectedCard[];
-  /** Which scene art the play screens use (test of the 시안2 backgrounds); a device setting. */
-  sceneVariant: SceneVariant;
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
   /** Start (or resume) a play-through. */
@@ -42,7 +39,6 @@ interface GameState {
   setCardLink: (link: string | null) => void;
   /** Add or refresh collected cards (by key), keeping newest first. */
   addCollected: (cards: CollectedCard[]) => void;
-  setSceneVariant: (v: SceneVariant) => void;
   /** Test shortcut (content/demo.ts): a finished game on this device only, with a ready-made collection. */
   loadDemo: (demo: { name: string; currentSceneId: string; answers: Answers; typeCode: string; collected: CollectedCard[] }) => void;
   signOut: () => void;
@@ -65,7 +61,6 @@ export const useGame = create<GameState>()(
   persist(
     (set) => ({
       ...initial,
-      sceneVariant: DEFAULT_SCENE_VARIANT,
       // A different account on this device starts with its own card and collection.
       setAccount: ({ name, accountId, token }) =>
         set((s) =>
@@ -92,10 +87,8 @@ export const useGame = create<GameState>()(
           for (const c of cards) byKey.set(c.key, { ...c, at: Math.max(c.at, byKey.get(c.key)?.at ?? 0) });
           return { collected: [...byKey.values()].sort((a, b) => b.at - a.at) };
         }),
-      setSceneVariant: (sceneVariant) => set({ sceneVariant }),
       // No account and no token: nothing of the test player reaches the server.
       loadDemo: (demo) => set({ ...demo, accountId: null, token: null, startedAt: Date.now(), card: EMPTY_CARD, cardLink: null }),
-      // The scene variant is a device setting, kept across accounts.
       signOut: () => set({ ...initial }),
     }),
     {

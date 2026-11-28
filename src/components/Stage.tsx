@@ -11,14 +11,23 @@ import { FRAME } from "@/content/layout";
  * aspect ratio the leftover space is filled with `background`, never cropped.
  * `window.innerHeight` (not the visual viewport) is used so the on-screen
  * keyboard does not rescale the stage while typing.
+ *
+ * `bleed` (the play screens): the frame fills the screen's height and is not
+ * clipped, so art drawn wider than the frame (the scene backgrounds are 1240–
+ * 1672px wide, see <Scene>) continues into the space beside it on phones that
+ * are squatter than 402:874, and the viewport cuts it off. Element positions
+ * never change with the screen size. See `bleedScale`.
  */
 export function Stage({
   children,
   background = "#000",
   height = FRAME.h,
+  bleed = false,
 }: {
   children: React.ReactNode;
   background?: string;
+  /** Fit the screen's height and let content wider than the frame show beside it. */
+  bleed?: boolean;
   /** Taller than the frame (the result page): same scale as the play screens, page scrolls.
    *  "auto" measures the content (forms whose height depends on the data). */
   height?: number | "auto";
@@ -40,7 +49,7 @@ export function Stage({
 
   useEffect(() => {
     function update() {
-      setScale(Math.min(window.innerWidth / FRAME.w, window.innerHeight / FRAME.h));
+      setScale(bleed ? bleedScale(window.innerWidth, window.innerHeight) : Math.min(window.innerWidth / FRAME.w, window.innerHeight / FRAME.h));
     }
     update();
     window.addEventListener("resize", update);
@@ -49,23 +58,23 @@ export function Stage({
       window.removeEventListener("resize", update);
       window.removeEventListener("orientationchange", update);
     };
-  }, []);
+  }, [bleed]);
 
   return (
     <div
       className={`flex w-full justify-center ${scrolls ? "min-h-dvh items-start overflow-y-auto" : "h-dvh items-center overflow-hidden"}`}
       style={{ background }}
     >
-      <div style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
+      <div className="shrink-0" style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
         <div
           ref={inner}
-          className={`pixel absolute top-0 left-0 select-none ${height === "auto" ? "" : "overflow-hidden"}`}
+          className={`pixel absolute top-0 left-0 select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
           style={{
             width: FRAME.w,
             height: height === "auto" ? undefined : height,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
-            background,
+            background: bleed ? undefined : background,
           }}
         >
           {children}
@@ -73,6 +82,20 @@ export function Stage({
       </div>
     </div>
   );
+}
+
+/** On screens narrower than the frame (taller than 402:874), at most this much of the frame is cut off at each side. */
+export const BLEED_MAX_CROP = 16;
+
+/**
+ * Scale of a bleeding stage: the frame is as tall as the screen. On a screen
+ * squatter than the frame that leaves room at the sides, which the scene art
+ * fills. On a taller, narrower screen the frame's side margins (nothing
+ * sits in its outer 26px) are cut by up to BLEED_MAX_CROP; beyond that the
+ * frame shrinks to keep the rest, leaving bars above and below.
+ */
+export function bleedScale(vw: number, vh: number): number {
+  return Math.min(vh / FRAME.h, vw / (FRAME.w - 2 * BLEED_MAX_CROP));
 }
 
 /** Absolute-positioned box in frame coordinates. */
