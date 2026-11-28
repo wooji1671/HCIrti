@@ -119,7 +119,7 @@ export default function ResultPage() {
         color={type.accent.deep}
         onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")}
       />
-      <PixelButton box={R.explainButton} label={labelOf("explain", "Result Explanation")} color={type.accent.deep} onClick={() => flash("explain", "Coming soon!")} />
+      <PixelButton box={R.explainButton} label="Result Explanation" color={type.accent.deep} onClick={() => router.push("/result/explain")} />
 
       <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
         Find Your Complementary HCIrti !

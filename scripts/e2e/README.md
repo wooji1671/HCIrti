@@ -16,6 +16,7 @@ set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
 set -a; . ./.env.local; set +a; node scripts/e2e/capture-card-flow.cjs  # screenshots of frames 16–21 (TSVX sample) for Figma
 node scripts/e2e/nav-arrows.cjs       # "<<" arrows and the result's "view my card" button
+node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: 11 questions, one pick each, pole tags, "<<" back
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
 ```
 

@@ -13,6 +13,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/play`   | 1 … 13-2 (11 questions) + 14 loading | done   |
 | `/result` | 15-Result (402×1801)                 | done, 1:1 with the frame |
 | `/card`   | 16-card setting (402×1131)           | done   |
+| `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). Next work comes from the owner.
 
@@ -50,7 +51,7 @@ The shareable card is built (§4). Next work comes from the owner.
   then clears, about 1 s in all (the owner wants it fully purple and quick).
   10-2 → 11-1 is a plain cross-fade. Removed screen ids go in
   `RETIRED_SCREENS` so old saves resume instead of restarting.
-- **Result screen feedback** (share / coming soon) swaps the button's own
+- **Result screen feedback** (share) swaps the button's own
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
   `NEXT_PUBLIC_SITE_URL=https://hcirti.vercel.app` on Vercel Production at
