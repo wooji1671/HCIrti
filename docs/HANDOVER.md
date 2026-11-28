@@ -1,13 +1,13 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-11-28 at commit `c52f552` on branch `claude/friendly-knuth-inptgb`
+Updated 2026-11-28 (after the fill-layout rollback) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
 **Branches.** `claude/focused-brown-nnkqft` is the stable game (everything up
 to `bb6e734`). `claude/friendly-knuth-inptgb` branched from it and adds, in
 order: the scene-variant test (§5), the enlarged 15-Result frame (§2, "Result
-screen"), and the phone fill layout (§5). New work goes on
+screen"). A phone "fill" layout was added and then rolled back (§5). New work goes on
 `claude/friendly-knuth-inptgb` unless the owner says otherwise; nothing has
 been merged back into `focused-brown` or `main`.
 
@@ -24,8 +24,8 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). The play screens exist in two looks (BG 1 /
-BG 2, §5) and fill the phone's screen (§5). Pending decisions are in §6; next
-work comes from the owner.
+BG 2, §5). Next: the owner is drawing wider (≈540×874) scenes to hide the bars
+beside the game on phones (§5). Pending decisions are in §6.
 
 ## 2. Things that are easy to get wrong
 
@@ -168,7 +168,7 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - Vercel preview deployments may need a Vercel login (Deployment
   Protection); QR links work for everyone on production.
 
-## 5. Scene variant 2 and the phone fill layout (branch `claude/friendly-knuth-inptgb`)
+## 5. Scene variant 2 and phone margins (branch `claude/friendly-knuth-inptgb`)
 
 **Two looks for the play screens (1 … 13-2).** The owner wanted to test the
 simplified Figma section "시나리오_시안2" (`143:68021`; rebuilt once, it was
@@ -197,46 +197,42 @@ start, loading, result and card screens are the same in both.
   `node scripts/e2e/variants.cjs [outDir]` (402×874, offline, injects the
   store). Nothing on the server records which look a player used (§6).
 
-**Phones: no bars beside the game** (`<Stage fill>` on `/` and `/play`). On a
-portrait screen the 402-wide frame takes the full width and the stage is as
-tall as the browser leaves (`fillHeight`, `useStageHeight`; screens shorter
-than 600 frame-px, tablets, landscape and desktop show the whole frame as
-before). Screens lay out in `<Band>`s: the counter stays at the top; captions,
-choices and NEXT keep their distance to the bottom (`mode="bottom"`); the
-scene and its bubbles are `sceneBand()` in `src/app/play/page.tsx`. Original
-scenes keep their text on the dark strip at the bottom of the art: on a short
-screen the scene moves up with the text (cropping the ceiling), as far as the
-topmost bubble on that scene image allows (one value per image, so nothing
-jumps); captions and choices also give back the extra room the frames leave
-below them (`textBottoms()`). The desk scenes (chapters 4–8) are too tall to
-avoid all overlap on ~700px-tall screens (choices/captions touch the lower
-desk; see §6). 시안2 shrinks illustration + bubbles to fit between the counter
-and the choices on a pink page (bubble text gets small on very short phones).
-The start screen keeps its blurred room full-screen and fits the logo …
-START in the middle. `fitScale()` (NEAR_FIT) still lets the other 874-tall
-pages fill screens within 4 % of the frame's shape.
+**Phone margins: rolled back, waiting for wider art (2026-11-28).** The
+402×874 frame is scaled uniformly and shown whole ("contain"), so phones whose
+visible screen is squatter than the frame (browser bars; e.g. iPhone Safari ≈
+393×698) show bars in the stage colour beside the game. That is the current,
+intended state. Three attempts to remove the bars were tried and reverted —
+do not bring them back:
 
-The owner rejected two other approaches — do not bring them back:
-mirrored copies of the scene in the margins (duplicated characters on wide
-screens) and the browser Fullscreen API (they want the browser bars kept; it
-hid the address bar on Android; iPhone Safari does not support it anyway).
-What they asked for, in their words: the game should grow to fill whatever
-the browser bars leave, on every phone, like full screen.
+1. mirrored copies of the scene in the margins (duplicated characters);
+2. the browser Fullscreen API (the owner wants the browser bars kept; iPhone
+   Safari does not support it anyway);
+3. a "fill" layout that anchored the counter to the top and text to the
+   bottom and moved the scene between them (commits `ccb66ae`, `c52f552`):
+   text overlapped the art differently on every screen height, and fixing it
+   per scene never ends. The owner called this out explicitly.
 
-To check the fill layout at the owner's phone (iPhone Safari with bars ≈
-393×698 CSS px), run `scripts/e2e/variants.cjs` with the viewport changed to
-393×698 (`isMobile: true`), and play through with real taps at that size —
-the scene layer must never cover the choices (it once did: `pointer-events`).
+**Agreed plan:** keep the uniformly scaled frame (positions never change, so
+nothing can overlap on any phone) and make the bars invisible with *bleed*:
+scene art wider than the frame. The owner is drawing new BG 1 scenes at about
+540×874 (≈ 70px extra on each side; the Figma sources are exactly 402:874, no
+spare art — checked for the desk, poster, colleague and call scenes). When
+they arrive: draw the scene at the frame's scale, centred, in a layer that may
+extend past the 402-wide frame into the bars (the frame itself must keep
+clipping bubbles and pills as now; fades and the lavender wash should cover
+the bleed too), and fall back to a flat colour beyond the art. BG 2 needs no
+new art: its page is flat #FEF4FF, so its bars only need that colour instead
+of the dark `#2a2238` (not done yet; the 9-1 cloud tile would stop at the
+frame edge). Characters and UI stay inside the central 402.
+
+To check at the owner's phone size, run `scripts/e2e/variants.cjs` with the
+viewport changed to 393×698.
 
 
 ## 6. Open questions for the owner
 
 Asked on 2026-11-28, no answer yet:
 
-- **Desk scenes on short phones** (chapters 4–8, BG 1): choices and captions
-  still overlap the bottom of the desk on ~700px-tall screens. Offered:
-  (1) smaller desk thought bubbles so the scene can move up further, or
-  (2) the designer moves the desk art up. Waiting for their pick.
 - **"0 PEOPLE" colour** on the result stats line: the frame paints it fixed
   #8f5ffd; the code uses the player's type colour (`accent.deep`) like every
   other accent. Explained the difference; they have not chosen yet.
