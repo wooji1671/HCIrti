@@ -12,20 +12,18 @@ import { FRAME } from "@/content/layout";
  * `window.innerHeight` (not the visual viewport) is used so the on-screen
  * keyboard does not rescale the stage while typing.
  *
- * `bleed`: children may draw outside the frame (negative coordinates), into
- * the leftover space around it, so full-screen art reaches the phone's edges
- * instead of leaving bars (see SceneBackground). The viewport still clips.
+ * Full-screen phones (see lib/fullscreen.ts) are close to the frame's shape
+ * but rarely exact (e.g. 393×852 or 412×915): when filling the screen would
+ * cut at most NEAR_FIT of the frame, the stage fills it (a few px trimmed at
+ * two edges, where the frames keep no content) instead of leaving thin bars.
  */
 export function Stage({
   children,
   background = "#000",
   height = FRAME.h,
-  bleed = false,
 }: {
   children: React.ReactNode;
   background?: string;
-  /** Let the frame's content spill into the space around it (single-screen stages only). */
-  bleed?: boolean;
   /** Taller than the frame (the result page): same scale as the play screens, page scrolls.
    *  "auto" measures the content (forms whose height depends on the data). */
   height?: number | "auto";
@@ -47,16 +45,18 @@ export function Stage({
 
   useEffect(() => {
     function update() {
-      setScale(Math.min(window.innerWidth / FRAME.w, window.innerHeight / FRAME.h));
+      setScale(fitScale(window.innerWidth, window.innerHeight, scrolls));
     }
     update();
     window.addEventListener("resize", update);
     window.addEventListener("orientationchange", update);
+    document.addEventListener("fullscreenchange", update);
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("orientationchange", update);
+      document.removeEventListener("fullscreenchange", update);
     };
-  }, []);
+  }, [scrolls]);
 
   return (
     <div
@@ -66,7 +66,7 @@ export function Stage({
       <div style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
         <div
           ref={inner}
-          className={`pixel absolute top-0 left-0 select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
+          className={`pixel absolute top-0 left-0 select-none ${height === "auto" ? "" : "overflow-hidden"}`}
           style={{
             width: FRAME.w,
             height: height === "auto" ? undefined : height,
@@ -80,6 +80,17 @@ export function Stage({
       </div>
     </div>
   );
+}
+
+/** Fill the screen when that trims at most this share of the frame (≤ 2 % per edge). */
+const NEAR_FIT = 1.04;
+
+/** Scale of the 402-wide frame for a viewport: contain, or cover when the shapes nearly match. */
+export function fitScale(vw: number, vh: number, scrolls = false): number {
+  const contain = Math.min(vw / FRAME.w, vh / FRAME.h);
+  if (scrolls) return contain;
+  const cover = Math.max(vw / FRAME.w, vh / FRAME.h);
+  return cover / contain <= NEAR_FIT ? cover : contain;
 }
 
 /** Absolute-positioned box in frame coordinates. */

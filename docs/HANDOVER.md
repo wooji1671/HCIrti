@@ -165,11 +165,17 @@ the top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`.
 See "Scene variant 2" in `docs/FIGMA_MAP.md`. Nothing on the server records
 which variant a player used.
 
-**No bars on the sides**: the start and play screens use `<Stage bleed>`;
-the scene art continues past the frame as mirror images of itself
-(`SceneTiles`), and the fade / wash overlays reach 900px past the frame.
-The scene layer is `isolate` + `pointer-events-none`: without that its
-z-indexed tiles covered the choice pills.
+**Full screen on phones** (`src/lib/fullscreen.ts`): the frame is a full phone
+screen, so bars appear beside it only because the browser's own bars take
+height. START (and the first tap after reopening `/play`) asks for full
+screen on phones (touch + screen < 600px); Android browsers allow it, iPhone
+Safari does not (only "Add to Home Screen" runs it without bars there).
+`fitScale` in `Stage.tsx` then fills the screen when the phone's shape is
+within 4 % of the frame (trims ≤ 2 % at two edges) and keeps the whole frame
+otherwise (browser tab, desktop). Do not fill the leftover space with copies of
+the scene: the owner rejected that (it showed duplicated characters on wide
+screens).
+
 
 ## 6. Open questions for the owner
 

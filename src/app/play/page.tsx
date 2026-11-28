@@ -8,6 +8,7 @@ import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
 import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
 import { forVariant, parseVariant, sceneUrl, showsCounter } from "@/content/variants";
+import { enterFullscreenOnPhone } from "@/lib/fullscreen";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -21,8 +22,6 @@ const HOLD_MS = 450;
 const WASH_IN_MS = 200;
 const WASH_HOLD_MS = 300;
 const WASH_OUT_MS = 370;
-/** Full-screen overlays reach this far past the frame, into the space around it (Stage bleed). */
-const OUTSIDE = 900;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -52,6 +51,15 @@ export default function PlayPage() {
     const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
     if (v) setSceneVariant(v);
   }, [setSceneVariant]);
+
+  // Phones that reopened /play (reload, resumed tab) are back in the browser
+  // tab: the first tap returns to full screen. Once per visit, so a player who
+  // leaves full screen on purpose stays out.
+  useEffect(() => {
+    const once = () => enterFullscreenOnPhone();
+    window.addEventListener("click", once, { once: true, capture: true });
+    return () => window.removeEventListener("click", once, { capture: true });
+  }, []);
 
   // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
   const hydrated = useHydrated();
@@ -173,7 +181,7 @@ export default function PlayPage() {
   const chrome = variant;
 
   return (
-    <Stage background="#2a2238" bleed>
+    <Stage background="#2a2238">
       <SceneBackground name={sceneUrl(screen, variant)} />
       {showsCounter(screen, variant) && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />}
 
@@ -205,7 +213,7 @@ export default function PlayPage() {
       <div
         className="pointer-events-none absolute"
         style={{
-          inset: -OUTSIDE,
+          inset: -2,
           background: washColor ?? "transparent",
           opacity: wash ? 1 : 0,
           transitionProperty: "opacity",
@@ -217,8 +225,8 @@ export default function PlayPage() {
 
       {/* Figma "Rectangle 50": dip to black between chapters */}
       <div
-        className="pointer-events-none absolute bg-black transition-opacity ease-in-out"
-        style={{ inset: -OUTSIDE, opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+        className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
+        style={{ opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {fade === "in" && <FadeInOverlay />}
     </Stage>
@@ -234,8 +242,8 @@ function FadeInOverlay() {
   }, []);
   return (
     <div
-      className="pointer-events-none absolute bg-black transition-opacity ease-in-out"
-      style={{ inset: -OUTSIDE, opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+      className="pointer-events-none absolute inset-0 bg-black transition-opacity ease-in-out"
+      style={{ opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
   );
 }

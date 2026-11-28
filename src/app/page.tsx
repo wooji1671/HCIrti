@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SceneTiles } from "@/components/SceneBackground";
 import { At, Stage } from "@/components/Stage";
 import { START } from "@/content/layout";
 import { SCENE_VARIANTS, VARIANT_LABEL, parseVariant } from "@/content/variants";
 import { isSupabaseConfigured } from "@/lib/env";
+import { enterFullscreenOnPhone } from "@/lib/fullscreen";
 import { preloadGame } from "@/lib/preload";
 import { login } from "@/lib/sync";
 import { useGame } from "@/store/game";
@@ -44,6 +44,8 @@ export default function StartPage() {
   async function onStart(e: React.FormEvent) {
     e.preventDefault();
     if (!ready) return;
+    // Phones: play full screen (must happen inside the START tap, before any await).
+    enterFullscreenOnPhone();
     setBusy(true);
     setError(null);
     const trimmed = name.trim();
@@ -67,13 +69,13 @@ export default function StartPage() {
   }
 
   return (
-    <Stage background="#2a2238" bleed>
+    <Stage background="#2a2238">
       <form onSubmit={onStart} className="absolute inset-0">
         {/* image 55 with the 2.5px layer blur from the design */}
-        {/* Mirrored past the frame edges too, so the room fills the whole phone. */}
-        <div className="pointer-events-none absolute inset-0 isolate" style={{ filter: "blur(2.5px)" }}>
-          <SceneTiles url="/scenes/start_room.png" edge={6} />
-        </div>
+        <div
+          className="absolute inset-[-6px]"
+          style={{ backgroundImage: "url(/scenes/start_room.png)", backgroundSize: "cover", backgroundPosition: "center", filter: "blur(2.5px)" }}
+        />
         <At {...START.logo}>
           <Image src="/ui/logo.png" alt="HCI — What's your researcher type?" width={710} height={182} className="pixel h-full w-full" priority />
         </At>
