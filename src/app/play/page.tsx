@@ -4,11 +4,19 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { SceneBackground } from "@/components/SceneBackground";
-import { Stage } from "@/components/Stage";
+import { Band, Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, RingRing, SpeechBubble } from "@/components/pixel-ui";
-import { RETIRED_SCREENS, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, type Screen } from "@/content/story";
+import {
+  RETIRED_SCREENS,
+  TOTAL_QUESTIONS,
+  fill,
+  getScreen,
+  nextScreenId,
+  previousChoiceId,
+  questionNumber,
+  type Screen,
+} from "@/content/story";
 import { forVariant, parseVariant, sceneUrl, showsCounter } from "@/content/variants";
-import { enterFullscreenOnPhone } from "@/lib/fullscreen";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
@@ -22,6 +30,18 @@ const HOLD_MS = 450;
 const WASH_IN_MS = 200;
 const WASH_HOLD_MS = 300;
 const WASH_OUT_MS = 370;
+/** 시안2 page colour (the frames' fill), shown around a shrunk illustration. */
+const SIMPLE_PAGE = "#fef4ff";
+/**
+ * How the scene and its bubbles adapt to the phone's height (see <Band>).
+ * Original: full-bleed scenes cover the screen; the topmost bubble (y≈130)
+ * stays below the counter. 시안2: illustration + bubbles (y127…550) fit
+ * between the counter (ends y64) and the 4-option choices (y557, kept 8px clear).
+ */
+const SCENE_BAND = {
+  original: { mode: "cover", region: [130, 560], minTop: 58 },
+  simple: { mode: "fit", region: [127, 550], minTop: 70, bottomGap: 874 - 557 + 8 },
+} as const;
 
 export default function PlayPage() {
   const router = useRouter();
@@ -51,15 +71,6 @@ export default function PlayPage() {
     const v = parseVariant(new URLSearchParams(window.location.search).get("bg"));
     if (v) setSceneVariant(v);
   }, [setSceneVariant]);
-
-  // Phones that reopened /play (reload, resumed tab) are back in the browser
-  // tab: the first tap returns to full screen. Once per visit, so a player who
-  // leaves full screen on purpose stays out.
-  useEffect(() => {
-    const once = () => enterFullscreenOnPhone();
-    window.addEventListener("click", once, { once: true, capture: true });
-    return () => window.removeEventListener("click", once, { capture: true });
-  }, []);
 
   // Guard (after hydration): no account → start screen; unknown screen id (old save) → restart.
   const hydrated = useHydrated();
@@ -181,32 +192,55 @@ export default function PlayPage() {
   const chrome = variant;
 
   return (
-    <Stage background="#2a2238">
-      <SceneBackground name={sceneUrl(screen, variant)} />
-      {showsCounter(screen, variant) && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />}
+    <Stage background={variant === "simple" ? SIMPLE_PAGE : "#2a2238"} fill>
+      {/* Phones fill the screen (Stage fill): the scene covers it, the counter
+          stays at the top, captions / choices / NEXT keep their distance to the
+          bottom edge. 시안2 shrinks its illustration + bubbles on short screens
+          so they fit between the counter and the choices. */}
+      <Band {...SCENE_BAND[variant]} sized>
+        <SceneBackground name={sceneUrl(screen, variant)} />
+      </Band>
+      {showsCounter(screen, variant) && (
+        <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} chrome={chrome} />
+      )}
 
       {/* Entrances wait for the fade-in from black, so bubbles pop once the scene is visible. */}
       <div
-        style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : afterWash ? WASH_HOLD_MS + WASH_OUT_MS / 2 : 0}ms` } as React.CSSProperties}
+        style={
+          {
+            display: "contents",
+            "--enter-delay": `${screen.enter === "fade" ? FADE_MS : afterWash ? WASH_HOLD_MS + WASH_OUT_MS / 2 : 0}ms`,
+          } as React.CSSProperties
+        }
       >
-        {view.bubbles?.map((b) => (
-          <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
-        ))}
-        {view.sfx && <RingRing />}
-        {view.caption && <Caption style={view.captionStyle}>{fill(view.caption, g.name)}</Caption>}
+        <Band {...SCENE_BAND[variant]}>
+          {view.bubbles?.map((b) => (
+            <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
+          ))}
+          {view.sfx && <RingRing />}
+        </Band>
+        <Band mode="bottom">
+          {view.caption && (
+            <Caption style={view.captionStyle}>{fill(view.caption, g.name)}</Caption>
+          )}
 
-        {view.advance === "choice" && (
-          <Pills
-            choices={view.choices}
-            height={view.pillHeight}
-            colors={view.pillColors}
-            ys={view.pillYs}
-            selected={g.answers[view.questionId]}
-            onSelect={interactive ? (id) => choose(view, id) : () => {}}
-          />
-        )}
+          {view.advance === "choice" && (
+            <Pills
+              choices={view.choices}
+              height={view.pillHeight}
+              colors={view.pillColors}
+              ys={view.pillYs}
+              selected={g.answers[view.questionId]}
+              onSelect={interactive ? (id) => choose(view, id) : () => {}}
+            />
+          )}
+        </Band>
       </div>
-      {screen.advance === "next" && interactive && <NextButton onClick={advance} chrome={chrome} />}
+      <Band mode="bottom">
+        {screen.advance === "next" && interactive && (
+          <NextButton onClick={advance} chrome={chrome} />
+        )}
+      </Band>
 
       {/* Figma 10-0 "Rectangle 50": the screen turns lavender while moving between places */}
       {/* Always mounted, so the first wash fades in instead of popping. */}

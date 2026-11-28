@@ -165,16 +165,19 @@ the top of the start screen, or `?bg=1` / `?bg=2` on `/` and `/play`.
 See "Scene variant 2" in `docs/FIGMA_MAP.md`. Nothing on the server records
 which variant a player used.
 
-**Full screen on phones** (`src/lib/fullscreen.ts`): the frame is a full phone
-screen, so bars appear beside it only because the browser's own bars take
-height. START (and the first tap after reopening `/play`) asks for full
-screen on phones (touch + screen < 600px); Android browsers allow it, iPhone
-Safari does not (only "Add to Home Screen" runs it without bars there).
-`fitScale` in `Stage.tsx` then fills the screen when the phone's shape is
-within 4 % of the frame (trims ≤ 2 % at two edges) and keeps the whole frame
-otherwise (browser tab, desktop). Do not fill the leftover space with copies of
-the scene: the owner rejected that (it showed duplicated characters on wide
-screens).
+**Phones: no bars beside the game** (`<Stage fill>` on `/` and `/play`). On a
+portrait screen the 402-wide frame takes the full width and the stage is as
+tall as the browser leaves (`fillHeight`, `useStageHeight`; screens shorter
+than 600 frame-px, tablets, landscape and desktop show the whole frame as
+before). Screens lay out in `<Band>`s: the counter stays at the top; captions,
+choices and NEXT keep their distance to the bottom (`mode="bottom"`); the
+scene and its bubbles are `SCENE_BAND` in `src/app/play/page.tsx` — original
+scenes cover the screen (cropped top/bottom on short screens, so choices sit
+over the lower part of the scene), 시안2 shrinks illustration + bubbles to fit
+between the counter and the choices on a pink page. The owner rejected two
+other approaches: mirrored copies of the scene in the margins (duplicated
+characters) and the browser Fullscreen API (they want the browser bars kept;
+iPhone Safari does not support it anyway).
 
 
 ## 6. Open questions for the owner
