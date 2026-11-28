@@ -48,6 +48,12 @@ beside the game on phones (§5). Pending decisions are in §6.
   unless the sheet changes; if you must, strip label fragments/specks
   (see commit 27c1c50) and update `AVATAR_SIZES` in `src/content/types.ts`
   (a test checks they match the PNGs).
+- **Logo** (`public/ui/logo.png`) was keyed out of a light frame and kept a
+  1px light fringe that showed as a white outline on the dark start screen;
+  the edge pixels were recoloured from the chip inside (2026-11-28). If the
+  logo is exported again, do the same or the outline comes back.
+- **Result Explanation** choice boxes use the type's soft colour mixed 55 %
+  with white (`CHOICE_TINT`); the plain soft colour read too heavy.
 - **Per-type colours** live in `src/content/palette.ts` (`soft` = label pill
   colour from the sheet, `deep` derived, `pale` page tint). Flat pixel art
   (button, stat card, 352px pill) is recoloured with `<Tinted>` (CSS mask) —
@@ -162,7 +168,8 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   all 16 types, the words set in bold in the Figma "캐릭터" section (texts
   `88:18104`, `104:4913`; re-read them if the owner edits the bold). Shared
   `<Highlighted>` in `pixel-ui.tsx`: the result screen colours them in the
-  type's deep colour, the collection panel marks them. A test checks each
+  type's deep colour (the complement's description in the complement's
+  colour), the collection panel marks them. A test checks each
   phrase occurs exactly once in its description. Tests: `collection-search.cjs`,
   `collection-type-info.cjs` (offline).
 - Scanner: rear camera via getUserMedia; BarcodeDetector where it works,
@@ -174,6 +181,11 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   on the server (`collect_card`, `get_collection`) so it follows the account.
   Both card migrations are applied on the owner's project (verified: no
   duplicates, own card never collected, edits show in others' collections).
+- `/c` opened for a card that is already in my collection (from `/cards`)
+  shows just the card and the two navigation buttons, moved up 46px: no
+  "nice to meet you" heading and no "in my collection ✓" (owner's request).
+  The greeting and that confirmation still show right after a scan and after
+  pressing "add to my collection" (`added`), and for visitors.
 - `/c`: signed-in viewers get "add to my collection"; "what's my HCIrti
   type?" opens `/result` if this device has a finished game, else `/`.
 - Pages that read the URL do it in an effect: on in-app navigation Next 16

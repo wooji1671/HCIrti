@@ -235,7 +235,10 @@ function ComplementPair({ type }: { type: TypeDef }) {
   return (
     <>
       <At x={P.text.x} y={P.text.y} w={P.text.w} className="font-jersey25 text-[20px] leading-[1.5] tracking-[-0.22px] text-black/60 whitespace-pre-wrap">
-        <div ref={text}>{type.description}</div>
+        {/* Key phrases in the complement's own colour, like its code under the character. */}
+        <div ref={text}>
+          <Highlighted text={type.description} phrases={type.highlights} style={{ color: type.accent.deep }} />
+        </div>
       </At>
       <At x={P.avatar.x} y={top} w={P.avatar.w} h={h} className="flex justify-center overflow-visible">
         <Image src={type.avatar} alt={type.name} width={type.avatarSize.w} height={type.avatarSize.h} className="smooth block max-w-none shrink-0" style={{ width: w, height: h }} />

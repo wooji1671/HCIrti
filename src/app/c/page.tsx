@@ -15,6 +15,8 @@ import { useGame, useHydrated } from "@/store/game";
 
 const M = MYCARD;
 const CREAM = "#fffdfa";
+/** How far the card and buttons move up when the heading is hidden (card from y86 to y40). */
+const PLAIN_SHIFT = 46;
 
 /**
  * What a card's QR code opens: /c?id=<short id> (published on the server) or
@@ -36,6 +38,8 @@ export default function SharedCardPage() {
   });
   const { state, ref, card, fromScan } = view;
   const collected = !!ref && g.collected.some((c) => c.key === cardRefKey(ref));
+  /** Added with the button during this visit: keep its "in my collection ✓" as the confirmation. */
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -50,6 +54,7 @@ export default function SharedCardPage() {
       // Hidden pages keep their state (Next 16 / React Activity); the next visit
       // may be another card, so show "loading" rather than the previous one.
       setView((v) => ({ ...v, state: "loading", card: null }));
+      setAdded(false);
     };
   }, []);
 
@@ -57,7 +62,11 @@ export default function SharedCardPage() {
   const deep = type?.accent.deep ?? "#785ce2";
   const signedIn = hydrated && !!g.name;
   const own = !!ref && hydrated && isOwnCard(ref);
-  const canCollect = signedIn && !own && state === "ok";
+  // A card opened from my collection: just the card, no greeting and no "in my collection ✓".
+  const plain = state === "ok" && collected && !fromScan && !added;
+  const canCollect = signedIn && !own && state === "ok" && !plain;
+  /** Without the heading everything moves up into its place. */
+  const dy = plain ? -PLAIN_SHIFT : 0;
   // My own result if I played on this device, otherwise the start of the test.
   const myType = () => router.push(signedIn && isComplete(g.answers) ? "/result" : "/");
 
@@ -74,14 +83,18 @@ export default function SharedCardPage() {
 
   return (
     <Stage height={874} background={type?.accent.pale ?? CREAM}>
-      <At {...M.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
-        {state === "missing" ? "card not found" : "nice to meet you!"}
-      </At>
-      <At {...M.subtitle} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
-        {subtitle}
-      </At>
+      {!plain && (
+        <>
+          <At {...M.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
+            {state === "missing" ? "card not found" : "nice to meet you!"}
+          </At>
+          <At {...M.subtitle} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
+            {subtitle}
+          </At>
+        </>
+      )}
       {card && (
-        <At x={M.card.x} y={M.card.y}>
+        <At x={M.card.x} y={M.card.y + dy}>
           <MyCard card={card} link={typeof window === "undefined" ? null : window.location.href.replace(/[?&]from=scan/, "")} />
         </At>
       )}
@@ -90,21 +103,24 @@ export default function SharedCardPage() {
           {canCollect && (
             <PixelButton
               x={M.buttons.x}
-              y={M.buttons.ys[0]}
+              y={M.buttons.ys[0] + dy}
               color={deep}
               label={collected ? "in my collection ✓" : "add to my collection"}
               onClick={async () => {
                 if (collected) return router.push("/cards");
-                if (ref) await collect(ref);
+                if (ref) {
+                  setAdded(true);
+                  await collect(ref);
+                }
               }}
             />
           )}
           {signedIn && (collected || own) && (
-            <PixelButton x={M.buttons.x} y={M.buttons.ys[canCollect ? 1 : 0]} color={deep} label="my card collection" onClick={() => router.push("/cards")} />
+            <PixelButton x={M.buttons.x} y={M.buttons.ys[canCollect ? 1 : 0] + dy} color={deep} label="my card collection" onClick={() => router.push("/cards")} />
           )}
           <PixelButton
             x={M.buttons.x}
-            y={M.buttons.ys[(canCollect ? 1 : 0) + (signedIn && (collected || own) ? 1 : 0)]}
+            y={M.buttons.ys[(canCollect ? 1 : 0) + (signedIn && (collected || own) ? 1 : 0)] + dy}
             color={deep}
             label="what's my HCIrti type?"
             onClick={myType}

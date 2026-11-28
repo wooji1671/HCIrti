@@ -33,6 +33,9 @@ function promptOf(q: ChoiceScreen, name: string): string {
  * which poles each choice votes for, and which one the player picked. Not in
  * the Figma storyline; kept plain, in the type's colours like 15 and 16.
  */
+/** Choice boxes: the type's soft colour lightened with white (the plain soft colour was heavy to read on). */
+const CHOICE_TINT = 55;
+
 export default function ResultExplainPage() {
   const router = useRouter();
   const g = useGame();
@@ -313,7 +316,7 @@ function Question({
             >
               <div
                 className="pixel-chip text-ink-soft flex flex-col gap-[6px] px-[12px] py-[8px]"
-                style={{ background: soft }}
+                style={{ background: `color-mix(in srgb, ${soft} ${CHOICE_TINT}%, #fff)` }}
               >
                 <span className="font-jersey25 text-[17px] leading-[1.2] tracking-[-0.2px]">
                   {on && (
