@@ -64,15 +64,31 @@ const ANSWERS = {
     ),
   );
   check(
-    "Q1 is ×2 with +2 tags",
-    /×2/.test(await sections.nth(0).innerText()) &&
-      /PEOPLE \+2/i.test(await sections.nth(0).innerText()),
+    "Q1 is ×2, tags without +2",
+    /×2/.test(await sections.nth(0).innerText()) && !/\+2/.test(await sections.nth(0).innerText()),
   );
   check(
     "summary shows type code PQIX",
     /PQIX/.test(await page.locator('section[aria-label="Votes per axis"]').innerText()),
   );
   await page.screenshot({ path: "scripts/e2e/out/explain-top.png" });
+  await page.getByRole("button", { name: "What the axes mean" }).click();
+  await page.waitForTimeout(500);
+  const dialog = page.getByRole("dialog", { name: "The four axes" });
+  const text = (await dialog.count()) ? await dialog.innerText() : "";
+  check(
+    "i opens the axes popup",
+    /Where do you start\?/.test(text) && /Starts from what people need/.test(text),
+  );
+  await page.screenshot({ path: "scripts/e2e/out/explain-axes.png" });
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.waitForTimeout(300);
+  check("× closes the popup", (await dialog.count()) === 0);
+  await page.getByRole("button", { name: "What the axes mean" }).click();
+  await page.waitForTimeout(300);
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(300);
+  check("tapping outside closes the popup", (await dialog.count()) === 0);
   await page.screenshot({ path: "scripts/e2e/out/explain-full.png", fullPage: true });
   await page.getByRole("button", { name: "Back to my result", exact: true }).click();
   await page.waitForTimeout(1200);

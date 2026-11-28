@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { BackArrow, PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { AXES, type Pole } from "@/content/axes";
@@ -27,9 +28,10 @@ function promptOf(q: ChoiceScreen, name: string): string {
 }
 
 /**
- * "Result Explanation", opened from screen 15: every question in story order,
+ * "Result Explanation", opened from screen 15: the votes per axis (with an
+ * "i" button that explains the four axes), then every question in story order,
  * which poles each choice votes for, and which one the player picked. Not in
- * the Figma storyline yet; kept plain, in the type's colours like 15 and 16.
+ * the Figma storyline; kept plain, in the type's colours like 15 and 16.
  */
 export default function ResultExplainPage() {
   const router = useRouter();
@@ -41,6 +43,9 @@ export default function ResultExplainPage() {
     return g.typeCode && isTypeCode(g.typeCode) ? TYPES[g.typeCode] : computeResult(g.answers).type;
   }, [complete, g.typeCode, g.answers]);
   const scores = useMemo(() => scoreAxes(tally(g.answers)), [g.answers]);
+  const [axesOpen, setAxesOpen] = useState(false);
+  // Next 16 keeps this page alive while hidden: close the popup when the page is left.
+  useEffect(() => () => setAxesOpen(false), []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -70,9 +75,10 @@ export default function ResultExplainPage() {
       <div className="relative flex flex-col items-center gap-[16px] px-[16px] pt-[86px] pb-[40px]">
         {/* the votes behind the four letters */}
         <section
-          className="pixel-chip w-full bg-white px-[16px] py-[12px]"
+          className="pixel-chip relative w-full bg-white px-[16px] py-[12px]"
           aria-label="Votes per axis"
         >
+          <InfoButton color={deep} onClick={() => setAxesOpen(true)} />
           <div
             className="font-press mb-[6px] text-center text-[24px] leading-[1.5]"
             style={{ color: deep }}
@@ -104,7 +110,7 @@ export default function ResultExplainPage() {
             ))}
           </ul>
           <p className="font-vt323 mt-[8px] text-center text-[14px] leading-[1.2] text-[#8e8e8e]">
-            Questions marked ×2 count twice, so every axis gets 5 votes.
+            Questions marked ×2 count twice.
           </p>
         </section>
 
@@ -130,7 +136,96 @@ export default function ResultExplainPage() {
           />
         </div>
       </div>
+
+      {axesOpen && <AxesPopup deep={deep} pale={pale} onClose={() => setAxesOpen(false)} />}
     </Stage>
+  );
+}
+
+/** Pixel "i" in the summary card's top-right corner; opens the axis explanations. */
+function InfoButton({ color, onClick }: { color: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="What the axes mean"
+      onClick={onClick}
+      className="absolute top-[8px] right-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center active:translate-y-[1px]"
+    >
+      <span
+        className="pixel-chip font-press flex h-[28px] w-[28px] items-center justify-center pl-[2px] text-[14px] leading-none text-white"
+        style={{ background: color }}
+      >
+        i
+      </span>
+    </button>
+  );
+}
+
+/**
+ * What each axis asks and what its two poles mean (`AXES`). Rendered into
+ * <body> so it stays on screen wherever the page is scrolled; tap outside,
+ * the ×, or press Escape to close.
+ */
+function AxesPopup({ deep, pale, onClose }: { deep: string; pale: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-[16px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="The four axes"
+        onClick={(e) => e.stopPropagation()}
+        className="pixel-chip pop-in relative flex max-h-full w-full max-w-[370px] flex-col overflow-y-auto overscroll-contain px-[14px] pt-[6px] pb-[14px]"
+        style={{ background: pale }}
+      >
+        <div className="mb-[4px] flex items-center justify-between">
+          <h2 className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
+            the four axes
+          </h2>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="font-press -mr-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center text-[16px] leading-none"
+            style={{ color: deep }}
+          >
+            x
+          </button>
+        </div>
+        <div className="flex flex-col gap-[8px]">
+          {AXES.map((a, i) => (
+            <section key={a.id} className="pixel-chip bg-white px-[12px] pt-[8px] pb-[10px]">
+              <p className="font-jersey25 text-ink mb-[2px] text-[17px] leading-[1.2] tracking-[-0.2px]">
+                {a.question}
+              </p>
+              {[a.left, a.right].map((side) => (
+                <p
+                  key={side.pole}
+                  className="font-jersey25 text-ink-soft mt-[4px] text-[15px] leading-[1.25] tracking-[-0.1px]"
+                >
+                  <span
+                    className="font-silk text-ink mr-[6px] inline-block align-[1px] text-[10px] leading-none tracking-[-0.1px] uppercase"
+                    style={{ background: AXIS_COLORS[i], padding: "3px 5px" }}
+                  >
+                    {side.label}
+                  </span>
+                  {side.description}
+                </p>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -207,32 +302,42 @@ function Question({
       <ul className="flex flex-col gap-[6px]">
         {q.choices.map((c) => {
           const on = c.id === picked;
+          // Every choice keeps the same fill; the pick only gets a border in the type colour
+          // (an outer stepped shape in `deep` showing 3px around the inner one).
           return (
             <li
               key={c.id}
               aria-current={on ? "true" : undefined}
-              className={`pixel-chip flex flex-col gap-[6px] px-[12px] py-[8px] ${on ? "text-white" : "text-ink-soft"}`}
-              style={{ background: on ? deep : soft }}
+              className="pixel-chip p-[3px]"
+              style={{ background: on ? deep : "transparent" }}
             >
-              <span className="font-jersey25 text-[17px] leading-[1.2] tracking-[-0.2px]">
-                {on && <span className="font-silk mr-[6px] text-[12px]">✓ my pick</span>}
-                {c.text.replace(/\s*\n\s*/g, " ")}
-              </span>
-              <span className="flex flex-wrap gap-[6px]">
-                {c.poles.map((p) => {
-                  const { axis, label } = poleInfo(p);
-                  return (
-                    <span
-                      key={p}
-                      className="font-silk text-ink text-[10px] leading-none tracking-[-0.1px] uppercase"
-                      style={{ background: AXIS_COLORS[axis], padding: "4px 6px" }}
-                    >
-                      {label}
-                      {weight > 1 ? ` +${weight}` : ""}
+              <div
+                className="pixel-chip text-ink-soft flex flex-col gap-[6px] px-[12px] py-[8px]"
+                style={{ background: soft }}
+              >
+                <span className="font-jersey25 text-[17px] leading-[1.2] tracking-[-0.2px]">
+                  {on && (
+                    <span className="font-silk mr-[6px] text-[12px]" style={{ color: deep }}>
+                      ✓ my pick
                     </span>
-                  );
-                })}
-              </span>
+                  )}
+                  {c.text.replace(/\s*\n\s*/g, " ")}
+                </span>
+                <span className="flex flex-wrap gap-[6px]">
+                  {c.poles.map((p) => {
+                    const { axis, label } = poleInfo(p);
+                    return (
+                      <span
+                        key={p}
+                        className="font-silk text-ink text-[10px] leading-none tracking-[-0.1px] uppercase"
+                        style={{ background: AXIS_COLORS[axis], padding: "4px 6px" }}
+                      >
+                        {label}
+                      </span>
+                    );
+                  })}
+                </span>
+              </div>
             </li>
           );
         })}
