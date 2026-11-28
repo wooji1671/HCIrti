@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch();
   // 402×874 viewport → scale 1, so page pixels == Figma pixels
   const page = await (await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
-  await page.goto('http://localhost:3100/', { waitUntil: 'networkidle' });
+  await page.goto('http://localhost:3100/', { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
   await page.locator('input[aria-label="Your name"]').pressSequentially('(Name)');
   await page.locator('input[aria-label="Your password"]').pressSequentially('name-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1500);

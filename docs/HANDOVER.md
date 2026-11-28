@@ -11,7 +11,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | --------- | ------------------------------------ | ------ |
 | `/`       | 0 (account: name + password → START) | done   |
 | `/play`   | 1 … 13-2 (11 questions) + 14 loading | done   |
-| `/result` | 15-Result (402×1801)                 | done, 1:1 with the frame |
+| `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
 | `/card`   | 16-card setting (402×1131)           | done   |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
@@ -55,16 +55,17 @@ The shareable card is built (§4). Next work comes from the owner.
   label for 1.6 s; never print text or URLs elsewhere on the page. The shared
   link is `NEXT_PUBLIC_SITE_URL` or the page origin; set
   `NEXT_PUBLIC_SITE_URL=https://hcirti.vercel.app` on Vercel Production at
-  launch. Axis bars fill from the centre toward the winning pole. The
-  description's longest line ends exactly at x382, the right pole labels'
-  edge (`EndsAt` measures and slides the ragged-right block; justifying it
-  made ugly word gaps), and the character and the description are both
-  vertically centred on `RESULT.introCenterY` (272). The complement character
+  launch. Axis bars fill from the centre toward the winning pole. Since the
+  2090-tall frame (2026-11-28) the description is Jersey 25 24px, left-aligned
+  at x198 (190 wide), not slid to end at x382 any more (`EndsAt slide={false}`),
+  and the character and the description are both vertically centred on
+  `RESULT.introCenterY` (337). Axis questions are VT323 20px centred on the
+  frame, 80px rows. The complement character
   and its code form one group (`ComplementPair`, `RESULT.complement`): Figma
-  scale 0.69 capped by the 145×154 slot, centred on the description, never
-  above y975 (just under the title). Pole names share the bar's 30 px line. Avatars are
+  scale 0.69 capped by the 145×158 slot, centred on the description, never
+  above y1175 (just under the title). Pole names share the bar's 30 px line. Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
-  text column.
+  text column. The stats line reads "at CHI’27" (frame copy).
 - **Back button**: each answer pushes one `/play` history entry *inside the
   tap* (`choose()` in `src/app/play/page.tsx`). Never push history from a
   `popstate` handler or on mount: Chrome and Safari skip entries added without

@@ -33,7 +33,7 @@ function tallyStats(rows: TypeStatRow[]): { stats: TypeStat[]; total: number } {
   return { stats, total };
 }
 
-/** Figma frame "15-Result" (402×1801). */
+/** Figma frame "15-Result" (402×2090). */
 export default function ResultPage() {
   const router = useRouter();
   const g = useGame();
@@ -93,18 +93,18 @@ export default function ResultPage() {
 
   return (
     <Stage height={R.h} background={type.accent.pale}>
-      <At {...R.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
+      <At {...R.title} className="font-silk text-ink text-center text-[18px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
       <At {...R.code} className="font-press text-center text-[44px] leading-[1.5] tracking-[-0.5px]" style={{ color: type.accent.deep }}>
         {type.code}
       </At>
-      <At {...R.name} className="font-silk text-bubble-text text-center text-[16px] leading-[1.5] font-bold tracking-[-0.2px] uppercase">
+      <At {...R.name} className="font-silk text-bubble-text text-center text-[20px] leading-[1.5] font-bold tracking-[-0.2px] uppercase">
         {type.name}
       </At>
 
       <Avatar type={type} box={R.avatar} scale={R.avatarScale.main} room={R.avatarRoom.main} inset={R.avatarInset.main} maxW={R.avatarMaxW.main} centerY={R.introCenterY} priority />
-      <EndsAt right={R.description.x + R.description.w} centerY={R.introCenterY} x={R.description.x} w={R.description.w} h={R.description.h} className="font-jersey25 text-ink text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-pre-line">
+      <EndsAt slide={false} right={R.description.x + R.description.w} centerY={R.introCenterY} x={R.description.x} w={R.description.w} h={R.description.h} className="font-jersey25 text-ink text-[24px] leading-[1.5] tracking-[-0.26px] whitespace-pre-line">
         <Highlighted text={type.description} phrases={type.highlights} color={type.accent.deep} />
       </EndsAt>
 
@@ -126,7 +126,7 @@ export default function ResultPage() {
       </At>
       <ComplementPair type={complement} />
 
-      <At {...R.statsTitle} className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
+      <At {...R.statsTitle} className="font-silk text-ink text-[20px] leading-[1.5] tracking-[-0.22px] uppercase">
         CHI 2027 HCIrti Stats
       </At>
       <At x={0} y={R.cards.y} w={402} h={R.cards.h} className="overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
@@ -140,11 +140,11 @@ export default function ResultPage() {
           )}
         </div>
       </At>
-      <At {...R.statsTotal} className="font-silk text-center text-[14px] leading-[1.5] tracking-[-0.15px] text-black/25 uppercase">
+      <At {...R.statsTotal} className="font-silk text-center text-[20px] leading-[1.5] tracking-[-0.22px] text-black/25 uppercase">
         <span style={{ color: type.accent.deep }}>
           {total} {total === 1 ? "person" : "people"}
         </span>{" "}
-        at CHI 2027
+        at CHI’27
         <br />
         have discovered their type!
       </At>
@@ -165,12 +165,13 @@ export default function ResultPage() {
 }
 
 /**
- * A ragged-right text block whose longest line ends exactly at `right` (the
- * right pole labels' edge), so the description and the labels share one right
- * edge for every type, and whose middle sits on `centerY` (shared with the
- * character beside it). Measured once the fonts are in.
+ * A ragged-right text block whose middle sits on `centerY` (shared with the
+ * character beside it). With `slide`, it also moves right so its longest line
+ * ends exactly at `right`. The 2090-tall frame left-aligns the description at
+ * x198 instead, so the result screen passes slide={false}. Measured once the
+ * fonts are in.
  */
-function EndsAt({ right, centerY, x, w, h, className, children }: { right: number; centerY: number; x: number; w: number; h: number; className: string; children: React.ReactNode }) {
+function EndsAt({ right, centerY, x, w, h, slide = true, className, children }: { right: number; centerY: number; x: number; w: number; h: number; slide?: boolean; className: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState(0);
   const [height, setHeight] = useState(h);
@@ -187,7 +188,7 @@ function EndsAt({ right, centerY, x, w, h, className, children }: { right: numbe
       const box = el.getBoundingClientRect();
       const k = box.width / el.offsetWidth || 1; // the Stage scales everything
       const used = (Math.max(...rects.map((r) => r.right)) - box.left) / k;
-      setShift(Math.max(0, Math.floor(el.offsetWidth - used)));
+      setShift(slide ? Math.max(0, Math.floor(el.offsetWidth - used)) : 0);
       setHeight(el.offsetHeight);
     };
     measure();
@@ -195,7 +196,7 @@ function EndsAt({ right, centerY, x, w, h, className, children }: { right: numbe
     return () => {
       alive = false;
     };
-  }, [children, w]);
+  }, [children, w, slide]);
   return (
     <At x={x} y={Math.round(centerY - height / 2)} w={right - x} className={className} style={{ transform: `translateX(${shift}px)` }}>
       <div ref={ref}>{children}</div>
@@ -233,7 +234,7 @@ function ComplementPair({ type }: { type: TypeDef }) {
   const top = Math.round(Math.min(Math.max(centre - groupH / 2, P.minTop), P.maxBottom - groupH));
   return (
     <>
-      <At x={P.text.x} y={P.text.y} w={P.text.w} className="font-jersey25 text-[18px] leading-[1.5] tracking-[-0.2px] text-black/60 whitespace-pre-wrap">
+      <At x={P.text.x} y={P.text.y} w={P.text.w} className="font-jersey25 text-[20px] leading-[1.5] tracking-[-0.22px] text-black/60 whitespace-pre-wrap">
         <div ref={text}>{type.description}</div>
       </At>
       <At x={P.avatar.x} y={top} w={P.avatar.w} h={h} className="flex justify-center overflow-visible">
@@ -319,7 +320,7 @@ function AxisRow({ score, index }: { score: AxisScore; index: number }) {
   const cells = Array.from({ length: R.cell.count }, (_, i) => (leftWins ? i >= half - filled && i < half : i >= half && i < half + filled));
   return (
     <>
-      <At x={L.bar.x} y={L.label.y} w={L.bar.w} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e] whitespace-nowrap">
+      <At x={0} y={L.label.y} w={402} className="font-vt323 text-center text-[20px] leading-[1.5] tracking-[-0.22px] text-[#8e8e8e] whitespace-nowrap">
         {axis.question}
       </At>
       <At x={L.left.x} y={L.left.y} w={84} className={`font-jersey25 text-ink-soft text-[20px] leading-[1.5] tracking-[-0.22px] whitespace-nowrap ${leftWins ? "" : "opacity-80"}`}>

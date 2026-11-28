@@ -158,23 +158,21 @@ export const LOADING = {
   blocks: { x: 54, y: 691, size: 24, h: 27, gap: 6, count: 10 },
 } as const;
 
-/** Frame 15-Result (402×1507). */
+/** Frame 15-Result (402×2090; re-read 2026-11-28 after the designer enlarged the type). */
 export const RESULT = {
-  /** Frame 15-Result is 402×1801; the stage scrolls. */
-  h: 1801,
-  title: { x: 0, y: 34, w: 402, h: 24 },
+  /** Frame 15-Result is 402×2090; the stage scrolls. */
+  h: 2090,
+  title: { x: 0, y: 28, w: 402, h: 27 },
   code: { x: 0, y: 58, w: 402, h: 66 },
-  name: { x: 0, y: 117, w: 402, h: 24 },
-  avatar: { x: 15, y: 176, w: 182, h: 186 },
+  name: { x: 0, y: 117, w: 402, h: 30 },
+  avatar: { x: 15, y: 244, w: 182, h: 186 },
   /** Sheet-pixel → frame-pixel scale per slot, measured on the Figma frame:
    *  TSVX (227px tall) renders 171px in the main slot, PQIN (209px) 144px in
    *  the complement slot, TSVX 96px on a stats card. Avatars are bottom-centred
    *  and may overflow their slot upward by `room`; a cut-out taller than that
    *  (the four ~280px ones) is shrunk to fit so it never touches the text above. */
   avatarScale: { main: 0.75, complement: 0.69, card: 0.42 },
-  /** The complement slot sits right under its title, so no overflow there. */
-  /** Complement: −16 keeps the character's top at or below the description's
-   *  top (y989), so it never crowds the "Find Your Complementary" title. */
+  /** Complement: −16 keeps the character's top at or below the description's top. */
   avatarRoom: { main: 30, complement: -16, card: 20 },
   /** Gap between the character's feet and the slot bottom in the Figma frame. */
   avatarInset: { main: 9, complement: 2, card: 5 },
@@ -182,46 +180,40 @@ export const RESULT = {
    *  column beside them (main: ≥ 12px before the description at x198;
    *  complement: ≥ 25px after the description column, which ends at x214). */
   avatarMaxW: { main: 158, complement: 135, card: 118 },
-  /** Right edge 382 = the right pole labels' right edge; the block slides right so its longest line ends there. */
-  description: { x: 198, y: 191, w: 184, h: 162 },
-  /** The character and the description are both centred on this line: the centre
-   *  of the frame's 6-line description (191 + 162 / 2), so shorter texts and
-   *  smaller characters do not leave a gap above one of them. */
-  introCenterY: 272,
-  /** One row per axis, in AXES order: VT323 question centred over the bar,
-   *  10-cell bar, pole names (Jersey 25 20px; left at x20, right ends at x382). */
-  axes: [
-    // Figma Group 63–67: the pole names sit on the same 30px line as their bar.
-    { label: { y: 415 }, bar: { x: 108, y: 437, w: 185, h: 30 }, left: { x: 20, y: 437 }, right: { x: 382, y: 437 } },
-    { label: { y: 476 }, bar: { x: 108, y: 498, w: 185, h: 30 }, left: { x: 20, y: 498 }, right: { x: 382, y: 498 } },
-    { label: { y: 537 }, bar: { x: 108, y: 559, w: 185, h: 30 }, left: { x: 20, y: 559 }, right: { x: 382, y: 559 } },
-    { label: { y: 598 }, bar: { x: 108, y: 620, w: 185, h: 30 }, left: { x: 20, y: 620 }, right: { x: 382, y: 620 } },
-  ],
+  /** Jersey 25 24px, 8 lines × 36 in the frame (x198 w190, right edge 388); the
+   *  block slides right so its longest line ends at 388. */
+  description: { x: 198, y: 193, w: 190, h: 288 },
+  /** The character and the description are both centred on this line (193 + 288 / 2). */
+  introCenterY: 337,
+  /** One row per axis, in AXES order, 80 apart: VT323 20px question centred on
+   *  the frame 34px above the bar, 10-cell bar, pole names on the bar's line
+   *  (Jersey 25 20px; left at x20, right ends at x382). */
+  axes: [561, 641, 721, 801].map((y) => ({ label: { y: y - 34 }, bar: { x: 108, y, w: 185, h: 30 }, left: { x: 20, y }, right: { x: 382, y } })),
   /** 10 cells of 12×18 at bar.x+14+i·16, bar.y+6: five per pole, one per vote. */
   cell: { dx: 14, dy: 6, w: 12, h: 18, step: 16, count: 10 },
-  cardButton: { x: 66, y: 710, w: 270, h: 65 },
-  explainButton: { x: 66, y: 803, w: 270, h: 65 },
-  complementTitle: { x: 0, y: 935, w: 402, h: 30 },
-  /** Complementary type (Figma Group 53): description at (24, 989) 190 wide;
-   *  character + code as one group in the 145-wide slot at x234, Figma scale
-   *  0.69 capped by the slot, centred on the description, never above y975
-   *  (title ends at 965) nor below y1166 (the frame's code bottom). */
+  cardButton: { x: 66, y: 916, w: 270, h: 65 },
+  explainButton: { x: 66, y: 997, w: 270, h: 65 },
+  complementTitle: { x: 0, y: 1135, w: 402, h: 30 },
+  /** Complementary type (Figma Group 53): description (Jersey 25 20px) at
+   *  (24, 1189) 190 wide; character + code as one group in the 145-wide slot at
+   *  x234, Figma scale 0.69 capped by the slot, centred on the description,
+   *  never above y1175 (title ends at 1165) nor below y1391 (the frame's code bottom). */
   complement: {
-    text: { x: 24, y: 989, w: 190, h: 162 },
-    avatar: { x: 234, w: 145, maxH: 154 },
+    text: { x: 24, y: 1189, w: 190, h: 210 },
+    avatar: { x: 234, w: 145, maxH: 158 },
     scale: 0.69,
     code: { h: 33 },
-    codeGap: 4,
-    minTop: 975,
-    maxBottom: 1166,
+    codeGap: 2,
+    minTop: 1175,
+    maxBottom: 1391,
   },
-  statsTitle: { x: 27, y: 1216, w: 213, h: 24 },
-  cards: { x: 20, y: 1253, w: 135, h: 180, gap: 15 },
+  statsTitle: { x: 27, y: 1457, w: 266, h: 30 },
+  cards: { x: 20, y: 1511, w: 135, h: 180, gap: 15 },
   card: { avatar: { x: 17, y: 20, w: 102, h: 104 }, code: { x: 20, y: 128 }, pct: { x: 90, y: 129 }, name: { x: 22, y: 148, w: 93 } },
-  /** "N people at CHI 2027 / have discovered their type!" (two centred lines). */
-  statsTotal: { x: 0, y: 1451, w: 402, h: 42 },
-  shareButton: { x: 66, y: 1538, w: 270, h: 65 },
-  againButton: { x: 66, y: 1631, w: 270, h: 65 },
+  /** "N people at CHI’27 / have discovered their type!" (two centred lines, Silkscreen 20px). */
+  statsTotal: { x: 27, y: 1709, w: 352, h: 60 },
+  shareButton: { x: 66, y: 1854, w: 270, h: 65 },
+  againButton: { x: 66, y: 1947, w: 270, h: 65 },
 } as const;
 
 /** Axis cell colours, in AXES order (T/P, S/Q, V/I, X/N). */
