@@ -41,6 +41,21 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   const before = (await music()).t; await page.waitForTimeout(500);
   check('…and stays on the pages after it', (await music()).src === 'result.mp3' && (await music()).t > before);
   check('full volume (the files carry the level)', (await music()).volume === 1);
+  // the mute button (top right): off, stays off across pages and a reload, on again
+  const mute = () => page.getByRole('switch', { name: 'Music' }).first();
+  const mb = await mute().boundingBox(); const vw = page.viewportSize().width;
+  check('a small button at the top right', mb && mb.x > vw * 0.75 && mb.y < 80 && mb.width <= 50, JSON.stringify(mb));
+  await mute().tap(); await page.waitForTimeout(400);
+  check('tapping it stops the music', (await music()).paused && (await mute().getAttribute('aria-checked')) === 'false');
+  await page.goBack(); await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: /share test link|test again/i }).first().scrollIntoViewIfNeeded().catch(() => {});
+  await page.mouse.click(10, 300); await page.waitForTimeout(600);
+  check('…and it stays off on other pages and taps', (await music()).paused);
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  await page.mouse.click(10, 300); await page.waitForTimeout(600);
+  check('…and after a reload', (await music()).paused && (await mute().getAttribute('aria-checked')) === 'false');
+  await page.evaluate(() => window.scrollTo(0, 0)); await mute().tap(); await page.waitForTimeout(900);
+  check('tapping it again brings the music back', await playing('result.mp3'), JSON.stringify(await music()));
   check('no page errors', errors.length === 0, errors.join(' | '));
   await browser.close();
 })();

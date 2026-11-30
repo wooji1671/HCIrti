@@ -2,9 +2,10 @@
 # Background music: bring the owner's three tracks to one loudness and encode them as MP3.
 # Usage: sh scripts/assets/build-audio.sh <dir with pixel_adventures.mp3, adventure_begins.ogg, 8bit_bossa.mp3>
 # Each file gets a plain gain (no compression) from its measured integrated loudness to TARGET LUFS;
-# the MP3 encoder lands about 0.5 LU lower, the same for all three (−18.5 LUFS in the end).
+# the MP3 encoder lands about 0.5 LU lower, the same for all three (−24.5 LUFS in the end:
+# first −18.5, then the owner asked for half the volume, i.e. −6 dB).
 set -e
-SRC=$1; OUT=public/audio; TARGET=-18
+SRC=$1; OUT=public/audio; TARGET=-24
 mkdir -p "$OUT"
 enc() {
   m=$(ffmpeg -hide_banner -nostats -i "$SRC/$1" -af loudnorm=print_format=summary -f null - 2>&1 | grep "Input Integrated" | grep -oE "\-?[0-9]+\.[0-9]+")

@@ -16,6 +16,9 @@ import { fetchTypeStats } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
 const R = RESULT;
+const TITLE_REST = "'s HCIrti type is...";
+/** Width of a Silkscreen character with this tracking, in em (measured: 39 characters are 406px at 18px). */
+const SILK_ADVANCE = 0.58;
 
 /** One stats card per type: share of all players, 0 for types nobody has got yet. */
 interface TypeStat {
@@ -96,9 +99,15 @@ export default function ResultPage() {
   }
 
   return (
-    <Stage height={R.h + below} background={type.accent.pale}>
-      <At {...R.title} className="font-silk text-ink text-center text-[18px] leading-[1.5] tracking-[-0.2px] uppercase">
-        {g.name}&apos;s HCIrti type is...
+    <Stage height={R.h + below} background={type.accent.pale} compactMute>
+      {/* One line always: a long name (up to 20 characters) makes the 18px line a little smaller instead of wrapping onto the code. */}
+      <At
+        {...R.title}
+        className="font-silk text-ink text-center leading-[27px] tracking-[-0.2px] whitespace-nowrap uppercase"
+        style={{ fontSize: Math.min(18, 386 / ((g.name.length + TITLE_REST.length) * SILK_ADVANCE)) }}
+      >
+        {g.name}
+        {TITLE_REST}
       </At>
       <At {...R.code} className="font-press text-center text-[44px] leading-[1.5] tracking-[-0.5px]" style={{ color: type.accent.deep }}>
         {type.code}

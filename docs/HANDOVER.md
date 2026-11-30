@@ -77,7 +77,8 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
   scale 0.69 capped by the 145×158 slot, centred on the description, never
   above y1175 (just under the title). Pole names share the bar's 30 px line. Avatars are
   capped in width (`RESULT.avatarMaxW`) so wide characters keep a gap to the
-  text column. The stats line reads "at CHI’27" (frame copy).
+  text column. The stats line reads "at CHI’27" (frame copy). The title line never
+  wraps: a long name (up to 20 characters) shrinks it from 18px a little.
 - **Back button**: each answer pushes one `/play` history entry *inside the
   tap* (`choose()` in `src/app/play/page.tsx`). Never push history from a
   `popstate` handler or on mount: Chrome and Safari skip entries added without
@@ -286,14 +287,22 @@ choices.
 Adventure Begins (8-bit remix)" during `/play` (loading included), "8bit
 Bossa" from the result on (explanation, card pages, collection, `/c`).
 - The three sources differed by up to 7 LU; `scripts/assets/build-audio.sh`
-  gives each a plain gain to the same loudness (−18.5 LUFS) and encodes MP3
-  128k (the OGG source would not play on older iPhones). The originals are
-  not in the repo. The level is in the files: iPhone Safari ignores
-  `audio.volume`, so do not rely on it for balance.
-- One `<audio>` element for all tracks, started by the player's first tap or
-  key (browsers block sound before that) and then re-used: an element a tap
-  has started may switch track without another tap. It pauses while the page
-  is hidden. There is no mute button (not asked for; offered to the owner).
+  gives each a plain gain to the same loudness and encodes MP3 128k (the OGG
+  source would not play on older iPhones). The level is **−24.5 LUFS**: first
+  −18.5, then the owner asked for half the volume (−6 dB). The originals are
+  not in the repo. The level is in the files because iPhone Safari ignores
+  `audio.volume`; do not use that for balance or for a quieter default.
+- One `<audio>` element for all tracks (a module-level `player` in
+  `Music.tsx`), started by the player's first tap or key (browsers block
+  sound before that) and then re-used: an element a tap has started may
+  switch track without another tap. It pauses while the page is hidden.
+- **Mute button** (`<MuteButton>`, drawn by every `<Stage>`): a 32px pale chip
+  with a pixel speaker at the top right (352, 29), the counter chip's mirror;
+  `setMuted()` pauses / plays inside the tap; the choice is kept on the device
+  (`muted` in the store). It is `role="switch"`, not `aria-pressed`:
+  `button[aria-pressed]` is how the choice pills are found, by the tests too.
+  The result and card-settings pages pass `compactMute` (24px chip at 366, 2):
+  their first line carries the player's name across the whole width.
 - Test: `scripts/e2e/music.cjs`. Not tested on a real phone.
 
 **Transitions**: `exit: "fade"` / `enter: "fade"` = the dip of the Figma

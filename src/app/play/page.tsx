@@ -205,7 +205,7 @@ export default function PlayPage() {
 
       {/* Figma "Rectangle 50" on the (transition) frames: the scene dips into dusk between chapters */}
       <div
-        className="pointer-events-none absolute transition-opacity ease-in-out"
+        className="pointer-events-none absolute z-30 transition-opacity ease-in-out"
         style={{ inset: -OUTSIDE, background: DIP.color, opacity: fade === "out" ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       />
       {fade === "in" && <FadeInOverlay />}
@@ -222,7 +222,7 @@ function FadeInOverlay() {
   }, []);
   return (
     <div
-      className="pointer-events-none absolute transition-opacity ease-in-out"
+      className="pointer-events-none absolute z-30 transition-opacity ease-in-out"
       style={{ inset: -OUTSIDE, background: DIP.color, opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
   );

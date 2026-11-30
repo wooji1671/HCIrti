@@ -1,7 +1,7 @@
 /**
  * Background music, one loop per part of the game. The files under
  * /public/audio are the owner's three tracks brought to the same loudness
- * (−18.5 LUFS integrated; they came at −16.3, −10.7 and −17.6) and encoded as
+ * (−24.5 LUFS integrated; they came at −16.3, −10.7 and −17.6) and encoded as
  * 128 kbps MP3, which every phone browser plays — see scripts/assets/build-audio.sh.
  */
 export const TRACKS = {

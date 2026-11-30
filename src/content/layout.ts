@@ -159,6 +159,11 @@ export const NEXT = { x: 269, w: 96, h: 32, size: 32, color: "#785ce2" } as cons
 /** "N/11": Silkscreen 18px #785ce2 on a #fef4ff chip (5px padding) at the top left (Figma 1-1, `161:3990`). */
 export const COUNTER = { x: 18, y: 27, pad: 5, color: "#785ce2", background: "#fef4ff" } as const;
 
+/** Sound on / off: a 32px chip like the counter's, mirrored to the top right (its right edge 18px from the frame's). */
+export const MUTE = { x: 352, y: 29, size: 32, color: "#785ce2", background: "#fef4ff" } as const;
+/** On pages whose first line carries the player's name across the whole width (result, card settings): a 24px chip above that line. */
+export const MUTE_COMPACT = { x: 366, y: 2, size: 24 } as const;
+
 /** The dip between chapters (Figma "Rectangle 50" on the (transition) frames: #43344d at 73 %). */
 export const DIP = { color: "#43344d", opacity: 0.73 } as const;
 /** Colour beside the scene where even the wide background ends (very wide windows). */

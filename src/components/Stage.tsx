@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MuteButton } from "@/components/Music";
 import { FRAME } from "@/content/layout";
 
 /**
@@ -24,7 +25,10 @@ export function Stage({
   background = "#000",
   height = FRAME.h,
   bleed = false,
+  compactMute = false,
 }: {
+  /** The sound button as a smaller chip in the very corner (pages whose first line is as wide as the frame). */
+  compactMute?: boolean;
   children: React.ReactNode;
   background?: string;
   /** Fit the screen's height and let content wider than the frame show beside it. */
@@ -80,6 +84,7 @@ export function Stage({
           }}
         >
           {children}
+          <MuteButton compact={compactMute} />
         </div>
       </div>
       </Clip>
