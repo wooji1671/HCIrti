@@ -156,8 +156,8 @@ export const CAPTION_COLOR = "#000000";
 
 /** NEXT>>: Jersey 25 32px #785ce2 at x269; y802 on chapters 0–7, y798 from chapter 8 on (story.ts). */
 export const NEXT = { x: 269, w: 96, h: 32, size: 32, color: "#785ce2" } as const;
-/** "N/11": Silkscreen 18px #785ce2, top-left. */
-export const COUNTER = { x: 28, y: 37, w: 60, h: 27, color: "#785ce2" } as const;
+/** "N/11": Silkscreen 18px #785ce2 on a #fef4ff chip (5px padding) at the top left (Figma 1-1, `161:3990`). */
+export const COUNTER = { x: 18, y: 27, pad: 5, color: "#785ce2", background: "#fef4ff" } as const;
 
 /** The dip between chapters (Figma "Rectangle 50" on the (transition) frames: #43344d at 73 %). */
 export const DIP = { color: "#43344d", opacity: 0.73 } as const;

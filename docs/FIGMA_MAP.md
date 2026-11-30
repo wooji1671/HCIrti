@@ -36,7 +36,7 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 - The counter follows the chapter's question; the frames' leftover "3/11" on 4-3, 5-1, 7-3 is not reproduced.
 - The dip (Rectangle 50, `#43344d` at 73 % in the transition frames) goes fully opaque at its peak, so the scene swaps unseen.
 
-**Text styles**: counter Silkscreen 18 `#785ce2` at (28,37); NEXT>> Jersey 25 32 `#785ce2` at (269, 802 | 798); narration Jersey 25 24 black centred (y601; 8-1 y621 lh 1.3; first 9-1 y655); 2-4 question Jersey 25 20; pixel-bubble text Jersey 20 18 `#798ea5`; thought bubble (Rectangle 17: white, radius 66, noise + blur → `ui/bubble_thought_132.svg`) Jersey 20 18 `#393638`; call bubble and pill labels Jersey 25 18 `#393638`. Browsers set the text 1px higher than Figma (`TEXT_DY`), and Figma counts a space before a line break when centring (`figmaSpaces`).
+**Text styles**: counter Silkscreen 18 `#785ce2` on a `#fef4ff` chip (5px padding) at (18,27) — drawn on 1-1 only (`161:3990`, 2026-11-30), the owner asked for it on every screen with a counter; NEXT>> Jersey 25 32 `#785ce2` at (269, 802 | 798); narration Jersey 25 24 black centred (y601; 8-1 y621 lh 1.3; first 9-1 y655); 2-4 question Jersey 25 20; pixel-bubble text Jersey 20 18 `#798ea5`; thought bubble (Rectangle 17: white, radius 66, noise + blur → `ui/bubble_thought_132.svg`) Jersey 20 18 `#393638`; call bubble and pill labels Jersey 25 18 `#393638`. Browsers set the text 1px higher than Figma (`TEXT_DY`), and Figma counts a space before a line break when centring (`figmaSpaces`).
 
 ## Gameplay art (`scripts/assets/build-scenes.py`)
 

@@ -69,10 +69,15 @@ function figmaSpaces(text: string): string {
   return text.replace(/ +$/, "").replace(/ (?=\n)/g, "\u00a0");
 }
 
-/** "N/11" in the top-left corner (Silkscreen 18px, purple). */
+/** "N/11" in the top-left corner: Silkscreen 18px, purple, on a pale chip as wide as the text. */
 export function Counter({ value, total }: { value: number; total: number }) {
   return (
-    <At x={COUNTER.x} y={COUNTER.y} w={COUNTER.w} className="font-silk text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap" style={{ color: COUNTER.color }}>
+    <At
+      x={COUNTER.x}
+      y={COUNTER.y}
+      className="font-silk flex items-center justify-center text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap"
+      style={{ color: COUNTER.color, background: COUNTER.background, padding: COUNTER.pad }}
+    >
       {value}/{total}
     </At>
   );

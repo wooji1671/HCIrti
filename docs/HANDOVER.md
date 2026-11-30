@@ -239,6 +239,9 @@ switch — all removed from the code) with the Figma section
   is dropped at once (POSE); different characters take turns, out then in
   (TURN); under the dip nothing animates (CUT, `cut` = the screen has
   `enter: "fade"`); a new background dissolves over the old one;
+- the counter is a pale chip (`COUNTER`), as Figma frame 1-1 draws it; the
+  other frames still show the plain number, the owner said to use the chip
+  everywhere;
 - bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`;
   1-3's sit 26px lower), counter and NEXT>> in purple. Bubbles are keyed by
   preset + text: one carried to the next screen stays, a new line pops in —
