@@ -147,11 +147,12 @@ export const SCENARIO: readonly Screen[] = [
     caption: "{name}, an HCI researcher, \nheads to the lab \nfor another day of research.", captionStyle: "intro" },
 
   // 1 · The senior-center tablets
-  { id: "1-1", figma: "1-1", background: CORRIDOR_1, sprites: ["pair-large"], advance: "next",
+  { id: "1-1", figma: "1-1", background: CORRIDOR_1, sprites: ["pair"], advance: "next",
     caption: "Hmm... Something tells you today’s going to be busy day..." },
   { id: "1-2", figma: "1-2", background: CORRIDOR_1, sprites: ["pair"], advance: "next", bubbles: [tablets] },
   { id: "1-3", figma: "1-3", background: CORRIDOR_1, sprites: ["pair"], advance: "choice", questionId: "q-tablets",
-    bubbles: [tablets], ...FOUR,
+    // Below the pair, which stands lower here than the characters of the other four-choice frames.
+    bubbles: [tablets], ...FOUR, pillYs: [583, 642, 701, 760],
     choices: [
       { id: "tv", poles: ["T", "V"], text: "Build a voice interface and track usage." },
       { id: "ti", poles: ["T", "I"], text: "Turn tablets into something else and observe." },

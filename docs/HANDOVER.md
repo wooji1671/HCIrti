@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-11-28 (final play screens) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -214,8 +214,11 @@ switch — all removed from the code) with the Figma section
 - **sprites** (`SPRITES`: characters, transparent) on top; the same file at
   another place moves there (the plane in chapter 8), anything else
   cross-fades — see `src/components/Scene.tsx`;
-- bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`),
-  counter and NEXT>> in purple.
+- bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`;
+  1-3's sit 26px lower), counter and NEXT>> in purple. Bubbles are keyed by
+  preset + text: one carried to the next screen stays, a new line pops in —
+  so the thought bubble pops on 3-2, 4-1, 4-3, 5-2 and 7-1 (the owner asked
+  for this; do not key by preset alone).
 - Chapters are questions now (chapter N = question N up to 7; chapter 8 is the
   flight; 9 … 12 = questions 8 … 11). Screen ids are the frame names
   ("9-1a/b/c", "8-1a/b" where names repeat). Question and choice ids did not
@@ -263,8 +266,6 @@ Asked on 2026-11-28, no answer yet:
   screens. If a NEXT>> was simply forgotten, switch them to `advance: "next"`.
 - **Bubble wording** on 9-1 / 10-1 differs from the choice frame; the first
   frame's wording is used on both. Confirm which is meant.
-- **1-1** draws the pair larger (355×282) than 1-2 / 1-3 (325×257); built as
-  drawn, so the pair shrinks a little when the bubble appears.
 - **Copy as written in the frames**: "going to be busy day...", "Finally,
   it’s CHI time !", "Pittsburgh, here i come !!" (kept verbatim).
 - **"0 PEOPLE" colour** on the result stats line: the frame paints it fixed

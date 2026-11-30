@@ -44,10 +44,8 @@ export type BackgroundName = keyof typeof BACKGROUNDS;
 export const SPRITES = {
   /** 0, 2-1: the walk cycle (GIF). */
   walk: { asset: "walk.gif", x: 58, y: 291, w: 286, h: 286 },
-  /** 1-1: with the labmate (the frame draws this pair larger than 1-2 / 1-3). */
-  "pair-large": { asset: "pair.webp", x: 20, y: 278, w: 355, h: 282 },
-  /** 1-2, 1-3 */
-  pair: { asset: "pair.webp", x: 39, y: 266, w: 325, h: 257 },
+  /** 1-1 … 1-3: with the labmate. */
+  pair: { asset: "pair.webp", x: 20, y: 278, w: 355, h: 282 },
   /** 2-2 … 2-4: the two juniors and their robot. */
   juniors: { asset: "juniors.webp", x: -97, y: 269, w: 596, h: 298 },
   /** 3-x, 4-3: at the desk, pleased. */
@@ -136,7 +134,7 @@ export type PillColor = "orange" | "pink" | "blue" | "green";
 /** Choice pills: 345 wide; 50px single-line (x=28) or 65px two-line (x=29). */
 export const PILL = { 50: { x: 28, w: 345, h: 50 }, 65: { x: 29, w: 345, h: 65 } } as const;
 export type PillHeight = keyof typeof PILL;
-/** Pill y's: four 50px choices, or two 65px ones (the same on every frame). */
+/** Pill y's: four 50px choices, or two 65px ones (the same on every frame but 1-3, whose four sit 26px lower). */
 export const PILL_YS = { 4: [557, 616, 675, 734], 2: [632, 715] } as const;
 
 /** Narration and prompts: Jersey 25, black, centred. */

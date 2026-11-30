@@ -162,7 +162,9 @@ export default function PlayPage() {
       {/* Entrances wait for the dip to clear, so bubbles pop once the scene is visible. */}
       <div style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : 0}ms` } as React.CSSProperties}>
         {screen.bubbles?.map((b) => (
-          <SpeechBubble key={b.preset} bubble={b} />
+          // Keyed by content: a bubble carried to the next screen stays put, a new line pops in
+          // (the thought bubble keeps its place through chapters 3–7 and pops for each new thought).
+          <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
         ))}
         {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
 

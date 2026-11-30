@@ -14,8 +14,8 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 | --- | --- | --- | --- | --- | --- |
 | 시작화면 | `146:34082` | route `/` | START | flat `#fef4ff` | logo; hero (image 49) at y251; name / password pills at y590 / 662; START Silkscreen 32 `#5d359d`. "image 55" is an empty layer |
 | 0 | `146:34077` | `0` | NEXT | bg1 (−351) | walk GIF; caption; no counter |
-| 1-1 | `147:77579` | `1-1` | NEXT | bg1 (−487) | pair, drawn larger here (355×282 at 20,278); caption |
-| 1-2 / 1-3 | `147:69625` / `146:34093` | `1-2`, `1-3` | NEXT, choice | bg1 (−487) | pair (325×257 at 39,266); labmate bubble; 4 choices |
+| 1-1 | `147:77579` | `1-1` | NEXT | bg1 (−487) | pair (355×282 at 20,278); caption |
+| 1-2 / 1-3 | `147:69625` / `146:34093` | `1-2`, `1-3` | NEXT, choice | bg1 (−487) | the same pair (since 2026-11-30); labmate bubble; 4 choices at y 583 / 642 / 701 / 760 (26px lower than the other four-choice frames) |
 | 2-1 | `147:79102` | `2-1` | auto | bg1 (−487) | walk GIF; no text, no NEXT in the frame |
 | 2-2 / 2-3 / 2-4 | `147:79107` / `146:38319` / `147:73852` | `2-2`, `2-3`, `2-4` | NEXT, NEXT, choice | bg1 (−594) | juniors; caption; two bubbles; 20px question + 2 choices |
 | 3-1 (transition) / 3-2 / 3-3 | `147:82843` / `146:48553` / `147:84610` | `3-2`, `3-3` | NEXT, choice | bg2 (−486) | desk-happy; thought bubble; 3-1 = the dip into the lab |
