@@ -22,7 +22,7 @@ const INK = "#1e1e1e";
  *  Long self-contained links use the lowest error correction, for bigger modules. */
 const QR_INK = "#2a2238";
 
-export function MyCard({ card, link, ref }: { card: PublicCard; link: string | null; ref?: React.Ref<HTMLDivElement> }) {
+export function MyCard({ card, link, qr = true, ref }: { card: PublicCard; link: string | null; /** false: a friend's card kept in the collection needs no QR; the greeting takes the whole width, centred. */ qr?: boolean; ref?: React.Ref<HTMLDivElement> }) {
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
   const isEmail = /^[^\s@]+@[^\s@]+$/.test(card.contact);
@@ -59,21 +59,30 @@ export function MyCard({ card, link, ref }: { card: PublicCard; link: string | n
         </div>
       </div>
 
-      <Fit mode="height" max={16} min={10} className="font-silk absolute leading-[1.5] tracking-[-0.01em] break-words" style={{ left: 29, top: 254, width: 188, height: 118, color: INK }}>
-        {card.about}
-      </Fit>
+      {qr ? (
+        <>
+          <Fit mode="height" max={16} min={10} className="font-silk absolute leading-[1.5] tracking-[-0.01em] break-words" style={{ left: 29, top: 254, width: 188, height: 118, color: INK }}>
+            {card.about}
+          </Fit>
 
-      <span className="font-silk absolute text-center text-[10px] leading-[1.5] tracking-[-0.1px] uppercase" style={{ left: 231, top: 238, width: 108, color: INK }}>
-        Tag me
-      </span>
-      <div className="absolute" style={{ left: 231, top: 254, width: 108, height: 108, background: deep, clipPath: stepped(4, 2) }} />
-      <div className="absolute flex items-center justify-center" style={{ left: 234, top: 257, width: 102, height: 102, background: "#fff" }}>
-        {link ? (
-          <QRCodeSVG value={link} size={94} level={link.length > 100 ? "L" : "M"} fgColor={QR_INK} bgColor="#ffffff" marginSize={0} title="Card link" style={{ shapeRendering: "crispEdges" }} />
-        ) : (
-          <span className="font-vt323 text-center text-[12px] leading-tight text-[#8e8e8e]">QR appears when the card is created</span>
-        )}
-      </div>
+          <span className="font-silk absolute text-center text-[10px] leading-[1.5] tracking-[-0.1px] uppercase" style={{ left: 231, top: 238, width: 108, color: INK }}>
+            Tag me
+          </span>
+          <div className="absolute" style={{ left: 231, top: 254, width: 108, height: 108, background: deep, clipPath: stepped(4, 2) }} />
+          <div className="absolute flex items-center justify-center" style={{ left: 234, top: 257, width: 102, height: 102, background: "#fff" }}>
+            {link ? (
+              <QRCodeSVG value={link} size={94} level={link.length > 100 ? "L" : "M"} fgColor={QR_INK} bgColor="#ffffff" marginSize={0} title="Card link" style={{ shapeRendering: "crispEdges" }} />
+            ) : (
+              <span className="font-vt323 text-center text-[12px] leading-tight text-[#8e8e8e]">QR appears when the card is created</span>
+            )}
+          </div>
+        </>
+      ) : (
+        // No QR: the greeting is centred in the whole space between the tags and the footer band.
+        <Fit mode="height" center max={18} min={10} className="font-silk absolute text-center leading-[1.5] tracking-[-0.01em] break-words" style={{ left: 29, top: 236, width: 311, height: 142, color: INK }}>
+          {card.about}
+        </Fit>
+      )}
 
       {/* footer band: the contact line */}
       <div
@@ -117,10 +126,12 @@ function Avatar({ code }: { code: string }) {
 /**
  * Text that shrinks (from `max` down to `min` px) until it fits: one line in
  * its width ("width"), or its box height ("height"). Long names, e-mails and
- * greetings stay inside the card.
+ * greetings stay inside the card. `center` (height mode) also centres the text
+ * vertically in the box.
  */
-function Fit({ mode, max, min, className, style, children }: { mode: "width" | "height"; max: number; min: number; className: string; style: React.CSSProperties; children: React.ReactNode }) {
+function Fit({ mode, max, min, center = false, className, style, children }: { mode: "width" | "height"; max: number; min: number; center?: boolean; className: string; style: React.CSSProperties; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -129,7 +140,8 @@ function Fit({ mode, max, min, className, style, children }: { mode: "width" | "
       if (!alive) return;
       for (let size = max; size >= min; size -= 0.5) {
         el.style.fontSize = `${size}px`;
-        const fits = mode === "width" ? el.scrollWidth <= el.clientWidth + 0.5 : el.scrollHeight <= el.clientHeight + 0.5;
+        // Centred text overflows above and below, which scrollHeight does not show: measure the text itself.
+        const fits = mode === "width" ? el.scrollWidth <= el.clientWidth + 0.5 : (inner.current ? inner.current.offsetHeight : el.scrollHeight) <= el.clientHeight + 0.5;
         if (fits) break;
       }
     };
@@ -138,10 +150,16 @@ function Fit({ mode, max, min, className, style, children }: { mode: "width" | "
     return () => {
       alive = false;
     };
-  }, [children, max, min, mode]);
+  }, [children, max, min, mode, center]);
   return (
-    <div ref={ref} className={`${className} overflow-hidden`} style={{ fontSize: max, ...style }}>
-      {children}
+    <div ref={ref} className={`${className} overflow-hidden ${center ? "flex items-center justify-center" : ""}`} style={{ fontSize: max, ...style }}>
+      {center ? (
+        <div ref={inner} className="w-full">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

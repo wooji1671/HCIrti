@@ -19,8 +19,18 @@ export interface SceneSprite {
   h: number;
 }
 
-/** Cross-fade when a background or sprite is replaced. */
-const FADE_MS = 450;
+/**
+ * Replacing a background or sprite is a dissolve: the new one fades in on top
+ * (IN_MS) while the old one stays put underneath and only then fades away
+ * (OUT_MS after OUT_DELAY_MS). So where the two overlap — the same character
+ * in another pose — the scene never shows through, and where they do not, the
+ * old one still leaves softly.
+ */
+const IN_MS = 320;
+const OUT_DELAY_MS = 200;
+const OUT_MS = 300;
+/** After this an item that left is removed. */
+const GONE_MS = OUT_DELAY_MS + OUT_MS + 30;
 /** A background that stays but moves (the camera follows the walk), or a sprite that moves (the plane). */
 const MOVE_MS = 900;
 
@@ -32,18 +42,22 @@ const MOVE_MS = 900;
  * themselves (see <Stage bleed>).
  *
  * Between screens: the same background at another x slides there, the same
- * sprite at another place moves there, anything else cross-fades.
+ * sprite at another place moves there, anything else dissolves.
  */
 export function Scene({ backdrop, sprites }: { backdrop: SceneBackdrop; sprites: readonly SceneSprite[] }) {
   const backdrops = useLingering([backdrop], (b) => b.image);
   const shownSprites = useLingering(sprites, (s) => s.asset);
   return (
     <div className="pointer-events-none absolute inset-0 isolate" aria-hidden>
-      {backdrops.map(({ item, leaving, entered }) => (
-        <Fading key={item.image} leaving={leaving} fadeIn={entered}>
-          <Backdrop backdrop={item} />
-        </Fading>
-      ))}
+      {/* Two layers, so a sprite that is leaving can never drop behind the background. */}
+      <div className="absolute inset-0 isolate">
+        {backdrops.map(({ item, leaving, entered }) => (
+          <Fading key={item.image} leaving={leaving} fadeIn={entered}>
+            <Backdrop backdrop={item} />
+          </Fading>
+        ))}
+      </div>
+      <div className="absolute inset-0 isolate">
       {shownSprites.map(({ item, leaving, entered }) => (
         <Fading key={item.asset} leaving={leaving} fadeIn={entered}>
           {/* eslint-disable-next-line @next/next/no-img-element -- plain <img>: animated GIFs and exact pixels, no optimizer */}
@@ -61,6 +75,7 @@ export function Scene({ backdrop, sprites }: { backdrop: SceneBackdrop; sprites:
           />
         </Fading>
       ))}
+      </div>
     </div>
   );
 }
@@ -80,7 +95,7 @@ function Backdrop({ backdrop }: { backdrop: SceneBackdrop }) {
   );
 }
 
-/** Fades its content in once mounted (unless it was there from the start) and out while `leaving`. */
+/** Fades its content in once mounted (unless it was there from the start), on top of whatever is `leaving`, which fades out after it. */
 function Fading({ leaving, fadeIn, children }: { leaving: boolean; fadeIn: boolean; children: React.ReactNode }) {
   const [shown, setShown] = useState(!fadeIn);
   useEffect(() => {
@@ -89,7 +104,10 @@ function Fading({ leaving, fadeIn, children }: { leaving: boolean; fadeIn: boole
     return () => cancelAnimationFrame(t);
   }, [shown]);
   return (
-    <div className="absolute inset-0" style={{ opacity: shown && !leaving ? 1 : 0, transition: `opacity ${FADE_MS}ms ease-in-out`, zIndex: leaving ? 0 : 1 }}>
+    <div
+      className="absolute inset-0"
+      style={{ opacity: shown && !leaving ? 1 : 0, transition: leaving ? `opacity ${OUT_MS}ms ease-in ${OUT_DELAY_MS}ms` : `opacity ${IN_MS}ms ease-out`, zIndex: leaving ? 0 : 1 }}
+    >
       {children}
     </div>
   );
@@ -97,14 +115,14 @@ function Fading({ leaving, fadeIn, children }: { leaving: boolean; fadeIn: boole
 
 interface Lingering<T> {
   item: T;
-  /** No longer in the list: fading out, removed after FADE_MS. */
+  /** No longer in the list: fading out, removed after GONE_MS. */
   leaving: boolean;
   /** Appeared after the first render (so it fades in). */
   entered: boolean;
 }
 
 /**
- * The given items plus, for FADE_MS, the ones that were just removed, so they
+ * The given items plus, for GONE_MS, the ones that were just removed, so they
  * can fade out. Items are matched by key; a kept key takes the new item's
  * values (its position may have changed).
  */
@@ -130,7 +148,7 @@ function useLingering<T>(items: readonly T[], keyOf: (item: T) => string): Linge
   const anyLeaving = next.some((l) => l.leaving);
   useEffect(() => {
     if (!anyLeaving) return;
-    const t = setTimeout(() => setList((l) => l.filter((x) => !x.leaving)), FADE_MS);
+    const t = setTimeout(() => setList((l) => l.filter((x) => !x.leaving)), GONE_MS);
     return () => clearTimeout(t);
   }, [anyLeaving]);
   return next;

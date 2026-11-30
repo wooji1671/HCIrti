@@ -124,6 +124,12 @@ with the file tool, not just paths.
 Test accounts on Supabase start with `Type `, `E2E `, `Flow `, `Chk `,
 `Dbg `, `Fresh `, `(Name)` — delete before launch so stats start at 0.
 
+**Start screen input (owner's request, 2026-11-30):** the name is English
+only — letters, digits, space, `. ' -`; anything else is dropped as it is
+typed, with the note "Please type your name in English." — and name and
+password stop at 20 characters. Test: `scripts/e2e/start-input.cjs`. Not
+tested on a real phone IME (Korean keyboard composition).
+
 **Test shortcut (owner's request):** five quick taps (≤ 1 s apart) on START
 while it is inactive (name or password missing) open `/result` as if the
 game had been played — type TSVX, player "Tester" (or the typed name) — with
@@ -177,6 +183,10 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   on the server (`collect_card`, `get_collection`) so it follows the account.
   Both card migrations are applied on the owner's project (verified: no
   duplicates, own card never collected, edits show in others' collections).
+- A friend's card in the collection has **no QR** (`<MyCard qr={false}>`: the
+  thumbnails in `/cards`, and `/c` whenever the card is in my collection); the
+  greeting is centred in the freed space. My own card and a visitor's view
+  keep the QR.
 - `/c` (owner's decisions, 2026-11-28): opening a card saves it — there is
   no "add to my collection" button and no "nice to meet you" heading. A
   signed-in player who opens a card they do not have (in-app scanner, phone
@@ -213,7 +223,12 @@ switch — all removed from the code) with the Figma section
   slides there (the camera follows the walk in chapters 0–2);
 - **sprites** (`SPRITES`: characters, transparent) on top; the same file at
   another place moves there (the plane in chapter 8), anything else
-  cross-fades — see `src/components/Scene.tsx`;
+  dissolves — see `src/components/Scene.tsx`. The dissolve draws the new
+  sprite on top while the old one stays underneath and fades out only after
+  (IN / OUT_DELAY / OUT), in a layer of its own above the backgrounds. Do not
+  let a leaving sprite drop below the background or fade both at once: the
+  scene showed empty for a moment at every pose change (owner noticed it as
+  "the animation differs after chapter 3");
 - bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`;
   1-3's sit 26px lower), counter and NEXT>> in purple. Bubbles are keyed by
   preset + text: one carried to the next screen stays, a new line pops in —

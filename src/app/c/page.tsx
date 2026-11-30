@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { MyCard } from "@/components/MyCard";
 import { PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
-import { cardRefFromLink, decodeCard, type CardRef, type PublicCard } from "@/content/card";
+import { cardRefFromLink, cardRefKey, decodeCard, type CardRef, type PublicCard } from "@/content/card";
 import { MYCARD } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { collect, isCollected, isOwnCard } from "@/lib/collect";
@@ -72,6 +72,8 @@ export default function SharedCardPage() {
   const deep = type?.accent.deep ?? "#785ce2";
   const signedIn = hydrated && !!g.name;
   const own = !!ref && hydrated && isOwnCard(ref);
+  /** A friend's card in my collection is shown without its QR (the owner's call: it is already saved). */
+  const inCollection = !!ref && g.collected.some((c) => c.key === cardRefKey(ref));
   const played = signedIn && isComplete(g.answers);
 
   /** The one line above the card, if any. */
@@ -98,7 +100,7 @@ export default function SharedCardPage() {
       )}
       {card && (
         <At x={M.card.x} y={M.card.y + dy}>
-          <MyCard card={card} link={typeof window === "undefined" ? null : window.location.href.replace(/[?&]from=scan/, "")} />
+          <MyCard card={card} link={typeof window === "undefined" ? null : window.location.href.replace(/[?&]from=scan/, "")} qr={!inCollection} />
         </At>
       )}
       {state !== "loading" &&

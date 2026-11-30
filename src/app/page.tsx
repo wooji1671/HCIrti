@@ -13,6 +13,11 @@ import { login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
 const MIN_PASSWORD = 4;
+/** Name and password are at most this long. */
+const MAX_LENGTH = 20;
+/** The name is typed in English: letters, digits, spaces and . ' - only. Anything else is dropped as it is typed. */
+const NOT_NAME = /[^A-Za-z0-9 .'-]/g;
+const cleanName = (value: string) => value.replace(NOT_NAME, "").slice(0, MAX_LENGTH);
 
 /**
  * Figma frame "시작화면": logo, hero, name + password, START on the flat page.
@@ -22,7 +27,9 @@ const MIN_PASSWORD = 4;
 export default function StartPage() {
   const router = useRouter();
   const g = useGame();
-  const [name, setName] = useState(g.name);
+  const [name, setName] = useState(() => cleanName(g.name));
+  /** The last keystroke was dropped (another alphabet): say why, until the next accepted one. */
+  const [rejected, setRejected] = useState(false);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,9 +92,19 @@ export default function StartPage() {
         <Field box={START.namePill} asset="name_pill">
           <input
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              const typed = e.target.value;
+              const cleaned = cleanName(typed);
+              setRejected(typed.replace(NOT_NAME, "") !== typed);
+              setName(cleaned);
+            }}
             placeholder="enter your name"
-            maxLength={40}
+            maxLength={MAX_LENGTH}
+            inputMode="text"
+            lang="en"
+            autoCapitalize="words"
+            autoCorrect="off"
+            spellCheck={false}
             autoComplete="username"
             enterKeyHint="next"
             aria-label="Your name"
@@ -98,10 +115,10 @@ export default function StartPage() {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value.slice(0, MAX_LENGTH))}
             placeholder="Password"
             minLength={MIN_PASSWORD}
-            maxLength={64}
+            maxLength={MAX_LENGTH}
             autoComplete="current-password"
             enterKeyHint="go"
             aria-label="Your password"
@@ -109,12 +126,17 @@ export default function StartPage() {
           />
         </Field>
 
+        {rejected && !error && (
+          <At x={26} y={752} w={350} role="status" className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#c2416b]">
+            Please type your name in English.
+          </At>
+        )}
         {error && (
           <At x={26} y={752} w={350} className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#c2416b]">
             {error}
           </At>
         )}
-        {!isSupabaseConfigured && (
+        {!isSupabaseConfigured && !rejected && (
           <At x={26} y={752} w={350} className="font-jersey25 text-ink/45 text-center text-[14px] leading-[1.3]">
             offline mode: progress is kept on this device only
           </At>

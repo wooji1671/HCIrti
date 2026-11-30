@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CARD_SIZE, MyCard } from "@/components/MyCard";
 import { BackArrow, Highlighted, PixelButton, Tinted } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
-import { cardLink, cardRefKey, cardRefPath, matchesSearch } from "@/content/card";
+import { cardRefKey, cardRefPath, matchesSearch } from "@/content/card";
 import { COLLECTION, MYCARD } from "@/content/layout";
 import { TYPES, TYPE_CODES, isTypeCode, type TypeCode, type TypeDef } from "@/content/types";
 import { fetchCollection } from "@/lib/sync";
@@ -57,7 +57,6 @@ export default function CollectionPage() {
   const rows = Math.ceil(shown.length / 2);
   const gridEnd = shown.length ? gridTop + rows * (tileH + C.gapY) : gridTop + 150;
   const height = Math.max(874, gridEnd + 75 + 40);
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   const subtitle = all.length === 0 ? "No cards yet" : narrowing ? `Showing ${shown.length} of ${all.length}` : `${all.length} ${all.length === 1 ? "card" : "cards"} collected at CHI 2027`;
 
@@ -140,7 +139,7 @@ export default function CollectionPage() {
           style={{ left: C.cols[i % 2], top: gridTop + Math.floor(i / 2) * (tileH + C.gapY), width: tileW, height: tileH }}
         >
           <div style={{ width: CARD_SIZE.w, height: CARD_SIZE.h, transform: `scale(${C.scale})`, transformOrigin: "top left" }}>
-            <MyCard card={c.card} link={c.ref.kind === "id" ? cardLink(origin, c.card, c.ref.id) : `${origin}/c#${c.ref.hash}`} />
+            <MyCard card={c.card} link={null} qr={false} />
           </div>
         </button>
       ))}
