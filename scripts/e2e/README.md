@@ -24,6 +24,7 @@ node scripts/e2e/screens.cjs [dir] [w] [h]  # start + every play screen, settled
 node scripts/e2e/play-offline.cjs      # plays the whole game with real taps at 393×698, offline: order of screens, auto screens, result
 node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-character limits; offline
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; my card's long-press hint; offline
+node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
 ```
 

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Jersey_20, Jersey_25, Pixelify_Sans, Press_Start_2P, Silkscreen, VT323 } from "next/font/google";
+import { Suspense } from "react";
+import { Music } from "@/components/Music";
 import "./globals.css";
 
 // Fonts used in the Figma frames.
@@ -30,7 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const fonts = [silkscreen, pixelify, jersey20, jersey25, vt323, pressStart].map((f) => f.variable).join(" ");
   return (
     <html lang="en" className={`${fonts} h-full`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        {/* Background music for every page; it reads the current path, hence the boundary. */}
+        <Suspense fallback={null}>
+          <Music />
+        </Suspense>
+      </body>
     </html>
   );
 }

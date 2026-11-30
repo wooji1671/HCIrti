@@ -281,6 +281,21 @@ choices.
   the first NEXT>> tap there pushes one history entry (`onNext`, inside the
   tap like the answers' entries). Back on screen 0 leaves to the start screen.
 
+**Background music** (owner's tracks, 2026-11-30; `src/components/Music.tsx`,
+`src/content/music.ts`): "Pixel adventures" on the start screen, "The
+Adventure Begins (8-bit remix)" during `/play` (loading included), "8bit
+Bossa" from the result on (explanation, card pages, collection, `/c`).
+- The three sources differed by up to 7 LU; `scripts/assets/build-audio.sh`
+  gives each a plain gain to the same loudness (−18.5 LUFS) and encodes MP3
+  128k (the OGG source would not play on older iPhones). The originals are
+  not in the repo. The level is in the files: iPhone Safari ignores
+  `audio.volume`, so do not rely on it for balance.
+- One `<audio>` element for all tracks, started by the player's first tap or
+  key (browsers block sound before that) and then re-used: an element a tap
+  has started may switch track without another tap. It pauses while the page
+  is hidden. There is no mute button (not asked for; offered to the owner).
+- Test: `scripts/e2e/music.cjs`. Not tested on a real phone.
+
 **Transitions**: `exit: "fade"` / `enter: "fade"` = the dip of the Figma
 "(transition)" frames (colour `DIP`, opaque at its peak) between chapters
 2→3, 4→5, 7→8, 8→9 and into the loading screen. Frames without a NEXT>> are
