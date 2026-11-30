@@ -41,6 +41,9 @@ const ORDER = ['0', '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '2-4', '3-2', '3-3
     if (await choices.count() > 0) {
       await page.waitForTimeout(700);
       if (!shot.has(id)) { shot.add(id); await page.screenshot({ path: `${out}/${id}.png` }); }
+      // An auto screen may have turned into its choice screen since `id` was read: use the screen we are on now,
+      // or the wait below ends at once and the next round taps the same choices again while they are fading out.
+      const at = (await state()).currentSceneId;
       const before = Object.keys((await state()).answers).length;
       // Next keeps a page it has left mounted but hidden: no box means we are already past /play.
       if (!(await tapCentre(choices.nth(n++ % 2)))) continue;
@@ -50,9 +53,9 @@ const ORDER = ['0', '1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '2-4', '3-2', '3-3
         const b = await choices.nth((n - 1) % 2).boundingBox().catch(() => null);
         const under = b ? await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${String(e.className).slice(0, 60)}` : 'nothing'; }, [b.x + b.width / 2, b.y + b.height / 2]) : 'no box';
         await page.screenshot({ path: `${out}/FAILED-${id}.png` });
-        errors.push(`tap on a choice did nothing on ${id} (now on ${(await state()).currentSceneId}; under the finger: ${under})`);
+        errors.push(`tap on a choice did nothing on ${at} (now on ${(await state()).currentSceneId}; under the finger: ${under})`);
       }
-      for (let i = 0; i < 40 && !page.url().includes('/result') && (await state()).currentSceneId === id; i++) await page.waitForTimeout(100);
+      for (let i = 0; i < 40 && !page.url().includes('/result') && (await state()).currentSceneId === at; i++) await page.waitForTimeout(100);
     } else if (await next.count() > 0) {
       await page.waitForTimeout(350);
       if (['0', '8-1b', '11-1'].includes(id) && !shot.has(id)) { shot.add(id); await page.screenshot({ path: `${out}/${id}.png` }); }
