@@ -1,5 +1,5 @@
 // "<<" arrows: my card → result, scanner → my card, collection → my card; the
-// result's card button reads "view my card" once a card exists.
+// result's card button reads "share my card" once a card exists (plus a "my card collection" button under it).
 const { chromium, devices } = require('playwright');
 const base = 'http://localhost:3100';
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
@@ -19,10 +19,10 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   check('my card has no save-image button', (await page.getByRole('button', { name: /save image/i }).count()) === 0);
   await page.getByRole('button', { name: 'Back to my result' }).click(); await page.waitForTimeout(1200);
   check('my card << → result', path() === '/result', path());
-  const viewBtn = page.getByRole('button', { name: /view my card/i });
-  check('result after a card: "view my card"', (await viewBtn.count()) === 1 && (await page.getByRole('button', { name: /create shareable card/i }).count()) === 0);
+  const viewBtn = page.getByRole('button', { name: /share my card/i });
+  check('result after a card: "share my card"', (await viewBtn.count()) === 1 && (await page.getByRole('button', { name: /create shareable card/i }).count()) === 0);
   await viewBtn.click(); await page.waitForTimeout(1200);
-  check('"view my card" → my card', path() === '/card/mine', path());
+  check('"share my card" → my card', path() === '/card/mine', path());
   await page.getByRole('button', { name: /scan a friend's qr/i }).click(); await page.waitForURL('**/scan'); await page.waitForTimeout(800);
   check('scanner has no back button', (await page.getByRole('button', { name: /^back to my card$/i }).count()) === 1); // the arrow only
   await page.getByRole('button', { name: 'Back to my card' }).click(); await page.waitForTimeout(1200);

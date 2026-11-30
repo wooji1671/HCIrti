@@ -23,6 +23,7 @@ node scripts/e2e/shared-card.cjs       # /c: opening a card saves it ("saved to 
 node scripts/e2e/screens.cjs [dir] [w] [h]  # start + every play screen, settled; 402×874 lines up 1:1 with Figma; try 393 698, 360 800, 1440 900
 node scripts/e2e/play-offline.cjs      # plays the whole game with real taps at 393×698, offline: order of screens, auto screens, result
 node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-character limits; offline
+node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; my card's long-press hint; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
 ```
 

@@ -218,6 +218,9 @@ export const RESULT = {
   cell: { dx: 14, dy: 6, w: 12, h: 18, step: 16, count: 10 },
   cardButton: { x: 66, y: 916, w: 270, h: 65 },
   explainButton: { x: 66, y: 997, w: 270, h: 65 },
+  /** Once the card exists a third button ("my card collection") sits between the two, and everything from
+   *  "Result Explanation" down moves by one button step (the frame has only the two). */
+  buttonStep: 81,
   complementTitle: { x: 0, y: 1135, w: 402, h: 30 },
   /** Complementary type (Figma Group 53): description (Jersey 25 20px) at
    *  (24, 1189) 190 wide; character + code as one group in the 145-wide slot at
@@ -282,6 +285,9 @@ export const MYCARD = {
   card: { x: 16, y: 86 },
   /** Four 65px buttons 10px apart under the card (the card ends at y517). */
   buttons: { x: 66, ys: [533, 608, 683, 758] },
+  /** /card/mine: the "long-press to save" hint (20px) between the card and its buttons, which start lower for it. */
+  hint: { x: 0, y: 527, w: 402, h: 30 },
+  hubButtons: { x: 66, ys: [569, 644, 719] },
 } as const;
 
 /** /scan: the camera viewfinder (a 330px square) under the heading. */

@@ -156,6 +156,14 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   footer band. Affiliation was added after launch of the card: it is last in
   the self-contained link array and the store's persist `merge` fills it in
   for older saves.
+- Result page (owner, 2026-11-30): once the card exists the card button reads
+  "share my card" (it was "view my card") and a "my card collection" button
+  sits under it, above "Result Explanation"; everything from there down moves
+  one button step (`RESULT.buttonStep`, 81px). Before the card there are the
+  frame's two buttons only. The Figma frame "2-Result" does not show the
+  third button. Test: `result-buttons.cjs`.
+- `/card/mine`: "Long-press your card to save it" is 20px between the card and
+  the buttons (`MYCARD.hint`, `hubButtons`), not the small line under the title.
 - Back navigation inside the card pages is a top-left "<<" (`BackArrow`,
   Silkscreen like the story's NEXT>>): my card → result, scanner and
   collection → my card. Test: `nav-arrows.cjs`.
@@ -251,8 +259,10 @@ show more of themselves beside it. Element positions never change with the
 screen size — this is the plan agreed after three failed attempts (mirrored
 scene copies, the Fullscreen API, and re-anchoring elements per height; do
 not bring those back). On screens narrower than the frame up to 16px is cut
-at each side (nothing sits in the outer 26px); very wide windows show
-`STAGE_EDGE` beyond the art. The dip overlay reaches 4000px past the frame.
+at each side (nothing sits in the outer 26px). On tablets and desktops the
+scene is cut to a phone-shaped column, `BLEED_MAX_W` = 540 frame px wide (the
+owner did not want the whole background laid across a PC window), with
+`STAGE_EDGE` beside it. The dip overlay reaches 4000px past the frame.
 The scene layer is `pointer-events-none isolate` so it can never cover the
 choices.
 

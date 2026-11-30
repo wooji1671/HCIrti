@@ -58,9 +58,6 @@ export default function MyCardPage() {
       <At {...M.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my HCIrti card
       </At>
-      <At {...M.subtitle} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
-        Long-press your card to save it
-      </At>
       <At x={M.card.x} y={M.card.y}>
         <div className="relative">
           <MyCard ref={cardRef} card={card} link={g.cardLink} />
@@ -77,9 +74,14 @@ export default function MyCardPage() {
         </div>
       </At>
 
-      <PixelButton x={M.buttons.x} y={M.buttons.ys[0]} color={deep} label="scan a friend's qr" onClick={() => router.push("/scan")} />
-      <PixelButton x={M.buttons.x} y={M.buttons.ys[1]} color={deep} label={count ? `my card collection (${count})` : "my card collection"} onClick={() => router.push("/cards")} />
-      <PixelButton x={M.buttons.x} y={M.buttons.ys[2]} color={deep} label="edit my card" onClick={() => router.push("/card")} />
+      {/* Between the card and the buttons, 20px (the owner found the 12px line above the card too small). */}
+      <At {...M.hint} className="font-vt323 text-center text-[20px] leading-[1.5] tracking-[-0.2px] text-[#8e8e8e]">
+        Long-press your card to save it
+      </At>
+
+      <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[0]} color={deep} label="scan a friend's qr" onClick={() => router.push("/scan")} />
+      <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[1]} color={deep} label={count ? `my card collection (${count})` : "my card collection"} onClick={() => router.push("/cards")} />
+      <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[2]} color={deep} label="edit my card" onClick={() => router.push("/card")} />
     </Stage>
   );
 }

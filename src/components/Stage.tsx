@@ -15,8 +15,9 @@ import { FRAME } from "@/content/layout";
  * `bleed` (the play screens): the frame fills the screen's height and is not
  * clipped, so art drawn wider than the frame (the scene backgrounds are 1240–
  * 1672px wide, see <Scene>) continues into the space beside it on phones that
- * are squatter than 402:874, and the viewport cuts it off. Element positions
- * never change with the screen size. See `bleedScale`.
+ * are squatter than 402:874, and the viewport cuts it off (wider windows show
+ * BLEED_MAX_W of it at most). Element positions never change with the screen
+ * size. See `bleedScale`.
  */
 export function Stage({
   children,
@@ -65,6 +66,7 @@ export function Stage({
       className={`flex w-full justify-center ${scrolls ? "min-h-dvh items-start overflow-y-auto" : "h-dvh items-center overflow-hidden"}`}
       style={{ background }}
     >
+      <Clip on={bleed} width={BLEED_MAX_W * scale}>
       <div className="shrink-0" style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
         <div
           ref={inner}
@@ -80,6 +82,26 @@ export function Stage({
           {children}
         </div>
       </div>
+      </Clip>
+    </div>
+  );
+}
+
+/**
+ * How much of a bleeding stage is shown at most, in frame px: the 402 frame
+ * plus 69 beside it on each side. Phones never reach it (the squattest
+ * browser-with-bars shape is about 530 wide at this scale); on tablets and
+ * desktops it keeps the game a phone-shaped column instead of laying the whole
+ * 1240–1672px background across the window.
+ */
+export const BLEED_MAX_W = 540;
+
+/** The window onto a bleeding stage: full height, at most `width` wide, centred. */
+function Clip({ on, width, children }: { on: boolean; width: number; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <div className="flex h-full max-w-full shrink-0 items-center justify-center overflow-hidden" style={{ width }}>
+      {children}
     </div>
   );
 }

@@ -70,6 +70,9 @@ export default function ResultPage() {
   const { type, complement, axes } = result;
   const { stats, total } = rows ? tallyStats(rows) : { stats: null, total: 0 };
 
+  const hasCard = !!g.cardLink;
+  const below = hasCard ? R.buttonStep : 0;
+
   /** Briefly swap a button's label for feedback (no text pops up elsewhere on the page). */
   function flash(button: string, text: string) {
     setFlashed({ button, text });
@@ -93,7 +96,7 @@ export default function ResultPage() {
   }
 
   return (
-    <Stage height={R.h} background={type.accent.pale}>
+    <Stage height={R.h + below} background={type.accent.pale}>
       <At {...R.title} className="font-silk text-ink text-center text-[18px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
@@ -113,13 +116,24 @@ export default function ResultPage() {
         <AxisRow key={a.axis.id} score={a} index={i} />
       ))}
 
-      {/* Once the card exists, this opens it instead of the settings. */}
+      {/* Once the card exists, this opens it instead of the settings, and the collection gets a button of its own. */}
       <PixelButton
         box={R.cardButton}
-        label={g.cardLink ? "view my card" : "Create Shareable Card"}
+        label={hasCard ? "share my card" : "Create Shareable Card"}
         color={type.accent.deep}
-        onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")}
+        onClick={() => router.push(hasCard ? "/card/mine" : "/card")}
       />
+      {hasCard && (
+        <PixelButton
+          box={{ ...R.cardButton, y: R.cardButton.y + R.buttonStep }}
+          label={g.collected.length ? `my card collection (${g.collected.length})` : "my card collection"}
+          color={type.accent.deep}
+          onClick={() => router.push("/cards")}
+        />
+      )}
+
+      {/* Everything from here down sits one button lower when that third button is there. */}
+      <div className="absolute left-0" style={{ top: below, width: 402 }}>
       <PixelButton box={R.explainButton} label="Result Explanation" color={type.accent.deep} onClick={() => router.push("/result/explain")} />
 
       <At {...R.complementTitle} className="font-jersey25 text-center text-[20px] leading-[1.5] tracking-[-0.2px]" style={{ color: type.accent.deep }}>
@@ -161,7 +175,7 @@ export default function ResultPage() {
           router.push("/play");
         }}
       />
-
+      </div>
     </Stage>
   );
 }
