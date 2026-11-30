@@ -48,16 +48,17 @@ export const SPRITES = {
   pair: { asset: "pair.webp", x: 20, y: 278, w: 355, h: 282 },
   /** 2-2 … 2-4: the two juniors and their robot. */
   juniors: { asset: "juniors.webp", x: -97, y: 269, w: 596, h: 298 },
+  // The five desk sprites are one character in one place (`who`): a new pose replaces the old one on the spot.
   /** 3-x, 4-3: at the desk, pleased. */
-  "desk-happy": { asset: "desk_happy.webp", x: 59, y: 240, w: 285, h: 304 },
+  "desk-happy": { asset: "desk_happy.webp", x: 59, y: 240, w: 285, h: 304, who: "desk" },
   /** 4-1, 4-2, 7-x: thinking. */
-  "desk-thinking": { asset: "desk_thinking.webp", x: 59, y: 240, w: 285, h: 304 },
+  "desk-thinking": { asset: "desk_thinking.webp", x: 59, y: 240, w: 285, h: 304, who: "desk" },
   /** 5-2, 5-3: head on the desk. */
-  "desk-frustrated": { asset: "desk_frustrated.webp", x: 44, y: 240, w: 310, h: 304 },
+  "desk-frustrated": { asset: "desk_frustrated.webp", x: 44, y: 240, w: 310, h: 304, who: "desk" },
   /** 6-1: the phone rings. */
-  "desk-phone": { asset: "desk_phone.webp", x: 42, y: 275, w: 308.2, h: 288 },
+  "desk-phone": { asset: "desk_phone.webp", x: 42, y: 275, w: 308.2, h: 288, who: "desk" },
   /** 6-2, 6-3: on the phone. */
-  "desk-call": { asset: "desk_call.webp", x: 43, y: 275, w: 306, h: 286 },
+  "desk-call": { asset: "desk_call.webp", x: 43, y: 275, w: 306, h: 286, who: "desk" },
   /** 8-1 … 8-2: the plane flies in, pauses, flies on. */
   "plane-in": { asset: "plane.webp", x: -174, y: 278, w: 478, h: 319 },
   plane: { asset: "plane.webp", x: -38, y: 278, w: 478, h: 319 },

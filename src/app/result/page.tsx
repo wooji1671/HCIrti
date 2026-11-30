@@ -11,6 +11,7 @@ import { TYPES, TYPE_CODES, type TypeCode, type TypeDef } from "@/content/types"
 import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
+import { markEntered } from "@/lib/session";
 import { fetchTypeStats } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
@@ -156,6 +157,7 @@ export default function ResultPage() {
         color={type.accent.deep}
         onClick={() => {
           g.start();
+          markEntered();
           router.push("/play");
         }}
       />

@@ -29,10 +29,23 @@ export function gameImageUrls(): string[] {
 /** Tailwind font utilities used on the play screens; their families are resolved from CSS. */
 const FONT_CLASSES = ["font-silk", "font-jersey20", "font-jersey25"];
 
+/**
+ * The loaded images are kept (never dropped), so the browser keeps them in
+ * memory, decoded: downloading alone left each scene to be decoded the moment
+ * it first showed, which stuttered on phones.
+ */
+const kept: HTMLImageElement[] = [];
+
 function loadImage(url: string): Promise<void> {
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve();
+    kept.push(img);
+    img.decoding = "sync";
+    img.onload = () => {
+      // decode() resolves once the pixels are ready to paint; not every browser has it, and animated GIFs may reject.
+      if (typeof img.decode === "function") img.decode().then(() => resolve(), () => resolve());
+      else resolve();
+    };
     img.onerror = () => resolve(); // a missing file must not block the game
     img.src = url;
   });
@@ -67,10 +80,18 @@ async function loadFonts(): Promise<void> {
 
 let pending: Promise<void> | null = null;
 
-/** Starts preloading once; later calls return the same promise. */
+/** START never waits longer than this for the art (a stalled download must not lock the player out). */
+const PRELOAD_LIMIT_MS = 20000;
+
+/**
+ * Downloads and decodes every image of the play screens, and the fonts.
+ * Starts once (the start screen calls it on arrival); later calls return the
+ * same promise. START waits for it, so the game begins with everything ready.
+ */
 export function preloadGame(): Promise<void> {
   if (!pending) {
-    pending = Promise.all([...gameImageUrls().map(loadImage), loadFonts()]).then(() => undefined);
+    const all = Promise.all([...gameImageUrls().map(loadImage), loadFonts()]).then(() => undefined);
+    pending = Promise.race([all, new Promise<void>((resolve) => setTimeout(resolve, PRELOAD_LIMIT_MS))]);
   }
   return pending;
 }

@@ -7,8 +7,9 @@ import { Scene } from "@/components/Scene";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, SpeechBubble } from "@/components/pixel-ui";
 import { DIP, SPRITES, STAGE_EDGE } from "@/content/layout";
-import { TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, type Screen } from "@/content/story";
+import { FIRST_SCREEN_ID, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
+import { hasEntered } from "@/lib/session";
 import { saveProgress, saveResult } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
@@ -27,6 +28,8 @@ export default function PlayPage() {
     screen && screen.advance !== "loading" && screen.enter === "fade" ? "in" : "none",
   );
   const busy = useRef(false);
+  /** Whether the history entry for "past the opening screen" exists (see onNext). */
+  const introEntry = useRef(false);
   // Pending transition timers, so Back can cancel a fade that is half way through.
   const timers = useRef<number[]>([]);
   const later = useCallback((fn: () => void, ms: number) => {
@@ -37,9 +40,13 @@ export default function PlayPage() {
   // where the answers say; see resumeScreenId.
   const hydrated = useHydrated();
   const checked = useRef(false);
+  // A reload during play (or opening /play directly) goes back to the start screen:
+  // only START enters the game. ?hold=1 / ?direct=1 let the test scripts open a screen
+  // (those are full page loads, so the address is already right on the first render).
+  const allowed = hydrated && !!g.name && (hasEntered() || /[?&](hold|direct)=1(&|$)/.test(window.location.search));
   useEffect(() => {
     if (!hydrated) return;
-    if (!g.name) {
+    if (!allowed) {
       router.replace("/");
       return;
     }
@@ -48,7 +55,7 @@ export default function PlayPage() {
     const live = useGame.getState();
     const at = resumeScreenId(live.currentSceneId, live.answers);
     if (at !== live.currentSceneId) live.goTo(at);
-  }, [hydrated, g.name, screen, router]);
+  }, [hydrated, allowed, screen, router]);
 
   const advance = useCallback(() => {
     if (!screen || screen.advance === "loading" || busy.current) return;
@@ -96,7 +103,11 @@ export default function PlayPage() {
     const onPop = () => {
       if (window.location.pathname !== "/play") return;
       const live = useGame.getState();
-      const prev = previousChoiceId(live.currentSceneId);
+      // Before the first question there is no question to return to: Back goes to the opening screen
+      // (the entry popped here was pushed by the first NEXT>> tap, see onNext).
+      const question = previousChoiceId(live.currentSceneId);
+      const prev = question ?? (live.currentSceneId !== FIRST_SCREEN_ID ? FIRST_SCREEN_ID : null);
+      if (!question) introEntry.current = false;
       if (!prev) return;
       timers.current.forEach((t) => window.clearTimeout(t));
       timers.current = [];
@@ -142,8 +153,19 @@ export default function PlayPage() {
     };
   }, [screen, router]);
 
-  if (!hydrated || !screen) return null;
+  if (!hydrated || !allowed || !screen) return null;
   if (screen.advance === "loading") return <LoadingScreen durationMs={screen.durationMs} />;
+
+  // NEXT>> before the first question adds one history entry (once), so Back there has
+  // something to pop and returns to the opening screen instead of leaving the game.
+  // Pushed inside the tap, like the answers' entries.
+  function onNext() {
+    if (screen && previousChoiceId(screen.id) === null && !introEntry.current && !busy.current) {
+      introEntry.current = true;
+      window.history.pushState({ hcirti: "intro" }, "", window.location.href);
+    }
+    advance();
+  }
 
   function choose(s: Extract<Screen, { advance: "choice" }>, choiceId: string) {
     g.answer(s.questionId, choiceId);
@@ -156,7 +178,7 @@ export default function PlayPage() {
 
   return (
     <Stage background={STAGE_EDGE} bleed>
-      <Scene backdrop={screen.background} sprites={screen.sprites.map((name) => SPRITES[name])} />
+      <Scene backdrop={screen.background} sprites={screen.sprites.map((name) => SPRITES[name])} cut={screen.enter === "fade"} />
       {screen.counter !== false && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />}
 
       {/* Entrances wait for the dip to clear, so bubbles pop once the scene is visible. */}
@@ -179,7 +201,7 @@ export default function PlayPage() {
           />
         )}
       </div>
-      {screen.advance === "next" && interactive && <NextButton onClick={advance} y={screen.nextY} />}
+      {screen.advance === "next" && interactive && <NextButton onClick={onNext} y={screen.nextY} />}
 
       {/* Figma "Rectangle 50" on the (transition) frames: the scene dips into dusk between chapters */}
       <div

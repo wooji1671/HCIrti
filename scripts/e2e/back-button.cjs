@@ -47,6 +47,11 @@ function expectedType(answers) {
   await page.locator('input[aria-label="Your password"]').pressSequentially('back-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
 
+  // 0. before the first question, Back returns to the opening screen (not out of the game)
+  await playUntil('1-2', {});
+  await back();
+  check('Back before the first question: 1-2 → 0, still in the game', (await scene()) === '0' && page.url().endsWith('/play'), `${await scene()} ${page.url()}`);
+
   // 1. play with real taps to 4-1 (answered 1-3, 2-4, 3-3), then Back three times in a row
   await playUntil('4-1', {});
   const h0 = await histLen();
@@ -56,6 +61,8 @@ function expectedType(answers) {
   check('still on /play', page.url().endsWith('/play'), page.url());
   check('Back never adds history entries', (await histLen()) === h0, `before ${h0}, after ${await histLen()}`);
   check('earlier answer highlighted on 1-3', (await page.locator('button[aria-pressed="true"]').count()) === 1);
+  await back();
+  check('one more Back from the first question → the opening screen', (await scene()) === '0' && page.url().endsWith('/play'), `${await scene()} ${page.url()}`);
 
   // 2. play to the result with plan A (first choice everywhere)
   await playUntil('__end__', {});

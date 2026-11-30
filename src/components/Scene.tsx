@@ -17,22 +17,32 @@ export interface SceneSprite {
   y: number;
   w: number;
   h: number;
+  /** Sprites with the same `who` are one character in different poses, in the same place. */
+  who?: string;
 }
 
-/**
- * Replacing a background or sprite is a dissolve: the new one fades in on top
- * (IN_MS) while the old one stays put underneath and only then fades away
- * (OUT_MS after OUT_DELAY_MS). So where the two overlap — the same character
- * in another pose — the scene never shows through, and where they do not, the
- * old one still leaves softly.
- */
-const IN_MS = 320;
-const OUT_DELAY_MS = 200;
-const OUT_MS = 300;
-/** After this an item that left is removed. */
-const GONE_MS = OUT_DELAY_MS + OUT_MS + 30;
 /** A background that stays but moves (the camera follows the walk), or a sprite that moves (the plane). */
 const MOVE_MS = 900;
+
+/** How something appears (null: it is simply there) and how it leaves (stay `hold` ms, then fade over `ms`). */
+interface Timing {
+  enter: { delay: number; ms: number } | null;
+  leave: { hold: number; ms: number };
+}
+/**
+ * How one thing is replaced by another. Two different characters are never
+ * on screen together, not even half faded (the owner found that ghosting ugly):
+ *   - CUT: under the dip between chapters nobody sees the change, so nothing animates.
+ *   - POSE: the same character in a new pose appears on top, quickly, and the old
+ *     pose is then dropped at once. The scene never shows through and nothing lingers.
+ *   - TURN: different characters take turns. The old one fades out, then the new one fades in.
+ *   - A new background dissolves in over the old one (both are opaque, full-screen).
+ */
+const CUT: Timing = { enter: null, leave: { hold: 0, ms: 0 } };
+const POSE: Timing = { enter: { delay: 0, ms: 160 }, leave: { hold: 160, ms: 0 } };
+const TURN: Timing = { enter: { delay: 200, ms: 260 }, leave: { hold: 0, ms: 200 } };
+const APPEAR: Timing = { enter: { delay: 0, ms: 260 }, leave: { hold: 0, ms: 200 } };
+const BACKDROP: Timing = { enter: { delay: 0, ms: 320 }, leave: { hold: 320, ms: 0 } };
 
 /**
  * The scene behind the bubbles and choices: one wide background plus the
@@ -42,39 +52,50 @@ const MOVE_MS = 900;
  * themselves (see <Stage bleed>).
  *
  * Between screens: the same background at another x slides there, the same
- * sprite at another place moves there, anything else dissolves.
+ * sprite at another place moves there, anything else is replaced as described
+ * above. `cut`: this screen arrived under the dip (`enter: "fade"`).
  */
-export function Scene({ backdrop, sprites }: { backdrop: SceneBackdrop; sprites: readonly SceneSprite[] }) {
-  const backdrops = useLingering([backdrop], (b) => b.image);
-  const shownSprites = useLingering(sprites, (s) => s.asset);
+export function Scene({ backdrop, sprites, cut = false }: { backdrop: SceneBackdrop; sprites: readonly SceneSprite[]; cut?: boolean }) {
+  const backdrops = useReplacing([backdrop], (b) => b.image, () => (cut ? CUT : BACKDROP));
+  const shownSprites = useReplacing(
+    sprites,
+    (s) => s.asset,
+    (leaving, entering) => {
+      if (cut) return CUT;
+      if (leaving.length === 0 || entering.length === 0) return APPEAR;
+      const samePerson = leaving.every((l) => l.who && entering.some((e) => e.who === l.who));
+      return samePerson ? POSE : TURN;
+    },
+  );
   return (
     <div className="pointer-events-none absolute inset-0 isolate" aria-hidden>
       {/* Two layers, so a sprite that is leaving can never drop behind the background. */}
       <div className="absolute inset-0 isolate">
-        {backdrops.map(({ item, leaving, entered }) => (
-          <Fading key={item.image} leaving={leaving} fadeIn={entered}>
+        {backdrops.map(({ item, leaving, timing }) => (
+          <Fading key={item.image} leaving={leaving} timing={timing}>
             <Backdrop backdrop={item} />
           </Fading>
         ))}
       </div>
       <div className="absolute inset-0 isolate">
-      {shownSprites.map(({ item, leaving, entered }) => (
-        <Fading key={item.asset} leaving={leaving} fadeIn={entered}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain <img>: animated GIFs and exact pixels, no optimizer */}
-          <img
-            src={`/sprites/${item.asset}`}
-            alt=""
-            draggable={false}
-            className="smooth absolute top-0 left-0 max-w-none"
-            style={{
-              width: item.w,
-              height: item.h,
-              transform: `translate(${item.x}px, ${item.y}px)`,
-              transition: `transform ${MOVE_MS}ms ease-in-out, width ${MOVE_MS}ms ease-in-out, height ${MOVE_MS}ms ease-in-out`,
-            }}
-          />
-        </Fading>
-      ))}
+        {shownSprites.map(({ item, leaving, timing }) => (
+          <Fading key={item.asset} leaving={leaving} timing={timing}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain <img>: animated GIFs and exact pixels, no optimizer */}
+            <img
+              src={`/sprites/${item.asset}`}
+              alt=""
+              draggable={false}
+              decoding="sync"
+              className="smooth absolute top-0 left-0 max-w-none"
+              style={{
+                width: item.w,
+                height: item.h,
+                transform: `translate(${item.x}px, ${item.y}px)`,
+                transition: `transform ${MOVE_MS}ms ease-in-out, width ${MOVE_MS}ms ease-in-out, height ${MOVE_MS}ms ease-in-out`,
+              }}
+            />
+          </Fading>
+        ))}
       </div>
     </div>
   );
@@ -89,67 +110,72 @@ function Backdrop({ backdrop }: { backdrop: SceneBackdrop }) {
       src={`/scenes/${b.file}`}
       alt=""
       draggable={false}
+      decoding="sync"
       className="smooth absolute top-0 left-0 max-w-none"
       style={{ width: b.w, height: b.h, transform: `translateX(${backdrop.x}px)`, transition: `transform ${MOVE_MS}ms ease-in-out` }}
     />
   );
 }
 
-/** Fades its content in once mounted (unless it was there from the start), on top of whatever is `leaving`, which fades out after it. */
-function Fading({ leaving, fadeIn, children }: { leaving: boolean; fadeIn: boolean; children: React.ReactNode }) {
-  const [shown, setShown] = useState(!fadeIn);
+/** Shows its content per `timing`: fading in once mounted (if it enters), and out while `leaving`. */
+function Fading({ leaving, timing, children }: { leaving: boolean; timing: Timing; children: React.ReactNode }) {
+  const [shown, setShown] = useState(timing.enter === null);
   useEffect(() => {
     if (shown) return;
     const t = requestAnimationFrame(() => setShown(true));
     return () => cancelAnimationFrame(t);
   }, [shown]);
+  const transition = leaving
+    ? `opacity ${timing.leave.ms}ms ease-in ${timing.leave.hold}ms`
+    : timing.enter
+      ? `opacity ${timing.enter.ms}ms ease-out ${timing.enter.delay}ms`
+      : undefined;
   return (
-    <div
-      className="absolute inset-0"
-      style={{ opacity: shown && !leaving ? 1 : 0, transition: leaving ? `opacity ${OUT_MS}ms ease-in ${OUT_DELAY_MS}ms` : `opacity ${IN_MS}ms ease-out`, zIndex: leaving ? 0 : 1 }}
-    >
+    <div className="absolute inset-0" style={{ opacity: shown && !leaving ? 1 : 0, transition, zIndex: leaving ? 0 : 1 }}>
       {children}
     </div>
   );
 }
 
-interface Lingering<T> {
+interface Replacing<T> {
   item: T;
-  /** No longer in the list: fading out, removed after GONE_MS. */
+  /** No longer in the list: on its way out, removed once its `timing.leave` is over. */
   leaving: boolean;
-  /** Appeared after the first render (so it fades in). */
-  entered: boolean;
+  timing: Timing;
 }
 
 /**
- * The given items plus, for GONE_MS, the ones that were just removed, so they
- * can fade out. Items are matched by key; a kept key takes the new item's
- * values (its position may have changed).
+ * The given items plus the ones that were just removed, for as long as their
+ * leave takes. Items are matched by key; a kept key takes the new item's
+ * values (its position may have changed). `plan` decides, for each change,
+ * how the items that leave and the ones that arrive are timed.
  */
-function useLingering<T>(items: readonly T[], keyOf: (item: T) => string): Lingering<T>[] {
-  const [list, setList] = useState<Lingering<T>[]>(() => items.map((item) => ({ item, leaving: false, entered: false })));
+function useReplacing<T>(items: readonly T[], keyOf: (item: T) => string, plan: (leaving: T[], entering: T[]) => Timing): Replacing<T>[] {
+  const [list, setList] = useState<Replacing<T>[]>(() => items.map((item) => ({ item, leaving: false, timing: CUT })));
   const current = list.filter((l) => !l.leaving);
   const same = current.length === items.length && items.every((item, i) => current[i].item === item);
   let next = list;
   if (!same) {
     const keys = new Set(items.map(keyOf));
-    const known = new Map(list.map((l) => [keyOf(l.item), l]));
+    const known = new Map(current.map((l) => [keyOf(l.item), l]));
+    const timing = plan(
+      current.filter((l) => !keys.has(keyOf(l.item))).map((l) => l.item),
+      items.filter((item) => !known.has(keyOf(item))),
+    );
+    const gone = timing.leave.hold + timing.leave.ms === 0;
     next = [
-      // What left keeps its last look while it fades out (a returning key is taken over below instead).
-      ...list.filter((l) => !keys.has(keyOf(l.item))).map((l) => ({ ...l, leaving: true })),
-      ...items.map((item) => {
-        const before = known.get(keyOf(item));
-        // New keys fade in; a key that is still mounted keeps its state (and fades back if it was leaving).
-        return { item, leaving: false, entered: before ? before.entered : true };
-      }),
+      // What left keeps its last look until its leave is over (nothing at all when that takes no time).
+      ...(gone ? [] : list.filter((l) => !keys.has(keyOf(l.item))).map((l) => (l.leaving ? l : { ...l, leaving: true, timing }))),
+      // A kept key keeps its element (and moves if its place changed); a new one arrives per the plan.
+      ...items.map((item) => known.get(keyOf(item)) ?? { item, leaving: false, timing }).map((l, i) => ({ ...l, item: items[i] })),
     ];
     setList(next);
   }
-  const anyLeaving = next.some((l) => l.leaving);
+  const longest = Math.max(0, ...next.filter((l) => l.leaving).map((l) => l.timing.leave.hold + l.timing.leave.ms));
   useEffect(() => {
-    if (!anyLeaving) return;
-    const t = setTimeout(() => setList((l) => l.filter((x) => !x.leaving)), GONE_MS);
+    if (longest === 0) return;
+    const t = setTimeout(() => setList((l) => l.filter((x) => !x.leaving)), longest + 40);
     return () => clearTimeout(t);
-  }, [anyLeaving]);
+  }, [longest, next]);
   return next;
 }

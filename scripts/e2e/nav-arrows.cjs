@@ -12,7 +12,7 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   await page.locator('input[aria-label="Your password"]').pressSequentially('nav-12345');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1000);
   await page.evaluate(() => { const k='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(k)); s.state.answers={'q-tablets':'tv','q-coauthor':'v','q-reading-group':'x','q-next-topic':'t','q-ai':'s','q-call':'sv','q-dinner':'xv','q-poster':'ts','q-bad-paper':'s','q-dinner-table':'tx','q-good-paper':'x'}; s.state.currentSceneId='14-loading'; localStorage.setItem(k, JSON.stringify(s)); });
-  await page.goto(base + '/play', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
+  await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
   check('result before a card: "Create Shareable Card"', (await page.getByRole('button', { name: /create shareable card/i }).count()) === 1);
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card');
   await page.locator('button:not(.pixel-chip)', { hasText: /create my card/i }).click(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(1200);

@@ -9,10 +9,13 @@ import { START } from "@/content/layout";
 import { lastChoiceId } from "@/content/story";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
+import { markEntered } from "@/lib/session";
 import { login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
 const MIN_PASSWORD = 4;
+/** How long the "password too short" note stays. */
+const SHORT_NOTE_MS = 2200;
 /** Name and password are at most this long. */
 const MAX_LENGTH = 20;
 /** The name is typed in English: letters, digits, spaces and . ' - only. Anything else is dropped as it is typed. */
@@ -30,6 +33,10 @@ export default function StartPage() {
   const [name, setName] = useState(() => cleanName(g.name));
   /** The last keystroke was dropped (another alphabet): say why, until the next accepted one. */
   const [rejected, setRejected] = useState(false);
+  /** START was tapped with a password shorter than MIN_PASSWORD: say so for a moment. */
+  const [tooShort, setTooShort] = useState(false);
+  const tooShortTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(tooShortTimer.current), []);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,11 +53,18 @@ export default function StartPage() {
   // cards already in the collection. Local only; see content/demo.ts.
   const taps = useRef({ n: 0, at: 0 });
   function onInactiveTap() {
+    // A name with a password that is too short: the reason START does nothing.
+    if (name.trim() && password.length < MIN_PASSWORD) {
+      setTooShort(true);
+      window.clearTimeout(tooShortTimer.current);
+      tooShortTimer.current = window.setTimeout(() => setTooShort(false), SHORT_NOTE_MS);
+    }
     const now = Date.now();
     taps.current = { n: now - taps.current.at <= DEMO_TAP_GAP_MS ? taps.current.n + 1 : 1, at: now };
     if (taps.current.n < DEMO_TAPS) return;
     taps.current = { n: 0, at: 0 };
     g.loadDemo({ name: name.trim() || DEMO_NAME, currentSceneId: lastChoiceId(), answers: answersFor(DEMO_TYPE), typeCode: DEMO_TYPE, collected: demoCollection() });
+    markEntered();
     router.push("/result");
   }
 
@@ -76,6 +90,7 @@ export default function StartPage() {
       g.setAccount({ name: trimmed, accountId: null, token: null });
       g.start();
     }
+    markEntered();
     router.push("/play");
   }
 
@@ -115,7 +130,10 @@ export default function StartPage() {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value.slice(0, MAX_LENGTH))}
+            onChange={(e) => {
+              setPassword(e.target.value.slice(0, MAX_LENGTH));
+              setTooShort(false);
+            }}
             placeholder="Password"
             minLength={MIN_PASSWORD}
             maxLength={MAX_LENGTH}
@@ -126,7 +144,12 @@ export default function StartPage() {
           />
         </Field>
 
-        {rejected && !error && (
+        {tooShort && !error && (
+          <At x={26} y={752} w={350} role="status" className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#c2416b]">
+            Password must be at least {MIN_PASSWORD} characters.
+          </At>
+        )}
+        {rejected && !tooShort && !error && (
           <At x={26} y={752} w={350} role="status" className="font-jersey25 text-center text-[16px] leading-[1.3] text-[#c2416b]">
             Please type your name in English.
           </At>
@@ -136,7 +159,7 @@ export default function StartPage() {
             {error}
           </At>
         )}
-        {!isSupabaseConfigured && !rejected && (
+        {!isSupabaseConfigured && !rejected && !tooShort && (
           <At x={26} y={752} w={350} className="font-jersey25 text-ink/45 text-center text-[14px] leading-[1.3]">
             offline mode: progress is kept on this device only
           </At>

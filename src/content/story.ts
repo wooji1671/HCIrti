@@ -33,8 +33,6 @@ export const TOTAL_QUESTIONS = 11;
 
 /** A frame with nothing to read and no NEXT>> (the walk, the plane flying in). */
 const BEAT = 1400;
-/** A frame with a line to read and no NEXT>>: narration, or a bubble before its choices appear. */
-const READ = 2600;
 const BUBBLE_BEAT = 1700;
 
 export interface Choice {
@@ -202,8 +200,8 @@ export const SCENARIO: readonly Screen[] = [
       { id: "q", poles: ["Q"], text: "Ask what we lose \nwhen AI does research for us." },
     ] },
 
-  // 6 · A call from a fellow researcher (6-1 has no NEXT>> in the frame)
-  { id: "6-1", figma: "6-1", background: LAB, sprites: ["desk-phone"], advance: "auto", durationMs: READ,
+  // 6 · A call from a fellow researcher
+  { id: "6-1", figma: "6-1", background: LAB, sprites: ["desk-phone"], advance: "next",
     caption: "Suddenly, the phone rings. \nIt's a fellow researcher." },
   { id: "6-2", figma: "6-2", background: LAB, sprites: ["desk-call"], advance: "next", bubbles: [call] },
   { id: "6-3", figma: "6-3", background: LAB, sprites: ["desk-call"], advance: "choice", questionId: "q-call",

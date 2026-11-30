@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   await page.locator('input[aria-label="Your password"]').pressSequentially('name-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1500);
   await page.evaluate(() => { const k='hcirti.game.v4'; const st=JSON.parse(localStorage.getItem(k)); st.state.answers={'q-tablets':'tv','q-coauthor':'v','q-reading-group':'x','q-next-topic':'t','q-ai':'s','q-call':'sv','q-dinner':'xv','q-poster':'ts','q-bad-paper':'s','q-dinner-table':'tx','q-good-paper':'x'}; st.state.currentSceneId='14-loading'; localStorage.setItem(k, JSON.stringify(st)); });
-  await page.goto('http://localhost:3100/play', { waitUntil: 'networkidle' });
+  await page.goto('http://localhost:3100/play?direct=1', { waitUntil: 'networkidle' });
   await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(2500);
   await page.screenshot({ path: 'scripts/e2e/out/result-1to1.png', fullPage: true });
   console.log('done');

@@ -14,7 +14,7 @@ const answersFor = (code) => Object.fromEntries(Object.entries(Q).map(([q, ch]) 
     await page.locator('input[aria-label="Your password"]').pressSequentially('type-' + code.toLowerCase());
     await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
     await page.evaluate((a) => { const k='hcirti.game.v4'; const st=JSON.parse(localStorage.getItem(k)); st.state.answers=a; st.state.currentSceneId='14-loading'; st.state.card={name:'',contact:'',about:'',personality:[],collaboration:[]}; localStorage.setItem(k, JSON.stringify(st)); }, answersFor(code));
-    await page.goto('http://localhost:3100/play', { waitUntil: 'networkidle' });
+    await page.goto('http://localhost:3100/play?direct=1', { waitUntil: 'networkidle' });
     await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(1500);
     const shown = (await page.locator('.font-press').first().innerText()).trim();
     await page.screenshot({ path: `scripts/e2e/out/both/${code}-15.png`, fullPage: true });

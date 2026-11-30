@@ -57,7 +57,7 @@ body {
 /* Speech bubbles pop in from their anchor (see --pop-origin), text follows. */
 /* --enter-delay holds every entrance back while a screen is still fading in from black. */
 .pop-in {
-  animation: pop-in 240ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: pop-in 480ms cubic-bezier(0.25, 1.35, 0.45, 1) both;
   animation-delay: var(--enter-delay, 0ms);
   transform-origin: var(--pop-origin, 50% 100%);
 }
@@ -66,8 +66,8 @@ body {
   to   { opacity: 1; transform: scale(1); }
 }
 .fade-in-late {
-  animation: fade-in 180ms ease-out both;
-  animation-delay: calc(var(--enter-delay, 0ms) + 120ms);
+  animation: fade-in 260ms ease-out both;
+  animation-delay: calc(var(--enter-delay, 0ms) + 260ms);
 }
 @keyframes fade-in {
   from { opacity: 0; }

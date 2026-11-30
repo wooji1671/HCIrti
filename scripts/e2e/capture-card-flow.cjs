@@ -28,7 +28,7 @@ const FRIENDS = [
   await page.locator('input[aria-label="Your password"]').pressSequentially('flow-' + stamp);
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
   await page.evaluate((a) => { const k='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(k)); s.state.answers=a; s.state.currentSceneId='14-loading'; s.state.card={name:'',affiliation:'',contact:'',about:'',personality:[],collaboration:[]}; s.state.cardLink=null; s.state.collected=[]; localStorage.setItem(k, JSON.stringify(s)); }, TSVX);
-  await page.goto(base + '/play', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
+  await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
   await page.getByLabel('affiliation').fill('KAIST DxD Lab');
   await page.getByLabel('contact').fill('leeeunchae@kaist.ac.kr');

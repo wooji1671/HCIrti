@@ -20,7 +20,7 @@ async function player(browser, who, about) {
   await page.locator('input[aria-label="Your password"]').pressSequentially('edit-1234');
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
   await page.evaluate((a) => { const k='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(k)); s.state.answers=a; s.state.currentSceneId='14-loading'; localStorage.setItem(k, JSON.stringify(s)); }, ANS);
-  await page.goto(base + '/play', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(600);
+  await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(600);
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(600);
   await page.getByLabel('name').fill(who);
   await page.getByLabel('a little about me').fill(about);

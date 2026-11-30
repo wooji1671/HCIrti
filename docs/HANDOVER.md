@@ -127,7 +127,8 @@ Test accounts on Supabase start with `Type `, `E2E `, `Flow `, `Chk `,
 **Start screen input (owner's request, 2026-11-30):** the name is English
 only — letters, digits, space, `. ' -`; anything else is dropped as it is
 typed, with the note "Please type your name in English." — and name and
-password stop at 20 characters. Test: `scripts/e2e/start-input.cjs`. Not
+password stop at 20 characters. Tapping START with a password under 4
+characters shows "Password must be at least 4 characters." for 2.2 s. Test: `scripts/e2e/start-input.cjs`. Not
 tested on a real phone IME (Korean keyboard composition).
 
 **Test shortcut (owner's request):** five quick taps (≤ 1 s apart) on START
@@ -222,18 +223,20 @@ switch — all removed from the code) with the Figma section
   1240–1672px wide) at an x the frame gives; the same image at another x
   slides there (the camera follows the walk in chapters 0–2);
 - **sprites** (`SPRITES`: characters, transparent) on top; the same file at
-  another place moves there (the plane in chapter 8), anything else
-  dissolves — see `src/components/Scene.tsx`. The dissolve draws the new
-  sprite on top while the old one stays underneath and fades out only after
-  (IN / OUT_DELAY / OUT), in a layer of its own above the backgrounds. Do not
-  let a leaving sprite drop below the background or fade both at once: the
-  scene showed empty for a moment at every pose change (owner noticed it as
-  "the animation differs after chapter 3");
+  another place moves there (the plane in chapter 8), anything else is
+  replaced — see the timings at the top of `src/components/Scene.tsx`:
+  **two different characters are never on screen together** (the owner found
+  any ghosting ugly, and before that an empty scene between two poses): the
+  same character in a new pose (`who: "desk"`) appears on top and the old pose
+  is dropped at once (POSE); different characters take turns, out then in
+  (TURN); under the dip nothing animates (CUT, `cut` = the screen has
+  `enter: "fade"`); a new background dissolves over the old one;
 - bubbles (`BUBBLES`), narration (`CAPTION_STYLES`), choices (`PILL_YS`;
   1-3's sit 26px lower), counter and NEXT>> in purple. Bubbles are keyed by
   preset + text: one carried to the next screen stays, a new line pops in —
   so the thought bubble pops on 3-2, 4-1, 4-3, 5-2 and 7-1 (the owner asked
-  for this; do not key by preset alone).
+  for this; do not key by preset alone). The pop takes 480 ms (240 was "too
+  fast to see"), the text follows 260 ms later.
 - Chapters are questions now (chapter N = question N up to 7; chapter 8 is the
   flight; 9 … 12 = questions 8 … 11). Screen ids are the frame names
   ("9-1a/b/c", "8-1a/b" where names repeat). Question and choice ids did not
@@ -252,6 +255,18 @@ at each side (nothing sits in the outer 26px); very wide windows show
 `STAGE_EDGE` beyond the art. The dip overlay reaches 4000px past the frame.
 The scene layer is `pointer-events-none isolate` so it can never cover the
 choices.
+
+**Entering and leaving the game** (owner's rules, 2026-11-30):
+- Only START enters `/play` (`src/lib/session.ts`, an in-memory flag): a
+  **reload during play, or opening `/play` directly, goes to the start
+  screen**. With an account, logging in again resumes where the server says.
+  `?hold=1` / `?direct=1` let the test scripts open a screen directly.
+- START waits for `preloadGame()`, which downloads **and decodes** every
+  image and keeps the `Image` objects (downloading alone left each scene to be
+  decoded when it first showed, which stuttered on phones; 20 s cap).
+- **Back** before the first question returns to screen 0 instead of leaving:
+  the first NEXT>> tap there pushes one history entry (`onNext`, inside the
+  tap like the answers' entries). Back on screen 0 leaves to the start screen.
 
 **Transitions**: `exit: "fade"` / `enter: "fade"` = the dip of the Figma
 "(transition)" frames (colour `DIP`, opaque at its peak) between chapters
@@ -277,8 +292,10 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 Asked on 2026-11-28, no answer yet:
 
-- **Frames without NEXT>>** (2-1, 6-1, 7-1, second 9-1): built as automatic
-  screens. If a NEXT>> was simply forgotten, switch them to `advance: "next"`.
+- **Frames without NEXT>>** (2-1, 7-1, second 9-1): built as automatic
+  screens (the owner added a NEXT>> to 6-1 on 11-30, so that one waits now).
+  If a NEXT>> was simply forgotten on the others, switch them to
+  `advance: "next"`.
 - **Bubble wording** on 9-1 / 10-1 differs from the choice frame; the first
   frame's wording is used on both. Confirm which is meant.
 - **Copy as written in the frames**: "going to be busy day...", "Finally,
