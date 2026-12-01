@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -11,6 +11,8 @@ screen"), the collection / card-page changes (§4) and the final play screens
 (§5), which replaced both earlier looks. New work goes on
 `claude/friendly-knuth-inptgb` unless the owner says otherwise; nothing has
 been merged back into `focused-brown` or `main`.
+`claude/loving-ride-eng15n` is `friendly-knuth-inptgb` (at `8aa2c7a`) plus the
+adaptive stage (§7); it has not been merged into `friendly-knuth-inptgb` yet.
 
 ## 1. Where things stand
 
@@ -256,7 +258,7 @@ switch — all removed from the code) with the Figma section
   the earlier scenario is placed by the answers (`resumeScreenId`: nobody
   skips a question).
 
-**Phones of any shape: no bars** (`<Stage bleed>`, `bleedScale`). The frame is
+**Phones of any shape: no bars** (`<Stage bleed>`; the numbers are `BLEED` in `layout.ts`, the formula `.stage[data-stage="bleed"]` in `globals.css`). The frame is
 as tall as the screen and is not clipped; on screens squatter than 402:874
 (browser bars) the wide background and sprites that overhang the frame simply
 show more of themselves beside it. Element positions never change with the
@@ -264,9 +266,12 @@ screen size — this is the plan agreed after three failed attempts (mirrored
 scene copies, the Fullscreen API, and re-anchoring elements per height; do
 not bring those back). On screens narrower than the frame up to 16px is cut
 at each side (nothing sits in the outer 26px). On tablets and desktops the
-scene is cut to a phone-shaped column, `BLEED_MAX_W` = 540 frame px wide (the
+scene is cut to a phone-shaped column, `BLEED.maxW` = 540 frame px wide (the
 owner did not want the whole background laid across a PC window), with
-`STAGE_EDGE` beside it. The dip overlay reaches 4000px past the frame.
+`STAGE_EDGE` beside it. A phone (up to 520px wide) shows the scene across its
+whole width, up to `BLEED.phoneW` = 890 frame px, which every background
+reaches (a test holds them to it); before §7 the 540 cap applied to phones
+too and left strips beside the scene on an iPhone SE. The dip overlay reaches 4000px past the frame.
 The scene layer is `pointer-events-none isolate` so it can never cover the
 choices.
 
@@ -327,6 +332,18 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 ## 6. Open questions for the owner
 
+From §7 (2026-12-01), told to the owner, no answer yet:
+
+- **My card, scanner and shared card are pages now** (they scroll, like the
+  result): the card and its QR are as wide as the phone, and on a squat
+  browser window the last button of `/card/mine` is a short scroll away. To
+  have one of them on one screen again (smaller, nothing to scroll), drop
+  `fit="page"` and `height` from its `<Stage>`.
+- **A phone on its side / a flip phone's cover screen**: the game stops
+  shrinking at 55 % and scrolls. A "turn your phone" hint would need a design.
+
+Earlier:
+
 Asked on 2026-11-28, no answer yet:
 
 - **Frames without NEXT>>** (2-1, 7-1, second 9-1): built as automatic
@@ -348,3 +365,83 @@ Older:
 - Whether the complement code under the complementary avatar should be the
   player's colour (currently the complement's).
 - Card: English type name used instead of the mock's Korean one.
+
+
+## 7. Screens of any size (adaptive stage, 2026-12-01)
+
+The owner's report: on some phones the ratio and the alignment looked wrong:
+(1) on `/card`, with the keyboard up, the page was a tiny column with a dark
+band under it; (2) `/cards` sat off to the right (and low). Both screenshots
+were Chrome on an iPhone 15 / 16 (393×852, iOS 26).
+
+**What went wrong** (`<Stage>` took its scale from `window.innerWidth /
+innerHeight` and centred the frame in a `100dvh` box):
+
+- Chrome on iPhone (also in-app browsers, Firefox) shrinks `innerHeight` while
+  the keyboard is up, so the whole stage shrank to fit above the keyboard
+  (scale 0.42 in the screenshot).
+- iPhones report the *zoomed* view in `innerWidth` / `innerHeight`. With the
+  page tiny, a pinch or double tap is the natural reaction; the page stayed
+  zoomed about 1.1×, the stage re-fitted itself to that smaller view, but it
+  is centred in the unzoomed page: off to the right and down.
+- On Chrome for iPhone `100dvh` is the whole screen, more than what is visible
+  between its bars, so the centred frame was pushed down and its bottom hidden.
+- The document itself was the dark "letterbox" colour (#1a1530): it showed
+  under the keyboard, when a page is pulled past its end, and iOS 26 tints
+  Safari's bars with it.
+- Every page used the game's scale (the whole 874-tall frame must fit), also
+  the ones that scroll: on an iPhone in Safari the result and the card form
+  were 78 % of the width, on an iPhone SE 63 %.
+- Before the app's JavaScript ran, the server's HTML was drawn at scale 1.
+
+**How it works now**
+
+- `src/lib/viewport.ts` (`watchViewport`) measures the screen and keeps it on
+  `<html>` as plain numbers: `--vw` (layout width), `--vh` (the *visible*
+  height at zoom 1: `visualViewport.height × scale`), `--sat/--sar/--sab/--sal`
+  (safe-area insets). While a text field has the focus, a height that only
+  shrank is the keyboard and is ignored. The function is inlined into `<head>`
+  (`VIEWPORT_SCRIPT` in `app/layout.tsx`), so the numbers are there before the
+  first paint; `<Stage>` calls it again (idempotent; React's development
+  remount clears `<html>`'s attributes). It must stay self-contained (no
+  imports): it is shipped as text.
+- `globals.css` → `.stage` computes the scale `--s` from those numbers; React
+  keeps no scale in state and nothing re-renders on resize. `<Stage>` only
+  hands over the frame's numbers (`--frame-w`, `--stage-h`, `BLEED`). The
+  stage is sized and centred from `--vh`, never from `vh` / `dvh`.
+- Three fits (`data-stage`): **screen** (start, loading) = the whole frame as
+  large as fits, centred; **bleed** (play) = as before; **page**
+  (`fit="page"`: result, explanation, card settings, my card, collection,
+  scanner, shared card) = as wide as the phone (up to 520px), the page
+  scrolls; wider screens get the column the game has (scale 1, or the
+  screen's height / 874 when that is larger). A page's scale depends on the
+  width only, so it no longer changes when the browser's bars slide away.
+  The single-frame pages end 40px under their last button (`PAGE_END`).
+- Nothing shrinks below 0.55 (18px text would be under 10px): a phone on its
+  side or a cover screen scrolls instead.
+- Safe areas: the frame stays inside the notch / home-indicator insets
+  (home-screen app, landscape); the stage's colour reaches the edges. On the
+  play screens that leaves a `STAGE_EDGE` strip above and below the scene in
+  home-screen-app mode (the art is exactly 874 tall).
+- `<Stage>` paints the document in the page's colour (`--page-bg`) and sets
+  `theme-color` to it; the default is the start screen's #fef4ff. The dark
+  letterbox colour is gone.
+- Also: `interactive-widget=resizes-visual` (the keyboard lies over the page
+  where the browser lets a page choose), `color-scheme: only light` (no forced
+  dark mode on Samsung Internet), `touch-action: manipulation` (a double tap
+  never zooms; pinch still does), `text-size-adjust: 100%`, no tap highlight.
+
+**Checked**: `node scripts/e2e/devices.cjs` (see `scripts/e2e/README.md`):
+16 devices × 11 pages plus keyboard, zoom, under-the-bars and first-paint
+cases, 1832 checks, all pass; the same script on the code before this change
+fails 456 of 1800. Unit tests: `src/lib/viewport.test.ts`. The other offline
+scripts pass as before (`result-explain.cjs` and `edit-rescan.cjs` fail the
+same way before and after: the first reloads `/play`, which now returns to the
+start screen; the second needs the server).
+
+**Not checked**: a real iPhone. Everything above ran in Chromium with the
+iPhone behaviours imitated (a shrinking viewport for the keyboard, an iPhone's
+numbers for the zoom and the bars). The reasoning about Chrome on iPhone comes
+from measuring the two screenshots. Ask the owner to open the branch's Vercel
+preview on the phones that showed the problem: type on the start screen and on
+`/card`, and pinch-zoom on `/cards`.

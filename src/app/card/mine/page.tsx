@@ -6,7 +6,7 @@ import { MyCard } from "@/components/MyCard";
 import { BackArrow, PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { toPublicCard } from "@/content/card";
-import { MYCARD } from "@/content/layout";
+import { BUTTON_H, MYCARD, PAGE_END } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { cardImage } from "@/lib/share";
 import { useGame, useHydrated } from "@/store/game";
@@ -53,7 +53,7 @@ export default function MyCardPage() {
   const count = g.collected.length;
 
   return (
-    <Stage height={874} background={type.accent.pale}>
+    <Stage fit="page" height={M.hubButtons.ys[2] + BUTTON_H + PAGE_END} background={type.accent.pale}>
       <BackArrow label="Back to my result" onClick={() => router.push("/result")} />
       <At {...M.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my HCIrti card

@@ -13,7 +13,6 @@
   --color-ink: #1e1e1e;
   --color-ink-soft: #393638;     /* pill labels */
   --color-bubble-text: #798ea5;  /* light speech bubbles */
-  --color-letterbox: #1a1530;
 }
 
 @theme inline {
@@ -24,7 +23,6 @@
   --color-ink: var(--color-ink);
   --color-ink-soft: var(--color-ink-soft);
   --color-bubble-text: var(--color-bubble-text);
-  --color-letterbox: var(--color-letterbox);
 
   /* next/font sets the *-src variables on <html>; the names differ from the
      theme keys on purpose (same names would create a circular reference). */
@@ -36,13 +34,123 @@
   --font-press: var(--font-press-src), monospace;
 }
 
+/*
+  The document is painted in the current page's colour (--page-bg, set by
+  <Stage>): it shows wherever a stage does not reach, i.e. when the page is
+  pulled past its end, under a browser bar or the keyboard as they move, and
+  it is what iOS 26 tints Safari's bars with. Until a stage has drawn it is
+  the start screen's colour.
+*/
 html,
 body {
   height: 100%;
-  background: var(--color-letterbox);
+  background: var(--page-bg, #fef4ff);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
+}
+
+html {
+  /* The art is drawn for a light page: keep "force dark" modes (Samsung Internet, Chrome) from recolouring it. */
+  color-scheme: only light;
+  /* Sizes are frame pixels: no browser text inflation (landscape iPhones, Android's text scaling). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* A double tap is two taps (five quick taps on START, hurried NEXT>> taps), never a zoom. Pinch still works. */
+  touch-action: manipulation;
+  /* No grey flash over the pixel buttons on Android and iOS. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Screen fitting -------------------------------------------------------------
+
+  <Stage> draws a 402-wide frame (the Figma frame) scaled uniformly by --s.
+  The screen comes from lib/viewport.ts, which keeps these on <html> as plain
+  numbers (CSS px) from before the first paint:
+    --vw --vh                 the visible page area (steady while the keyboard is up or the page is zoomed)
+    --sat --sar --sab --sal   safe-area insets
+  Without them (no script) the stage is drawn 1:1. The stage is scaled and
+  centred from these numbers only, never from vh / dvh: those are taller than
+  the visible page on some browsers (Chrome on iPhone), which pushed the frame down.
+  <Stage> hands over the frame's numbers: --frame-w (402), --frame-h (874),
+  --stage-h (this stage's height), --bleed-w, --bleed-phone-w, --bleed-crop (content/layout.ts, BLEED).
+*/
+.stage {
+  /* What is left of the screen inside the notch and the home indicator. */
+  --safe-w: calc(var(--vw, 402) - var(--sal, 0) - var(--sar, 0));
+  --safe-h: calc(var(--vh, 874) - var(--sat, 0) - var(--sab, 0));
+  --by-w: calc(var(--safe-w) / var(--frame-w));
+  --by-h: calc(var(--safe-h) / var(--frame-h));
+  /* Below 0.55 the 18px text is under 10px: on a screen that squat (a phone on
+     its side, a flip phone's cover) a screen stops shrinking and scrolls instead. */
+  --floor: min(var(--by-w), 0.55);
+  /* "screen" (start, loading): the whole frame, as large as fits. */
+  --s: max(min(var(--by-w), var(--by-h)), var(--floor));
+
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  /* At least the visible page; taller when the frame is (a page, or a browser that
+     shrinks the page for the keyboard: the frame keeps its size and the page scrolls to the field). */
+  min-height: calc(var(--vh, 874) * 1px);
+  padding: calc(var(--sat, 0) * 1px) calc(var(--sar, 0) * 1px) calc(var(--sab, 0) * 1px) calc(var(--sal, 0) * 1px);
+  /* Nothing may widen the page: a page wider than the screen can be panned and zoomed out of place on phones. */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* "page" (result, explanation, cards): as wide as the screen, the page scrolls.
+   Wider than a phone it is the column the game is: 1:1, or the screen's height when that is larger. */
+.stage[data-stage="page"] {
+  --s: min(var(--by-w), max(1, var(--by-h)));
+  align-items: flex-start;
+}
+@media (max-width: 520px) {
+  .stage[data-stage="page"] {
+    --s: var(--by-w);
+  }
+}
+
+/* "bleed" (play): the frame is as tall as the screen. On a narrower screen up to
+   --bleed-crop of the frame is cut at each side before it shrinks. */
+.stage[data-stage="bleed"] {
+  --s: max(min(var(--by-h), calc(var(--safe-w) / (var(--frame-w) - 2 * var(--bleed-crop)))), var(--floor));
+}
+
+/* The window onto a bleeding stage: as tall as the frame, centred. A phone shows the scene across its
+   whole width (as far as every background reaches, --bleed-phone-w); wider screens a column of --bleed-w. */
+.stage-window {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  overflow: hidden;
+  width: calc(var(--bleed-w) * var(--s) * 1px);
+  max-width: 100%;
+}
+@media (max-width: 520px) {
+  .stage-window {
+    width: calc(var(--bleed-phone-w) * var(--s) * 1px);
+  }
+}
+
+/* The frame's place in the page (its scaled size)... */
+.stage-box {
+  position: relative;
+  flex: none;
+  width: calc(var(--frame-w) * var(--s) * 1px);
+  height: calc(var(--stage-h) * var(--s) * 1px);
+}
+
+/* ...and the frame itself, laid out in Figma pixels and scaled into it. */
+.stage-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--frame-w) * 1px);
+  transform: scale(var(--s));
+  transform-origin: top left;
 }
 
 /* Pixel art must never be smoothed. */

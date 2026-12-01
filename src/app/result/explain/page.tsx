@@ -60,7 +60,7 @@ export default function ResultExplainPage() {
   const { deep, soft, pale } = type.accent;
 
   return (
-    <Stage height="auto" background={pale}>
+    <Stage fit="page" height="auto" background={pale}>
       <BackArrow label="Back to my result" onClick={() => router.push("/result")} />
       <At
         {...MYCARD.title}

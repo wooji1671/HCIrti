@@ -6,6 +6,24 @@
 
 export const FRAME = { w: 402, h: 874 } as const;
 
+/**
+ * How much of a scene shows beside the frame on the play screens (<Stage bleed>), in frame px.
+ *  - `phoneW`: a phone shows the scene across its whole width however squat it
+ *    is: up to 244 beside the frame on each side, which every background
+ *    reaches on every screen (a test in story.test.ts holds them to it).
+ *  - `maxW`: wider than a phone (tablets, desktops) the scene is a phone-shaped
+ *    column, the frame plus 69 on each side, instead of the whole 1240–1672px
+ *    background laid across the window.
+ *  - `crop`: on screens narrower than the frame (taller than 402:874) at most
+ *    this much of the frame is cut off at each side (nothing sits in its outer
+ *    26px); beyond that the frame shrinks, leaving bars above and below.
+ */
+export const BLEED = { phoneW: 890, maxW: 540, crop: 16 } as const;
+
+/** The 270×65 pixel button, and how far below its last button a page ends (pages scroll, see <Stage fit="page">). */
+export const BUTTON_H = 65;
+export const PAGE_END = 40;
+
 export interface Rect {
   x: number;
   y: number;

@@ -99,7 +99,7 @@ export default function ResultPage() {
   }
 
   return (
-    <Stage height={R.h + below} background={type.accent.pale} compactMute>
+    <Stage fit="page" height={R.h + below} background={type.accent.pale} compactMute>
       {/* One line always: a long name (up to 20 characters) makes the 18px line a little smaller instead of wrapping onto the code. */}
       <At
         {...R.title}

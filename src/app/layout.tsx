@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Jersey_20, Jersey_25, Pixelify_Sans, Press_Start_2P, Silkscreen, VT323 } from "next/font/google";
 import { Suspense } from "react";
 import { Music } from "@/components/Music";
+import { VIEWPORT_SCRIPT } from "@/lib/viewport";
 import "./globals.css";
 
 // Fonts used in the Figma frames.
@@ -24,14 +25,24 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  // The page reaches under the notch and the home indicator; <Stage> keeps the frame inside the safe area.
   viewportFit: "cover",
-  themeColor: "#1a1530",
+  // The on-screen keyboard lies over the page instead of resizing it, where the browser lets a page choose (Chrome, Firefox).
+  interactiveWidget: "resizes-visual",
+  colorScheme: "only light",
+  // The start screen's colour; <Stage> updates it to each page's own.
+  themeColor: "#fef4ff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fonts = [silkscreen, pixelify, jersey20, jersey25, vt323, pressStart].map((f) => f.variable).join(" ");
   return (
-    <html lang="en" className={`${fonts} h-full`}>
+    // suppressHydrationWarning: the script below writes the screen's numbers on <html> before React hydrates.
+    <html lang="en" className={`${fonts} h-full`} suppressHydrationWarning>
+      <head>
+        {/* Measures the screen while the HTML is parsed, so the first paint is already at the right scale (lib/viewport.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: VIEWPORT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         {children}
         {/* Background music for every page; it reads the current path, hence the boundary. */}

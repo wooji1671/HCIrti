@@ -76,7 +76,7 @@ export default function CardSettingsPage() {
   }
 
   return (
-    <Stage height={C.h} background={CREAM} compactMute>
+    <Stage fit="page" height={C.h} background={CREAM} compactMute>
       <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>

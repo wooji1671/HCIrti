@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "@/content/axes";
-import { BACKGROUNDS, BUBBLES, SPRITES } from "@/content/layout";
+import { BACKGROUNDS, BLEED, BUBBLES, FRAME, SPRITES } from "@/content/layout";
 import { FIRST_SCREEN_ID, LOADING_SCREEN_ID, SCENARIO, chapterStartId, lastChoiceId, nextScreenId, previousChoiceId, questionNumber, resumeScreenId } from "@/content/story";
 
 const play = SCENARIO.filter((s) => s.advance !== "loading");
@@ -20,13 +20,16 @@ describe("scenario integrity", () => {
     }
   });
 
-  it("every background reaches at least 100px past both frame edges where a screen places it (bleed for squat phones)", () => {
+  it("every background reaches as far beside the frame as a phone may show (BLEED.phoneW), wherever a screen places it", () => {
+    const beside = (BLEED.phoneW - FRAME.w) / 2;
     for (const s of play) {
       const { x } = s.background;
       const w = BACKGROUNDS[s.background.image].w;
-      expect(x, s.id).toBeLessThanOrEqual(-100);
-      expect(x + w, s.id).toBeGreaterThanOrEqual(402 + 100);
+      expect(-x, s.id).toBeGreaterThanOrEqual(beside);
+      expect(x + w - FRAME.w, s.id).toBeGreaterThanOrEqual(beside);
     }
+    // The column on tablets and desktops is narrower than what a phone may show.
+    expect(BLEED.maxW).toBeLessThanOrEqual(BLEED.phoneW);
   });
 
   it("choice screens have one pill colour and y per choice, and never vote for both poles of an axis", () => {

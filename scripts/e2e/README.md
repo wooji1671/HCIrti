@@ -26,7 +26,22 @@ node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-cha
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; my card's long-press hint; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
+node scripts/e2e/devices.cjs [dir] [--only=<device>] [--no-shots]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)
 ```
+
+`devices.cjs` is the check for screen sizes (HANDOVER §7). For each device
+(iPhone 17, 17 Pro Max, 16, X, SE; Galaxy S26, S26 Ultra, Z Flip 7 and its
+cover, Z Flip 6, Z Fold 7 open; iPad Mini; desktop; a phone on its side; with
+the browser's bars, and as a home-screen app with the notch insets) it opens
+every page and checks the scale, that the frame is centred inside the safe
+area, that nothing overflows sideways and that the page colour reaches the
+screen's edges. Then three things browsers do differently: the on-screen
+keyboard shrinking the page, a pinch-zoom as an iPhone reports it, and a page
+laid out under the browser's bars (Chrome on iPhone); and the first paint with
+the app's JavaScript held back. It writes one screenshot per device and page
+and a contact sheet per page (`sheet-<page>.png`) into the output folder
+(default `scripts/e2e/out/devices`). The viewport sizes are in the script;
+Chromium only, so a real iPhone is still worth a look.
 
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
 Supabase project (see `.env.local`); delete those rows from `accounts` before

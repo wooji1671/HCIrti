@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BackArrow, PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardRefFromLink, cardRefPath, type CardRef } from "@/content/card";
-import { MYCARD, SCAN } from "@/content/layout";
+import { BUTTON_H, MYCARD, PAGE_END, SCAN } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { collect, isOwnCard } from "@/lib/collect";
 import { useGame, useHydrated } from "@/store/game";
@@ -156,7 +156,7 @@ export default function ScanPage() {
   if (!hydrated) return null;
   const V = SCAN.view;
   return (
-    <Stage height={874} background={type?.accent.pale ?? CREAM}>
+    <Stage fit="page" height={SCAN.buttons.ys[1] + BUTTON_H + PAGE_END} background={type?.accent.pale ?? CREAM}>
       <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
       <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         scan a friend&apos;s qr

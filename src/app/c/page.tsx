@@ -6,7 +6,7 @@ import { MyCard } from "@/components/MyCard";
 import { PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
 import { cardRefFromLink, cardRefKey, decodeCard, type CardRef, type PublicCard } from "@/content/card";
-import { MYCARD } from "@/content/layout";
+import { BUTTON_H, MYCARD, PAGE_END } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { collect, isCollected, isOwnCard } from "@/lib/collect";
 import { isComplete } from "@/lib/scoring";
@@ -87,7 +87,7 @@ export default function SharedCardPage() {
   buttons.push(played ? { label: "back to result", go: "/result" } : { label: "what's my HCIrti type?", go: "/" });
 
   return (
-    <Stage height={874} background={type?.accent.pale ?? CREAM}>
+    <Stage fit="page" height={M.buttons.ys[buttons.length - 1] + dy + BUTTON_H + PAGE_END} background={type?.accent.pale ?? CREAM}>
       {line && (
         <At x={0} y={LINE_Y} w={402} role="status" className="font-silk text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase" style={{ color: saved && state === "ok" && !own ? deep : "#1e1e1e" }}>
           {line}

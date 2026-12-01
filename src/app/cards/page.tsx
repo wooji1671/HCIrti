@@ -61,7 +61,7 @@ export default function CollectionPage() {
   const subtitle = all.length === 0 ? "No cards yet" : narrowing ? `Showing ${shown.length} of ${all.length}` : `${all.length} ${all.length === 1 ? "card" : "cards"} collected at CHI 2027`;
 
   return (
-    <Stage height={height} background={type?.accent.pale ?? CREAM}>
+    <Stage fit="page" height={height} background={type?.accent.pale ?? CREAM}>
       <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
       <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my card collection

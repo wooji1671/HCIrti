@@ -1,29 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MuteButton } from "@/components/Music";
-import { FRAME } from "@/content/layout";
+import { BLEED, FRAME } from "@/content/layout";
+import { watchViewport } from "@/lib/viewport";
 
 /**
- * A 402×874 canvas (the Figma frame size) scaled uniformly to fit any phone,
- * so every element can use its Figma coordinates verbatim.
+ * How a stage sits on the screen. The frame is always the 402-wide Figma
+ * frame scaled uniformly, so every element keeps its Figma coordinates; only
+ * the scale and what happens around the frame differ (`.stage` in globals.css):
  *
- * The frame is "contained" in the viewport: on a phone with a different
- * aspect ratio the leftover space is filled with `background`, never cropped.
- * `window.innerHeight` (not the visual viewport) is used so the on-screen
- * keyboard does not rescale the stage while typing.
+ *  - "screen" (start, loading): one screen that never scrolls. The whole
+ *    frame is shown as large as fits, centred; what is left over is `background`.
+ *  - "page" (result, explanation, card pages, collection): an ordinary page.
+ *    The frame is as wide as the phone and the page scrolls; on tablets and
+ *    desktops it is the same phone-sized column as the game.
+ *  - "bleed" (the play screens): the frame is as tall as the screen and is not
+ *    clipped, so art drawn wider than the frame (the scene backgrounds are
+ *    1240–1672px wide, see <Scene>) continues beside it on phones squatter
+ *    than 402:874. Tablets and desktops show a phone-shaped column of it (`BLEED`).
+ */
+export type StageFit = "screen" | "page" | "bleed";
+
+/**
+ * A 402×874 canvas (the Figma frame size) scaled to the device. Element
+ * positions never change with the screen size.
  *
- * `bleed` (the play screens): the frame fills the screen's height and is not
- * clipped, so art drawn wider than the frame (the scene backgrounds are 1240–
- * 1672px wide, see <Scene>) continues into the space beside it on phones that
- * are squatter than 402:874, and the viewport cuts it off (wider windows show
- * BLEED_MAX_W of it at most). Element positions never change with the screen
- * size. See `bleedScale`.
+ * The scale is worked out in CSS from the screen that `lib/viewport.ts`
+ * measures (the visible page area and the safe-area insets, steady while the
+ * on-screen keyboard is up or the page is pinch-zoomed), so it is right in the
+ * first paint and the same on every browser. The frame stays inside the safe area;
+ * `background` reaches the screen's edges, and is also painted on the document
+ * so nothing else ever shows around a stage (beside the notch, behind the
+ * browser's bars, under the keyboard, when the page is pulled past its end).
  */
 export function Stage({
   children,
   background = "#000",
   height = FRAME.h,
+  fit = "screen",
   bleed = false,
   compactMute = false,
 }: {
@@ -31,17 +46,17 @@ export function Stage({
   compactMute?: boolean;
   children: React.ReactNode;
   background?: string;
-  /** Fit the screen's height and let content wider than the frame show beside it. */
+  fit?: "screen" | "page";
+  /** The play screens: fit the screen's height and let content wider than the frame show beside it. */
   bleed?: boolean;
-  /** Taller than the frame (the result page): same scale as the play screens, page scrolls.
-   *  "auto" measures the content (forms whose height depends on the data). */
+  /** The frame's height when it is not 874 (pages).
+   *  "auto" measures the content (pages whose height depends on the data). */
   height?: number | "auto";
 }) {
-  const [scale, setScale] = useState(1);
   const [measured, setMeasured] = useState<number>(FRAME.h);
   const inner = useRef<HTMLDivElement>(null);
   const frameH = height === "auto" ? measured : height;
-  const scrolls = frameH > FRAME.h;
+  const mode: StageFit = bleed ? "bleed" : fit;
 
   useEffect(() => {
     if (height !== "auto" || !inner.current) return;
@@ -52,77 +67,45 @@ export function Stage({
     return () => ro.disconnect();
   }, [height]);
 
-  useEffect(() => {
-    function update() {
-      setScale(bleed ? bleedScale(window.innerWidth, window.innerHeight) : Math.min(window.innerWidth / FRAME.w, window.innerHeight / FRAME.h));
-    }
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("orientationchange", update);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("orientationchange", update);
-    };
-  }, [bleed]);
+  // Before paint: the screen's numbers (a no-op when the inline script in <head> has run) and the page's colour.
+  useLayoutEffect(() => {
+    watchViewport();
+  }, []);
+  useLayoutEffect(() => {
+    paintPage(background);
+  }, [background]);
 
-  return (
-    <div
-      className={`flex w-full justify-center ${scrolls ? "min-h-dvh items-start overflow-y-auto" : "h-dvh items-center overflow-hidden"}`}
-      style={{ background }}
-    >
-      <Clip on={bleed} width={BLEED_MAX_W * scale}>
-      <div className="shrink-0" style={{ width: FRAME.w * scale, height: frameH * scale, position: "relative" }}>
-        <div
-          ref={inner}
-          className={`pixel absolute top-0 left-0 select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
-          style={{
-            width: FRAME.w,
-            height: height === "auto" ? undefined : height,
-            transform: `scale(${scale})`,
-            transformOrigin: "top left",
-            background: bleed ? undefined : background,
-          }}
-        >
-          {children}
-          <MuteButton compact={compactMute} />
-        </div>
+  const frame = (
+    <div className="stage-box">
+      <div
+        ref={inner}
+        data-stage-frame
+        className={`stage-frame pixel select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
+        style={{ height: height === "auto" ? undefined : height, background: bleed ? undefined : background }}
+      >
+        {children}
+        <MuteButton compact={compactMute} />
       </div>
-      </Clip>
     </div>
   );
-}
 
-/**
- * How much of a bleeding stage is shown at most, in frame px: the 402 frame
- * plus 69 beside it on each side. Phones never reach it (the squattest
- * browser-with-bars shape is about 530 wide at this scale); on tablets and
- * desktops it keeps the game a phone-shaped column instead of laying the whole
- * 1240–1672px background across the window.
- */
-export const BLEED_MAX_W = 540;
-
-/** The window onto a bleeding stage: full height, at most `width` wide, centred. */
-function Clip({ on, width, children }: { on: boolean; width: number; children: React.ReactNode }) {
-  if (!on) return <>{children}</>;
+  // The numbers the CSS works with (the formulas are in globals.css, `.stage`).
+  const numbers = { "--frame-w": FRAME.w, "--frame-h": FRAME.h, "--stage-h": frameH, "--bleed-w": BLEED.maxW, "--bleed-phone-w": BLEED.phoneW, "--bleed-crop": BLEED.crop } as React.CSSProperties;
   return (
-    <div className="flex h-full max-w-full shrink-0 items-center justify-center overflow-hidden" style={{ width }}>
-      {children}
+    <div className="stage" data-stage={mode} style={{ background, ...numbers }}>
+      {bleed ? <div className="stage-window">{frame}</div> : frame}
     </div>
   );
 }
 
-/** On screens narrower than the frame (taller than 402:874), at most this much of the frame is cut off at each side. */
-export const BLEED_MAX_CROP = 16;
-
 /**
- * Scale of a bleeding stage: the frame is as tall as the screen. On a screen
- * squatter than the frame that leaves room at the sides, which the scene art
- * fills. On a taller, narrower screen the frame's side margins (nothing
- * sits in its outer 26px) are cut by up to BLEED_MAX_CROP; beyond that the
- * frame shrinks to keep the rest, leaving bars above and below.
+ * The colour around the stage: the document's own background (overscroll,
+ * the strip a browser leaves under a moving bar or the keyboard, the notch's
+ * sides) and the browser's bars where they take the page's colour.
  */
-export function bleedScale(vw: number, vh: number): number {
-  return Math.min(vh / FRAME.h, vw / (FRAME.w - 2 * BLEED_MAX_CROP));
+function paintPage(color: string): void {
+  document.documentElement.style.setProperty("--page-bg", color);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 }
 
 /** Absolute-positioned box in frame coordinates. */
