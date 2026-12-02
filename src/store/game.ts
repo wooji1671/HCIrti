@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { EMPTY_CARD, type CardSettings, type CollectedCard } from "@/content/card";
+import { EMPTY_CARD, parseCard, promptSlots, type CardSettings, type CollectedCard } from "@/content/card";
 import { FIRST_SCREEN_ID } from "@/content/story";
 
 /** sceneId/questionId -> choiceId */
@@ -22,7 +22,7 @@ interface GameState {
   /** Final type code once the loading screen computed it. */
   typeCode: string | null;
   startedAt: number | null;
-  /** Shareable-card settings (frame 16), kept per device until the card is made. */
+  /** Shareable-card settings (frame "3-card setting"), kept per device until the card is made. */
   card: CardSettings;
   /** Link the card's QR code opens, set when "create my card" is pressed. */
   cardLink: string | null;
@@ -98,10 +98,15 @@ export const useGame = create<GameState>()(
     }),
     {
       name: "hcirti.game.v4",
-      // Cards saved before a field existed (e.g. affiliation) get its empty default.
+      // What was saved before a field existed (affiliation, the three prompts, the paper) gets its empty
+      // default: my own card's settings, and the cards in the collection (read again like any card from outside).
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<GameState>;
-        return { ...current, ...p, card: { ...EMPTY_CARD, ...(p.card ?? {}) } };
+        const collected = (Array.isArray(p.collected) ? p.collected : []).flatMap((c) => {
+          const card = parseCard(c?.card);
+          return card ? [{ ...c, card }] : [];
+        });
+        return { ...current, ...p, card: { ...EMPTY_CARD, ...(p.card ?? {}), prompts: promptSlots(p.card?.prompts) }, collected };
       },
     },
   ),

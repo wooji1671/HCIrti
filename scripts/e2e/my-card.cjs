@@ -2,6 +2,7 @@
 // QR decodes to a link that opens the same card on another phone; the card is
 // shown as a PNG (long-press to save). Usage: node scripts/e2e/my-card.cjs [path/to/jsQR.js]
 const { chromium, devices } = require('playwright');
+const { fillPrompts } = require('./prompts.cjs');
 const fs = require('fs');
 const base = 'http://localhost:3100';
 const JSQR = process.argv[2];
@@ -10,10 +11,10 @@ const answersFor = (code) => Object.fromEntries(Object.entries(Q).map(([q, ch]) 
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
 
 const CASES = [
-  { code: 'TSVX', name: 'Eunchae Lee', aff: 'KAIST DxD Lab', contact: 'leeeunchae@kaist.ac.kr', about: "Hi I'm Eunchae from DxD lab, nice to meet you!!", p: 'Dreamy', c: 'Quietly attentive' },
-  { code: 'PSVN', name: 'Alexandria Montgomery-Smith', aff: 'Carnegie Mellon University HCI Institute', contact: '@alex_hci on every platform', about: 'WWW MMM: usability studies, coffee & ramen near the venue!!', p: 'Good-humoured', c: 'Unflappable when plans go sideways' },
-  { code: 'TSIX', name: 'Kim', contact: '', about: 'hello!', p: 'Calm', c: 'Big-picture minded' },
-  { code: 'PQIN', name: '김은채 Eunchae', aff: '서울대학교 HCC Lab', contact: 'eunchae@snu.ac.kr', about: 'Speculative design 🌙 + telescopes. Say hi!', p: 'Contemplative', c: 'Delighted by wild ideas' },
+  { code: 'TSVX', name: 'Eunchae Lee', aff: 'KAIST DxD Lab', contact: 'leeeunchae@kaist.ac.kr', about: "Hi I'm Eunchae from DxD lab, nice to meet you!!", prompts: true },
+  { code: 'PSVN', name: 'Alexandria Montgomery-Smith', aff: 'Carnegie Mellon University HCI Institute', contact: '@alex_hci on every platform', about: 'WWW MMM: usability studies, coffee & ramen near the venue!!', prompts: true },
+  { code: 'TSIX', name: 'Kim', contact: '', about: 'hello!' },
+  { code: 'PQIN', name: '김은채 Eunchae', aff: '서울대학교 HCC Lab', contact: 'eunchae@snu.ac.kr', about: 'Speculative design 🌙 + telescopes. Say hi!' },
 ];
 
 (async () => {
@@ -26,7 +27,7 @@ const CASES = [
     await page.locator('input[aria-label="Your name"]').pressSequentially('Card ' + k.code + ' ' + Date.now().toString(36));
     await page.locator('input[aria-label="Your password"]').pressSequentially('card-1234');
     await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
-    await page.evaluate((a) => { const key='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(key)); s.state.answers=a; s.state.currentSceneId='14-loading'; s.state.card={name:'',contact:'',about:'',personality:[],collaboration:[]}; s.state.cardLink=null; localStorage.setItem(key, JSON.stringify(s)); }, answersFor(k.code));
+    await page.evaluate((a) => { const key='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(key)); s.state.answers=a; s.state.currentSceneId='14-loading'; s.state.card={name:'',affiliation:'',contact:'',about:'',prompts:[],paper:''}; s.state.cardLink=null; localStorage.setItem(key, JSON.stringify(s)); }, answersFor(k.code));
     await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' });
     await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
     await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
@@ -34,7 +35,7 @@ const CASES = [
     if (k.aff) await page.getByLabel('affiliation').fill(k.aff);
     if (k.contact) await page.getByLabel('contact').fill(k.contact);
     await page.getByLabel('a little about me').fill(k.about.slice(0, 60));
-    for (const w of [k.p, k.c]) { const b = page.getByRole('button', { name: w, exact: true }); await b.scrollIntoViewIfNeeded(); await b.click(); }
+    if (k.prompts) await fillPrompts(page); // two with 2 truths and a lie and a paper, two without
     if (i === 0) await page.screenshot({ path: 'scripts/e2e/out/card/settings.png', fullPage: true });
     await page.getByRole('button', { name: /create my card/i }).click();
     await page.waitForURL('**/card/mine', { timeout: 15000 }); await page.waitForTimeout(1500);

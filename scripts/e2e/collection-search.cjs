@@ -16,7 +16,7 @@ const FRIENDS = [
 (async () => {
   for (const [name, aff, type] of FRIENDS) {
     const acc = rpc('login', { p_name: `${name} ${stamp}`, p_password: 'search-123' })[0];
-    const slug = rpc('save_card', { p_token: acc.token, p_card: { name, affiliation: aff, contact: `${name.split(' ')[0].toLowerCase()}@kaist.ac.kr`, about: 'hi', personality: 'Calm', collaboration: 'Warm but frank', type } });
+    const slug = rpc('save_card', { p_token: acc.token, p_card: { name, affiliation: aff, contact: `${name.split(' ')[0].toLowerCase()}@kaist.ac.kr`, about: 'hi', prompts: [], paper: '', type } });
     FRIENDS[FRIENDS.indexOf(FRIENDS.find((f) => f[0] === name))].push(slug);
   }
   const me = rpc('login', { p_name: `Collector ${stamp}`, p_password: 'search-123' })[0];

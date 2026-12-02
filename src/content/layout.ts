@@ -272,13 +272,15 @@ export const AXIS_COLORS = ["#fd995f", "#e85ffd", "#68ed7e", "#8f5ffd"] as const
 export const AXIS_EMPTY = "#d9d9d9";
 
 /**
- * Frame 16-card setting (402×1131): the result header, a bigger avatar,
- * three pill inputs, two chip strips and the create button. Coordinates are
- * the frame's; the text labels in the frame (name 392, contact 445, about
- * 505) are the vertical centres of the 49px pills.
+ * Frame "3-card setting" (402 wide; it scrolls): the result header, a bigger
+ * avatar, four pill inputs, "2 truths and a lie" (three question slots), the
+ * paper title and the create button. The header, avatar and pills are the
+ * frame's; the text labels in the frame (name 392, contact 445, about 505)
+ * are the vertical centres of the 49px pills. Everything under the pills was
+ * laid out in code (the owner asked for it without a design).
  */
 export const CARD = {
-  h: 1157,
+  h: 1432,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -288,14 +290,24 @@ export const CARD = {
   avatarInset: 10,
   /** name, affiliation, contact, a little about me: 49px pills 4px apart. */
   pills: { x: 25, w: 352, h: 49, ys: [380, 433, 486, 539] },
-  /** Section titles and chip strips start at x31 like the frame's text. */
-  personality: { label: { x: 31, y: 623 }, chips: { x: 31, y: 664 } },
-  collaboration: { label: { x: 31, y: 834 }, chips: { x: 31, y: 874 } },
-  /** Chips sit in 3 rows that scroll sideways (3 × 34 + 2 × 9 = 120 tall). */
-  chip: { h: 34, gap: 9, px: 10, rows: 3 },
-  /** The frame's button slot (y1037) nudged up 20px, then down 46px for the affiliation pill. */
-  button: { x: 66, y: 1068, w: 270, h: 65 },
-  note: { y: 1138 },
+  /** Section titles and their hints start at x31 like the frame's text; hints are two 24px lines. */
+  prompts: {
+    label: { x: 31, y: 623 },
+    hint: { x: 31, y: 652, w: 340 },
+    /** Three slots as wide as the pills, 10px apart: the question row (two lines of text fit) over the answer field. */
+    slot: { x: 25, w: 352, h: 114, ys: [712, 836, 960] },
+    question: { h: 62 },
+    answer: { x: 10, y: 62, w: 332, h: 42 },
+  },
+  paper: {
+    label: { x: 31, y: 1109 },
+    hint: { x: 31, y: 1138, w: 340 },
+    /** Three 22px lines of the title; a longer one scrolls inside the box. */
+    box: { x: 25, y: 1198, w: 352, h: 86 },
+  },
+  button: { x: 66, y: 1319, w: 270, h: 65 },
+  /** Why the button is inactive (two 20px lines), in the room under it. */
+  note: { x: 31, y: 1389, w: 340 },
 } as const;
 
 /**

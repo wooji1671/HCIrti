@@ -211,9 +211,3 @@ html {
     0 6px, 2px 6px, 2px 2px, 6px 2px
   );
 }
-
-/* Sideways chip strip: fade the right edge so the overflow reads as "swipe for more". */
-.chip-strip {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
-}

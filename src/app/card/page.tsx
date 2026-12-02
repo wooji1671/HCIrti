@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { At, Stage } from "@/components/Stage";
-import { COLLABORATION, LIMITS, PERSONALITY, cardLink, cardRefFromLink, toPublicCard } from "@/content/card";
+import { LIE_SLOT, LIMITS, PROMPTS, cardLink, cardRefFromLink, oneLine, promptSlots, promptText, promptsProgress, toPublicCard, type PromptAnswer } from "@/content/card";
 import { CARD } from "@/content/layout";
 import type { Accent } from "@/content/palette";
 import { Tinted } from "@/components/pixel-ui";
@@ -17,7 +18,11 @@ const C = CARD;
 /** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
 const CREAM = "#fffdfa";
 
-/** Figma frame "16-card setting": fill in the shareable card. */
+/**
+ * Figma frame "3-card setting": fill in the shareable card. Who I am (four
+ * pills), then "2 truths and a lie" (three questions picked from PROMPTS: two
+ * answered truthfully, the last one made up) and the title of my paper.
+ */
 export default function CardSettingsPage() {
   const router = useRouter();
   const g = useGame();
@@ -27,12 +32,21 @@ export default function CardSettingsPage() {
     if (g.typeCode && isTypeCode(g.typeCode)) return TYPES[g.typeCode];
     return complete ? computeResult(g.answers).type : null;
   }, [g.typeCode, g.answers, complete]);
-  const [note, setNote] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
+  /** The slot whose question is being picked (the popup is open), or null. */
+  const [picking, setPicking] = useState<number | null>(null);
+  const answerInputs = useRef<(HTMLInputElement | null)[]>([]);
   // Next 16 keeps this page's state while it is hidden (React Activity), so the
   // "making..." flag from the last press must be cleared when the page is left,
-  // or it is still set after "edit my card" brings the player back here.
-  useEffect(() => () => setMaking(false), []);
+  // or it is still set after "edit my card" brings the player back here. The
+  // same goes for the question popup, which lives outside the page (in <body>).
+  useEffect(
+    () => () => {
+      setMaking(false);
+      setPicking(null);
+    },
+    [],
+  );
 
   /**
    * Publish the card and open it with its QR code. The server keeps one short
@@ -67,12 +81,33 @@ export default function CardSettingsPage() {
 
   if (!hydrated || !type) return null;
   const card = g.card;
-  const ready = card.name.trim().length > 0;
+  const prompts = promptSlots(card.prompts);
+  // "2 truths and a lie" is all or nothing: three answers, or none at all.
+  const unfinished = promptsProgress(prompts) === "partial";
+  const ready = card.name.trim().length > 0 && !unfinished;
 
-  /** Single choice per list: tapping the chosen chip again clears it. */
-  function toggle(list: "personality" | "collaboration", word: string) {
-    setNote(null);
-    g.setCard({ [list]: card[list].includes(word) ? [] : [word] });
+  function setPrompt(slot: number, patch: Partial<PromptAnswer>) {
+    g.setCard({ prompts: prompts.map((p, i) => (i === slot ? { ...p, ...patch } : p)) });
+  }
+
+  /** Open the question list for a slot; the keyboard of a field being typed in goes away first. */
+  function openPicker(slot: number) {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setPicking(slot);
+  }
+
+  /** A question was chosen: close the list and put the cursor in that slot's answer, still inside the tap (phones open the keyboard only then). */
+  function pick(slot: number, q: string) {
+    flushSync(() => {
+      setPrompt(slot, { q });
+      setPicking(null);
+    });
+    answerInputs.current[slot]?.focus();
+  }
+
+  function removePrompt(slot: number) {
+    setPrompt(slot, { q: "", a: "" });
+    setPicking(null);
   }
 
   return (
@@ -93,11 +128,27 @@ export default function CardSettingsPage() {
       <PillInput y={C.pills.ys[2]} tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
       <PillInput y={C.pills.ys[3]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
 
-      <SectionTitle {...C.personality.label}>my personality</SectionTitle>
-      <Chips {...C.personality.chips} words={PERSONALITY} picked={card.personality} accent={type.accent} onToggle={(w) => toggle("personality", w)} />
+      <SectionTitle {...C.prompts.label}>2 truths and a lie</SectionTitle>
+      <Hint {...C.prompts.hint}>Pick 3 questions. Answer two honestly and make one up. Can people spot the lie?</Hint>
+      {prompts.map((p, i) => (
+        <PromptSlot
+          key={i}
+          y={C.prompts.slot.ys[i]}
+          n={i + 1}
+          lie={i === LIE_SLOT}
+          prompt={p}
+          accent={type.accent}
+          onOpen={() => openPicker(i)}
+          onAnswer={(a) => setPrompt(i, { a })}
+          inputRef={(el) => {
+            answerInputs.current[i] = el;
+          }}
+        />
+      ))}
 
-      <SectionTitle {...C.collaboration.label}>my collaboration style</SectionTitle>
-      <Chips {...C.collaboration.chips} words={COLLABORATION} picked={card.collaboration} accent={type.accent} onToggle={(w) => toggle("collaboration", w)} />
+      <SectionTitle {...C.paper.label}>my CHI’27 paper</SectionTitle>
+      <Hint {...C.paper.hint}>Presenting? Add your paper’s title and invite people to your session.</Hint>
+      <PaperInput tint={type.accent.soft} value={card.paper ?? ""} onChange={(paper) => g.setCard({ paper })} />
 
       <button
         type="button"
@@ -109,10 +160,20 @@ export default function CardSettingsPage() {
         <Tinted asset="button_270x65" color={type.accent.deep} />
         <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{making ? "making..." : "create my card"}</span>
       </button>
-      {note && (
-        <At x={0} y={C.note.y} w={402} className="font-jersey25 text-center text-[16px]" style={{ color: type.accent.deep }} aria-live="polite">
-          {note}
-        </At>
+      <At {...C.note} className="font-jersey25 text-center text-[16px] leading-[20px] tracking-[-0.2px]" style={{ color: type.accent.deep }} aria-live="polite">
+        {unfinished && "2 truths and a lie needs all 3 answers: finish them, or remove the questions you picked."}
+      </At>
+
+      {picking !== null && (
+        <PromptPicker
+          lie={picking === LIE_SLOT}
+          current={prompts[picking].q}
+          taken={prompts.filter((_, i) => i !== picking).map((p) => p.q)}
+          accent={type.accent}
+          onPick={(q) => pick(picking, q)}
+          onRemove={() => removePrompt(picking)}
+          onClose={() => setPicking(null)}
+        />
       )}
     </Stage>
   );
@@ -158,37 +219,193 @@ function SectionTitle({ x, y, children }: { x: number; y: number; children: Reac
   );
 }
 
-/**
- * Chips in three rows that scroll sideways together (swipe), so neither list
- * makes the page long. The strip bleeds to the frame edges; a fade on the
- * right hints that there is more.
- */
-function Chips({ x, y, words, picked, accent, onToggle }: { x: number; y: number; words: readonly string[]; picked: string[]; accent: Accent; onToggle: (w: string) => void }) {
-  const rows = Array.from({ length: C.chip.rows }, (_, r) => words.filter((_, i) => i % C.chip.rows === r));
+/** A section's helper line under its title: VT323 20px grey, like the "long-press" hint on my card. */
+function Hint({ x, y, w, children }: { x: number; y: number; w: number; children: React.ReactNode }) {
   return (
-    <div
-      className="chip-strip absolute left-0 flex w-full flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ top: y, gap: C.chip.gap, paddingLeft: x, paddingRight: x, overscrollBehaviorX: "contain" }}
-    >
-      {rows.map((row, r) => (
-        <div key={r} className="flex w-max" style={{ gap: C.chip.gap }}>
-          {row.map((w) => {
-            const on = picked.includes(w);
+    <At x={x} y={y} w={w} className="font-vt323 text-[20px] leading-[24px] tracking-[-0.2px] text-[#8e8e8e]">
+      {children}
+    </At>
+  );
+}
+
+/** Dark chip for the made-up answer, so the lie's slot reads differently from the two truths (which use the type colour). */
+const LIE_INK = "#393638";
+
+/**
+ * One slot of "2 truths and a lie": a TRUTH / LIE tag and the question (tap to
+ * pick or change it) over the answer field. Until a question is picked the
+ * whole slot is the button and the field is only a hint.
+ */
+function PromptSlot({
+  y,
+  n,
+  lie,
+  prompt,
+  accent,
+  onOpen,
+  onAnswer,
+  inputRef,
+}: {
+  y: number;
+  /** 1 … 3, for the accessible names. */
+  n: number;
+  lie: boolean;
+  prompt: PromptAnswer;
+  accent: Accent;
+  onOpen: () => void;
+  onAnswer: (a: string) => void;
+  inputRef: React.Ref<HTMLInputElement>;
+}) {
+  const P = C.prompts;
+  const question = promptText(prompt.q);
+  return (
+    <At x={P.slot.x} y={y} w={P.slot.w} h={P.slot.h} className="pixel-chip" style={{ background: accent.soft }} data-prompt-slot={n}>
+      <div className="pixel-chip absolute" style={{ left: P.answer.x, top: P.answer.y, width: P.answer.w, height: P.answer.h, background: CREAM, opacity: question ? 1 : 0.55 }}>
+        <input
+          ref={inputRef}
+          value={prompt.a}
+          onChange={(e) => onAnswer(e.target.value)}
+          // Enter ("done" on a phone keyboard) puts the keyboard away.
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          disabled={!question}
+          aria-label={`Answer ${n}${lie ? " (the lie)" : ""}`}
+          placeholder={lie ? "something I made up" : "my honest answer"}
+          maxLength={LIMITS.answer}
+          autoComplete="off"
+          enterKeyHint="done"
+          className="font-jersey25 text-ink-soft absolute inset-0 w-full bg-transparent px-[12px] text-[18px] leading-[1.5] tracking-[-0.2px] outline-none select-text placeholder:text-[#8e8e8e]"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={question ? `${lie ? "Lie" : "Truth"}: ${question} Change the question` : `${lie ? "Lie" : "Truth"}: pick a question`}
+        className="absolute inset-x-0 top-0 flex cursor-pointer items-center gap-[8px] px-[12px] text-left active:translate-y-[1px]"
+        style={{ height: question ? P.question.h : P.slot.h, paddingBottom: question ? 0 : P.slot.h - P.question.h }}
+      >
+        <span className="font-silk w-[58px] shrink-0 py-[5px] text-center text-[12px] leading-none tracking-[-0.1px] text-white uppercase" style={{ background: lie ? LIE_INK : accent.deep }}>
+          {lie ? "lie" : "truth"}
+        </span>
+        <span className={`font-jersey25 min-w-0 flex-1 text-[18px] leading-[1.2] tracking-[-0.2px] ${question ? "text-ink-soft" : "text-[#545454]/70"}`}>{question ?? "pick a question"}</span>
+        <Caret color={accent.deep} />
+      </button>
+    </At>
+  );
+}
+
+/** A pixel "open the list" arrow (12×8): four 2px rows stepping in toward the tip. */
+function Caret({ color }: { color: string }) {
+  return (
+    <svg aria-hidden width={12} height={8} viewBox="0 0 12 8" shapeRendering="crispEdges" className="shrink-0" fill={color}>
+      <rect x={0} y={0} width={12} height={2} />
+      <rect x={2} y={2} width={8} height={2} />
+      <rect x={4} y={4} width={4} height={2} />
+      <rect x={5} y={6} width={2} height={2} />
+    </svg>
+  );
+}
+
+/** The title of the player's paper: a pixel box of three lines (titles are long), kept as one line of text. */
+function PaperInput({ tint, value, onChange }: { tint: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <At {...C.paper.box} className="pixel-chip" style={{ background: tint }}>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
+        onBlur={(e) => onChange(oneLine(e.target.value))}
+        onKeyDown={(e) => {
+          // A title has no line breaks: Enter closes the keyboard instead.
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+        aria-label="Paper title"
+        placeholder="The title of the paper I’m presenting"
+        maxLength={LIMITS.paper}
+        rows={3}
+        enterKeyHint="done"
+        className="font-jersey25 text-ink-soft absolute inset-0 h-full w-full resize-none bg-transparent px-[16px] py-[10px] text-[18px] leading-[22px] tracking-[-0.2px] outline-none select-text placeholder:text-[#8e8e8e]"
+      />
+    </At>
+  );
+}
+
+/**
+ * The question list for one slot. Rendered into <body> so it stays on screen
+ * wherever the page is scrolled (like the axes popup of the Result
+ * Explanation); tap outside, the x, or press Escape to close. Questions used
+ * in the other slots cannot be picked twice.
+ */
+function PromptPicker({
+  lie,
+  current,
+  taken,
+  accent,
+  onPick,
+  onRemove,
+  onClose,
+}: {
+  lie: boolean;
+  /** The slot's question id, "" if none yet. */
+  current: string;
+  /** Question ids used by the other slots. */
+  taken: string[];
+  accent: Accent;
+  onPick: (q: string) => void;
+  onRemove: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-[16px]" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pick a question"
+        onClick={(e) => e.stopPropagation()}
+        className="pixel-chip pop-in relative flex max-h-full w-full max-w-[370px] flex-col overflow-y-auto overscroll-contain px-[14px] pt-[6px] pb-[14px] select-none"
+        style={{ background: accent.pale }}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">pick a question</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="font-press -mr-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center text-[16px] leading-none" style={{ color: accent.deep }}>
+            x
+          </button>
+        </div>
+        <p className="font-vt323 mb-[10px] text-[20px] leading-[1.1] tracking-[-0.2px] text-[#8e8e8e]">{lie ? "This is your lie: make the answer up." : "Answer this one honestly."}</p>
+        <ul className="flex flex-col gap-[6px]">
+          {PROMPTS.map((p) => {
+            const mine = p.id === current;
+            const used = taken.includes(p.id);
             return (
-              <button
-                key={w}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onToggle(w)}
-                className={`pixel-chip font-jersey25 cursor-pointer text-[18px] leading-none tracking-[-0.2px] whitespace-nowrap transition-colors active:translate-y-[1px] ${on ? "text-white" : "text-ink-soft"}`}
-                style={{ height: C.chip.h, paddingLeft: C.chip.px, paddingRight: C.chip.px, backgroundColor: on ? accent.deep : accent.soft }}
-              >
-                {w}
-              </button>
+              <li key={p.id}>
+                <button
+                  type="button"
+                  disabled={used}
+                  aria-current={mine ? "true" : undefined}
+                  onClick={() => onPick(p.id)}
+                  className={`pixel-chip font-jersey25 block w-full cursor-pointer px-[12px] py-[8px] text-left text-[18px] leading-[1.2] tracking-[-0.2px] active:translate-y-[1px] disabled:cursor-default disabled:opacity-40 ${mine ? "text-white" : "text-ink-soft"}`}
+                  style={{ background: mine ? accent.deep : accent.soft }}
+                >
+                  {p.text}
+                </button>
+              </li>
             );
           })}
-        </div>
-      ))}
-    </div>
+        </ul>
+        {current && (
+          <button type="button" onClick={onRemove} className="font-silk mt-[10px] cursor-pointer self-center px-[12px] py-[8px] text-[12px] leading-none tracking-[-0.1px] text-[#545454] uppercase underline underline-offset-4">
+            remove this question
+          </button>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }

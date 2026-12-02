@@ -12,8 +12,8 @@ const FRIENDS = [['Minji Park', 'KAIST DxD Lab', 'TSVX'], ['Daniel Ortiz', 'Carn
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.evaluate((friends) => {
-    const collected = friends.map(([name, affiliation, type], i) => ({ key: `id:t${i}`, ref: { kind: 'id', id: `t${i}` }, at: Date.now() - i, card: { name, affiliation, contact: '', about: 'hi', personality: 'Calm', collaboration: 'Warm but frank', type } }));
-    const state = { name: 'Alex', accountId: null, token: null, currentSceneId: '12-2', answers: {}, typeCode: 'TSVX', startedAt: Date.now(), card: { name: 'Alex', affiliation: '', contact: '', about: '', personality: [], collaboration: [] }, cardLink: null, collected };
+    const collected = friends.map(([name, affiliation, type], i) => ({ key: `id:t${i}`, ref: { kind: 'id', id: `t${i}` }, at: Date.now() - i, card: { name, affiliation, contact: '', about: 'hi', prompts: [], paper: '', type } }));
+    const state = { name: 'Alex', accountId: null, token: null, currentSceneId: '12-2', answers: {}, typeCode: 'TSVX', startedAt: Date.now(), card: { name: 'Alex', affiliation: '', contact: '', about: '', prompts: [], paper: '' }, cardLink: null, collected };
     localStorage.setItem('hcirti.game.v4', JSON.stringify({ state, version: 0 }));
   }, FRIENDS);
   await page.goto(base + '/cards', { waitUntil: 'networkidle' }); await page.waitForTimeout(1200);

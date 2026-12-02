@@ -20,6 +20,7 @@ researcher types ("HCIrti", 4 axes × 2 poles). Design and storyline live in Fig
 - Only START enters `/play` (it preloads and decodes the art first); a reload during play returns to the start screen (`src/lib/session.ts`). Test scripts open a screen with `/play?hold=1` or `?direct=1`.
 - Background music: `<Music>` in the root layout plays one loop per part of the game (`src/content/music.ts`); the three files are loudness-matched by `scripts/assets/build-audio.sh`, keep new tracks at the same level.
 - Accounts: name + password → `login()` RPC → bearer token; see `supabase/migrations/20261127000000_accounts.sql`. No Supabase Auth, no e-mail.
+- The card settings (`/card`) ask for "2 truths and a lie": three of the 12 questions in `PROMPTS` (`src/content/card.ts`), the third slot being the lie, and a paper title (HANDOVER §8). Prompt ids are persisted like question ids — never rename them. A published card lists its three answers in the question list's order, never the order typed.
 - Every choice tags one or two poles (`T/P`, `S/Q`, `V/I`, `X/N`). Questions 2-2, 4-2 and 6-2 count double (`QUESTION_WEIGHTS` in `src/lib/scoring.ts`) so every axis gets 5 votes; the exhaustive test in `scoring.test.ts` proves no tie is possible. The rules are also written up in the Figma Flow page → "채점 로직" section; keep both in sync.
 - The game is English-only; copy comes verbatim from the Figma frames. Do not add translations.
 - Supabase is optional. Everything in `src/lib/sync.ts` must be a safe no-op when `isSupabaseConfigured` is false.

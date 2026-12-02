@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-02 (card settings: 2 truths and a lie + paper title, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -13,6 +13,8 @@ screen"), the collection / card-page changes (§4) and the final play screens
 been merged back into `focused-brown` or `main`.
 `claude/loving-ride-eng15n` is `friendly-knuth-inptgb` (at `8aa2c7a`) plus the
 adaptive stage (§7); it has not been merged into `friendly-knuth-inptgb` yet.
+`claude/wonderful-dirac-rzeo96` is `loving-ride-eng15n` (at `78cfb4e`) plus the
+new card settings (§8): the newest code is there.
 
 ## 1. Where things stand
 
@@ -23,7 +25,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/`       | 시작화면 (account: name + password → START) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
-| `/card`   | 16-card setting (402×1131)           | done   |
+| `/card`   | 3-card setting (was "16-card setting") | done; since §8 it asks for 2 truths and a lie and a paper title, which the card itself does not show yet |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
@@ -154,9 +156,10 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
 - "create my card" calls `save_card` (migration `20261129000000_cards.sql`,
   applied) → short random id → the QR opens `/c?id=<id>`. Without the server
   the link carries the card itself (`/c#…`, `encodeCard`), denser QR.
-- Card (`MyCard`): name and affiliation; character tile; code, type name,
-  collaboration and personality chips; greeting; "Tag me" QR; contact in the
-  footer band. Affiliation was added after launch of the card: it is last in
+- Card (`MyCard`): name and affiliation; character tile; code, type name;
+  greeting; "Tag me" QR; contact in the footer band. The collaboration and
+  personality chips under the type name are gone (§8); that space is empty
+  until the owner decides where the new answers go. Affiliation was added after launch of the card: it is last in
   the self-contained link array and the store's persist `merge` fills it in
   for older saves.
 - Result page (owner, 2026-11-30): once the card exists the card button reads
@@ -332,6 +335,18 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 ## 6. Open questions for the owner
 
+From §8 (2026-12-02), told to the owner, no answer yet:
+
+- **Where the card shows 2 truths and a lie and the paper title.** They are
+  saved and published with the card (`card.prompts`, `card.paper`) but drawn
+  nowhere: not on the 369×431 card, not on `/card/mine` or `/c`. Offered: a
+  back side of the card (tap to flip), or a panel under the card where a
+  visitor taps the answer they think is the lie.
+- **The English wording of the 12 questions** (`PROMPTS` in
+  `src/content/card.ts`) is our translation of the owner's Korean list.
+- **All or nothing**: a card has three answers or none; the owner did not say
+  whether the section should be required.
+
 From §7 (2026-12-01), told to the owner, no answer yet:
 
 - **My card, scanner and shared card are pages now** (they scroll, like the
@@ -445,3 +460,74 @@ numbers for the zoom and the bars). The reasoning about Chrome on iPhone comes
 from measuring the two screenshots. Ask the owner to open the branch's Vercel
 preview on the phones that showed the problem: type on the start screen and on
 `/card`, and pinch-zoom on `/cards`.
+
+
+## 8. Card settings: 2 truths and a lie, paper title (2026-12-02)
+
+The owner's request: on "3-card setting", instead of choosing "my personality"
+and "my collaboration style", pick 3 of 12 questions and answer them the way
+Hinge's profile prompts work, as two truths and a lie; and, last, write the
+title of your own paper so people can be invited to the session. Only the
+settings screen was asked for.
+
+**The screen** (`src/app/card/page.tsx`, numbers in `CARD` in `layout.ts`; the
+frame is 1432 tall now). Header, avatar and the four pills are unchanged. Then:
+
+- "2 truths and a lie": three slots, tagged TRUTH, TRUTH, LIE (`LIE_SLOT` = the
+  third; the lie's tag is dark, the truths' the type colour). A slot is a
+  button that opens the question list (`PromptPicker`, a popup in `<body>`
+  like the axes popup of the Result Explanation); picking a question closes it
+  and puts the cursor in that slot's answer (`flushSync` + `focus()` inside
+  the tap, so phones open the keyboard). A question can be used once; the
+  popup of a filled slot marks its question and has "remove this question".
+  The answer field is disabled until a question is picked. Answers: 80
+  characters.
+- "my CHI’27 paper": a three-line box, 200 characters, kept as one line of
+  text (Enter leaves the field; pasted line breaks become spaces).
+- **All or nothing**: with one or two slots filled, "create my card" is
+  inactive and a line under it says why (`promptsProgress`). With none, the
+  card is made as before (name only).
+- The title says "and", not "&": Silkscreen's ampersand reads like a "$".
+
+**Data** (`src/content/card.ts`):
+
+- `PROMPTS`: the 12 questions, English versions of the owner's Korean list in
+  the owner's order. **Ids are persisted (device, server, links): never
+  rename them.**
+- Settings (`CardSettings`): `prompts` (always three `{ q, a }` slots,
+  `promptSlots()` repairs older saves) and `paper`.
+- Published card (`PublicCard`): `prompts` is empty or three
+  `{ q, a, lie }` with exactly one lie, **in the question list's order**, not
+  the order typed, which would give the lie away (`toPublicCard`,
+  `parseCard`); `paper`. `personality` / `collaboration` are gone from the
+  type; `parseCard` ignores them on older cards.
+- No migration: `accounts.card` is jsonb and `save_card` stores what it is
+  given. The fullest possible card stays under its 2000-character limit (a
+  unit test checks). Whoever reads a card from the server (`get_card`) can see
+  which answer is the lie; fine for a party game, but do not treat it as secret.
+- Self-contained links (`/c#…`, no server): prompts and paper are appended to
+  the array (slots 7 and 8); older links still decode. Such a link is long
+  with three answers and a title (about 470 characters in the sample), so its
+  QR is dense; with the server the QR is the short id as before.
+- The store's `merge` reads the saved settings and the collected cards again
+  (`promptSlots`, `parseCard`), so saves from before this change load.
+- The test shortcut's collection (`demo.ts`) has cards with and without
+  answers and papers, ready for when the card shows them.
+
+**Checked** (all offline, no Supabase keys in this session):
+`node scripts/e2e/card-prompts.cjs` (29 checks), `devices.cjs` (1832 pass),
+`result-buttons`, `nav-arrows`, `demo-shortcut`, `shared-card`,
+`collection-type-info`, `card-1to1`, `screens16` (all 16 types; the contact
+sheets `docs/screen16-*.png` were rebuilt from it), `my-card` (with
+`node_modules/jsqr/dist/jsQR.js`: the QR of a card with three answers and a
+paper still decodes). The scripts that filled in the chips now call
+`fillPrompts` from `scripts/e2e/prompts.cjs`.
+
+**Not checked**: the server: `save_card` / `get_card` / `get_collection` with
+the new fields were not run. `capture-card-flow` and `collection-search` were
+edited for the new fields but need the server, so they were not run either
+(nor `scan-collect` and `edit-rescan`, which were not touched). And a real
+phone: the keyboard opening after a question is picked.
+
+**Figma**: the frame "3-card setting" (`124:270`) is a screenshot of the page
+before this change; the owner has not been given a new one to paste yet.

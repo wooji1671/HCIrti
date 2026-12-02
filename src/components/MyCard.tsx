@@ -7,10 +7,12 @@ import { TYPES, isTypeCode } from "@/content/types";
 
 /**
  * The shareable card (Figma Flow → 명함 → "명함 이미지", 369×431): name and
- * affiliation on top;
- * the character with its type code, type name, collaboration style and
- * personality; the greeting beside a "Tag me" QR code; and the contact line in
- * the footer band. Tinted with the type's colours like screens 15 and 16. The
+ * affiliation on top; the character with its type code and type name; the
+ * greeting beside a "Tag me" QR code; and the contact line in the footer band.
+ * The card's "2 truths and a lie" answers and paper title (`card.prompts`,
+ * `card.paper`) are not drawn yet: the owner has not designed where they go.
+ * The space under the type name held the personality and collaboration chips
+ * they replaced. Tinted with the type's colours like screens 15 and 16. The
  * same component is shown to the owner, to whoever scans the QR, and is what
  * "save image" exports, so it uses plain CSS only (no masks or transforms).
  */
@@ -53,10 +55,6 @@ export function MyCard({ card, link, qr = true, ref }: { card: PublicCard; link:
           {type.code}
         </span>
         <span className="font-silk text-bubble-text text-[12px] leading-[1.3] font-bold tracking-[-0.1px] uppercase">{type.name}</span>
-        <div className="mt-[8px] flex flex-col items-start gap-[6px]">
-          {card.collaboration && <Tag color={soft}>{card.collaboration}</Tag>}
-          {card.personality && <Tag color={soft}>{card.personality}</Tag>}
-        </div>
       </div>
 
       {qr ? (
@@ -101,14 +99,6 @@ export function MyCard({ card, link, qr = true, ref }: { card: PublicCard; link:
         )}
       </div>
     </div>
-  );
-}
-
-function Tag({ color, children }: { color: string; children: React.ReactNode }) {
-  return (
-    <span className="pixel-chip font-jersey25 text-ink-soft inline-block max-w-full text-[16px] leading-[1.15] tracking-[-0.2px]" style={{ background: color, padding: "5px 9px" }}>
-      {children}
-    </span>
   );
 }
 

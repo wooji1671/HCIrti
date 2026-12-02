@@ -4,6 +4,7 @@
 //  - /card/mine: the hint is 20px and sits between the card and the buttons
 // Offline (test shortcut). Usage: node scripts/e2e/result-buttons.cjs
 const { chromium } = require('playwright');
+const { fillPrompts } = require('./prompts.cjs');
 const base = process.env.BASE || 'http://localhost:3100';
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
 (async () => {
@@ -21,8 +22,7 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   const explain0 = await top(/result explanation/i), title0 = Math.round((await page.getByText('Find Your Complementary HCIrti !').boundingBox()).y + (await page.evaluate(() => scrollY)));
 
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
-  await page.getByRole('button', { name: 'Dreamy', exact: true }).click();
-  await page.getByRole('button', { name: 'Quietly attentive', exact: true }).click();
+  await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click(); await page.waitForURL('**/card/mine', { timeout: 15000 }); await page.waitForTimeout(1500);
   const hint = page.getByText('Long-press your card to save it');
   const hb = await hint.boundingBox(); const cardBottom = 86 + 431; const firstBtn = await page.getByRole('button', { name: /scan a friend/i }).boundingBox();

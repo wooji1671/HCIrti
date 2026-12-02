@@ -8,9 +8,9 @@
 const { chromium, devices } = require('playwright');
 const base = process.env.BASE || 'http://localhost:3100';
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
-const enc = (c) => Buffer.from(JSON.stringify([c.name, c.contact, c.about, c.personality, c.collaboration, c.type, c.affiliation])).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const NEW = enc({ name: 'Noor Haddad', affiliation: 'UCL Interaction Centre', contact: 'noor@example.org', about: 'Hello!', personality: 'Bold', collaboration: 'Warm but frank', type: 'TQIX' });
-const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines@example.org', about: 'Hi!', personality: 'Calm', collaboration: 'Big-picture minded', type: 'PQVX' });
+const enc = (c) => Buffer.from(JSON.stringify([c.name, c.contact, c.about, '', '', c.type, c.affiliation, [], ''])).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const NEW = enc({ name: 'Noor Haddad', affiliation: 'UCL Interaction Centre', contact: 'noor@example.org', about: 'Hello!', type: 'TQIX' });
+const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines@example.org', about: 'Hi!', type: 'PQVX' });
 (async () => {
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ ...devices['iPhone 14'] })).newPage();
@@ -44,12 +44,12 @@ const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines
   check('opened again later: no "saved" line', t.includes('noor haddad') && !t.includes('saved to my collection'));
 
   // what the in-app scanner does: collect, then open with ?from=scan
-  await page.evaluate((hash) => { const k = 'hcirti.game.v4'; const st = JSON.parse(localStorage.getItem(k)); st.state.collected.unshift({ key: 'hash:' + hash, ref: { kind: 'hash', hash }, at: Date.now(), card: { name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines@example.org', about: 'Hi!', personality: 'Calm', collaboration: 'Big-picture minded', type: 'PQVX' } }); localStorage.setItem(k, JSON.stringify(st)); }, NEW2);
+  await page.evaluate((hash) => { const k = 'hcirti.game.v4'; const st = JSON.parse(localStorage.getItem(k)); st.state.collected.unshift({ key: 'hash:' + hash, ref: { kind: 'hash', hash }, at: Date.now(), card: { name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines@example.org', about: 'Hi!', type: 'PQVX' } }); localStorage.setItem(k, JSON.stringify(st)); }, NEW2);
   await open('/c?from=scan#' + NEW2); t = await text();
   check('after the scanner: "saved to my collection"', t.includes('ines costa') && t.includes('saved to my collection'));
 
   // my own card
-  await page.evaluate(([origin, hash]) => { const k = 'hcirti.game.v4'; const st = JSON.parse(localStorage.getItem(k)); st.state.cardLink = origin + '/c#' + hash; localStorage.setItem(k, JSON.stringify(st)); }, [base, enc({ name: 'Tester', affiliation: '', contact: '', about: 'me', personality: 'Calm', collaboration: 'Warm but frank', type: 'TSVX' })]);
+  await page.evaluate(([origin, hash]) => { const k = 'hcirti.game.v4'; const st = JSON.parse(localStorage.getItem(k)); st.state.cardLink = origin + '/c#' + hash; localStorage.setItem(k, JSON.stringify(st)); }, [base, enc({ name: 'Tester', affiliation: '', contact: '', about: 'me', type: 'TSVX' })]);
   const mine = await page.evaluate(() => new URL(JSON.parse(localStorage.getItem('hcirti.game.v4')).state.cardLink).hash);
   await open('/c' + mine); t = await text();
   check('my own card: "this is your card", not saved', t.includes('this is your card') && !t.includes('saved to my collection') && !(await stored()).includes('Tester'));

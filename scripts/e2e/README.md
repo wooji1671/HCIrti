@@ -10,6 +10,7 @@ node scripts/e2e/playthrough.cjs      # plays 0 → 12-2 → loading → /result
 node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each type's answers, screenshots /result and /card for all 16
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
+node scripts/e2e/card-prompts.cjs [dir]  # /card: 2 truths and a lie (three slots, the list of 12 questions, all or nothing), paper title, what the card publishes; offline
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → long-press PNG
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
@@ -46,6 +47,9 @@ Chromium only, so a real iPhone is still worth a look.
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
 Supabase project (see `.env.local`); delete those rows from `accounts` before
 the real event so the stats start at zero.
+
+`prompts.cjs` is not a check: it holds `fillPrompts(page)`, which the scripts
+above use to fill in "2 truths and a lie" and the paper title on `/card`.
 
 The answer table in `screens16.cjs` mirrors `src/content/story.ts`: each
 question id → choice id → poles. Keep it in sync if choices change.

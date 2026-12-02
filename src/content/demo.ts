@@ -27,16 +27,76 @@ export function answersFor(code: TypeCode): Record<string, string> {
   return answers;
 }
 
-/** Made-up people for the test collection (expressions from the card lists). */
+/** Made-up people for the test collection: some with "2 truths and a lie" (in the question list's order), some with a paper. */
 const DEMO_CARDS: readonly PublicCard[] = [
-  { name: "Minji Park", affiliation: "KAIST DxD Lab", contact: "minji@example.org", about: "Let's talk about tangible interfaces!", personality: "Curious", collaboration: "Quick to riff on an idea", type: "TSVX" },
-  { name: "Daniel Ortiz", affiliation: "Carnegie Mellon HCII", contact: "daniel@example.org", about: "Speculative design, coffee, repeat.", personality: "Dreamy", collaboration: "Delighted by wild ideas", type: "PQIN" },
-  { name: "Sora Lee", affiliation: "Seoul National University", contact: "sora@example.org", about: "Ask me about design fiction.", personality: "Thoughtful", collaboration: "Quick to question assumptions", type: "PQIN" },
-  { name: "Hannah Weber", affiliation: "TU Berlin", contact: "hannah@example.org", about: "I build odd tools for odd jobs.", personality: "Playful", collaboration: "Good at connecting unlikely dots", type: "TSIX" },
-  { name: "Yuki Tanaka", affiliation: "University of Tokyo", contact: "yuki@example.org", about: "Fieldwork is my happy place.", personality: "Warm", collaboration: "Good at making room for others", type: "PSIX" },
-  { name: "Amara Okafor", affiliation: "University of Washington", contact: "amara@example.org", about: "Usability tests all day.", personality: "Steady", collaboration: "Happily lost in the details", type: "PSVN" },
-  { name: "Lucas Martin", affiliation: "Inria Paris-Saclay", contact: "lucas@example.org", about: "Theory first, then experiments.", personality: "Calm", collaboration: "Slow to settle on an answer", type: "TQVN" },
-  { name: "Priya Nair", affiliation: "Georgia Tech", contact: "priya@example.org", about: "Here for the interview stories.", personality: "Cheerful", collaboration: "First to cheer others on", type: "PSIN" },
+  {
+    name: "Minji Park",
+    affiliation: "KAIST DxD Lab",
+    contact: "minji@example.org",
+    about: "Let's talk about tangible interfaces!",
+    prompts: [
+      { q: "place", a: "A fish market at 5 a.m.", lie: false },
+      { q: "material", a: "Tofu. It did not survive the demo.", lie: true },
+      { q: "food", a: "Tteokbokki, extra spicy", lie: false },
+    ],
+    paper: "Squishy Bits: Tangible Controls Cast from Kitchen Silicone",
+    type: "TSVX",
+  },
+  {
+    name: "Daniel Ortiz",
+    affiliation: "Carnegie Mellon HCII",
+    contact: "daniel@example.org",
+    about: "Speculative design, coffee, repeat.",
+    prompts: [
+      { q: "longest", a: "A diary study that ran for 14 months", lie: false },
+      { q: "big-n", a: "N = 3. They were all my labmates.", lie: false },
+      { q: "after-chi", a: "Slept for 16 hours straight", lie: true },
+    ],
+    paper: "",
+    type: "PQIN",
+  },
+  { name: "Sora Lee", affiliation: "Seoul National University", contact: "sora@example.org", about: "Ask me about design fiction.", prompts: [], paper: "Tomorrow's Manual: Design Fiction as a Way into Unfamiliar Technology", type: "PQIN" },
+  {
+    name: "Hannah Weber",
+    affiliation: "TU Berlin",
+    contact: "hannah@example.org",
+    about: "I build odd tools for odd jobs.",
+    prompts: [
+      { q: "recruit", a: "Left-handed accordion players", lie: true },
+      { q: "material", a: "Bicycle inner tubes", lie: false },
+      { q: "method", a: "Wizard of Oz, every single time", lie: false },
+    ],
+    paper: "",
+    type: "TSIX",
+  },
+  { name: "Yuki Tanaka", affiliation: "University of Tokyo", contact: "yuki@example.org", about: "Fieldwork is my happy place.", prompts: [], paper: "", type: "PSIX" },
+  {
+    name: "Amara Okafor",
+    affiliation: "University of Washington",
+    contact: "amara@example.org",
+    about: "Usability tests all day.",
+    prompts: [
+      { q: "big-n", a: "N = 12,480 (thank you, app store)", lie: false },
+      { q: "place", a: "The back of a moving bus", lie: true },
+      { q: "food", a: "Jollof rice, no debate", lie: false },
+    ],
+    paper: "Five Users Are Not Enough for This: Remote Usability Testing at Scale",
+    type: "PSVN",
+  },
+  { name: "Lucas Martin", affiliation: "Inria Paris-Saclay", contact: "lucas@example.org", about: "Theory first, then experiments.", prompts: [], paper: "", type: "TQVN" },
+  {
+    name: "Priya Nair",
+    affiliation: "Georgia Tech",
+    contact: "priya@example.org",
+    about: "Here for the interview stories.",
+    prompts: [
+      { q: "longest", a: "Two years with one family, on and off", lie: false },
+      { q: "recruit", a: "Night-shift nurses, in flu season", lie: false },
+      { q: "food", a: "Instant noodles at 2 a.m.", lie: true },
+    ],
+    paper: "",
+    type: "PSIN",
+  },
 ];
 
 /** The test collection, newest first. Each card is self-contained (`/c#…`), so it opens without the server. */

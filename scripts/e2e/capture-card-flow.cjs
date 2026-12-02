@@ -2,6 +2,7 @@
 // 18 scanner, 19 scanned card, 20 collection, 21 shared card. 402px wide at 2x.
 // Usage: set -a; . ./.env.local; set +a; node scripts/e2e/capture-card-flow.cjs
 const { chromium } = require('playwright');
+const { fillPrompts } = require('./prompts.cjs');
 const { execFileSync } = require('child_process');
 const base = 'http://localhost:3100', OUT = 'scripts/e2e/out/flow';
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL, KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -10,15 +11,15 @@ const stamp = Date.now().toString(36);
 const VIEW = { viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const TSVX = {'q-tablets':'tv','q-coauthor':'v','q-reading-group':'x','q-next-topic':'t','q-ai':'s','q-call':'sv','q-dinner':'xv','q-poster':'ts','q-bad-paper':'s','q-dinner-table':'tx','q-good-paper':'x'};
 const FRIENDS = [
-  ['Daniel Ortiz', 'Carnegie Mellon HCII', 'PQIN', 'Delighted by wild ideas', 'Contemplative', 'Speculative design and telescopes. Say hi!', 'daniel@cmu.edu'],
-  ['Hannah Weber', 'TU Berlin', 'TSIX', 'Big-picture minded', 'Calm', 'I make odd tools for odd problems.', 'hannah@tu-berlin.de'],
-  ['Yuki Tanaka', 'University of Tokyo', 'PSVN', 'Quick to notice the little things', 'Steady', 'Usability nerd. Ask me about ramen!', 'yuki@u-tokyo.ac.jp'],
+  ['Daniel Ortiz', 'Carnegie Mellon HCII', 'PQIN', 'Speculative design and telescopes. Say hi!', 'daniel@cmu.edu'],
+  ['Hannah Weber', 'TU Berlin', 'TSIX', 'I make odd tools for odd problems.', 'hannah@tu-berlin.de'],
+  ['Yuki Tanaka', 'University of Tokyo', 'PSVN', 'Usability nerd. Ask me about ramen!', 'yuki@u-tokyo.ac.jp'],
 ];
 (async () => {
   const slugs = {};
-  for (const [name, affiliation, type, collaboration, personality, about, contact] of FRIENDS) {
+  for (const [name, affiliation, type, about, contact] of FRIENDS) {
     const acc = rpc('login', { p_name: `${name} ${stamp}`, p_password: 'flow-12345' })[0];
-    slugs[name] = rpc('save_card', { p_token: acc.token, p_card: { name, affiliation, contact, about, personality, collaboration, type } });
+    slugs[name] = rpc('save_card', { p_token: acc.token, p_card: { name, affiliation, contact, about, prompts: [], paper: '', type } });
   }
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await browser.newContext({ ...VIEW, permissions: ['camera'] });
@@ -27,14 +28,13 @@ const FRIENDS = [
   await page.locator('input[aria-label="Your name"]').pressSequentially('Eunchae Lee');
   await page.locator('input[aria-label="Your password"]').pressSequentially('flow-' + stamp);
   await page.click('button[type=submit]'); await page.waitForURL('**/play'); await page.waitForTimeout(1200);
-  await page.evaluate((a) => { const k='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(k)); s.state.answers=a; s.state.currentSceneId='14-loading'; s.state.card={name:'',affiliation:'',contact:'',about:'',personality:[],collaboration:[]}; s.state.cardLink=null; s.state.collected=[]; localStorage.setItem(k, JSON.stringify(s)); }, TSVX);
+  await page.evaluate((a) => { const k='hcirti.game.v4'; const s=JSON.parse(localStorage.getItem(k)); s.state.answers=a; s.state.currentSceneId='14-loading'; s.state.card={name:'',affiliation:'',contact:'',about:'',prompts:[],paper:''}; s.state.cardLink=null; s.state.collected=[]; localStorage.setItem(k, JSON.stringify(s)); }, TSVX);
   await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
   await page.getByLabel('affiliation').fill('KAIST DxD Lab');
   await page.getByLabel('contact').fill('leeeunchae@kaist.ac.kr');
   await page.getByLabel('a little about me').fill("Hi I'm Eunchae from DxD lab, nice to meet you!!");
-  for (const w of ['Dreamy', 'Quietly attentive']) await page.getByRole('button', { name: w, exact: true }).click();
-  await page.evaluate(() => document.querySelectorAll('.chip-strip').forEach((e) => (e.scrollLeft = 0)));
+  await fillPrompts(page);
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/16-card setting.png`, fullPage: true });
   await page.locator('button:not(.pixel-chip)', { hasText: /create my card/i }).click(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(1500);
