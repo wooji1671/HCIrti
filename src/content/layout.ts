@@ -270,6 +270,26 @@ export const RESULT = {
 /** Axis cell colours, in AXES order (T/P, S/Q, V/I, X/N). */
 export const AXIS_COLORS = ["#fd995f", "#e85ffd", "#68ed7e", "#8f5ffd"] as const;
 export const AXIS_EMPTY = "#d9d9d9";
+/** The same four as text on white (the result explanation's titles and vote counts): the cell colours, deep enough to read. */
+export const AXIS_TEXT = ["#f58437", "#d94af2", "#2fb551", "#8f5ffd"] as const;
+
+/**
+ * /result/explain (402 wide; it scrolls): under the header a strip of four
+ * cards, one per axis, swiped sideways, then the questions of the axis shown.
+ * One column for everything: the card and the outline of a picked choice are
+ * `side` from the frame's edges, and what is written in them (the card's
+ * description and picture, the choices) another `inset` in. Laid out in code
+ * from the owner's sketch; there is no frame.
+ */
+export const EXPLAIN = {
+  top: 86,
+  side: 25,
+  inset: 15,
+  /** The row of a card that holds the description and the picture: as tall as the tallest picture, so the four cards are one height. */
+  art: { w: 86, h: 84 },
+  /** Between two questions, and from the card to the first. */
+  gap: 26,
+} as const;
 
 /**
  * Frame "3-card setting" (402 wide; it scrolls): the result header, a bigger

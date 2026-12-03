@@ -88,6 +88,7 @@ src/
   store/game.ts        zustand store (persisted)
 supabase/migrations/   SQL schema (init + accounts)
 public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
+public/explain/        the four pictures of the result explanation, from Figma (scripts/assets/build-explain.py)
 public/data/chi-submissions.json   titles, kinds and authors of one CHI programme, searched for "my CHI’27 submission"
                        on /card (scripts/data/build-submissions.mjs; see "Programme data" below)
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md

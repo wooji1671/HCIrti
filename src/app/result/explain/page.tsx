@@ -1,23 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BackArrow, PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
-import { AXES, type Pole } from "@/content/axes";
-import { AXIS_COLORS, MYCARD } from "@/content/layout";
+import { AXES, type AxisDef } from "@/content/axes";
+import { EXPLAINERS } from "@/content/explain";
+import { AXIS_COLORS, AXIS_EMPTY, AXIS_TEXT, EXPLAIN, MYCARD } from "@/content/layout";
 import { fill, type ChoiceScreen } from "@/content/story";
 import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
-import { QUESTIONS, computeResult, isComplete, scoreAxes, tally, weightOf } from "@/lib/scoring";
+import { type AxisScore, computeResult, isComplete, poleOn, questionsOn, scoreAxes, tally, weightOf } from "@/lib/scoring";
 import { useGame, useHydrated } from "@/store/game";
-
-/** Which axis a pole belongs to, and its label ("Tech", "Question", ...). */
-function poleInfo(pole: Pole): { axis: number; label: string } {
-  const axis = AXES.findIndex((a) => a.left.pole === pole || a.right.pole === pole);
-  const def = AXES[axis];
-  return { axis, label: def.left.pole === pole ? def.left.label : def.right.label };
-}
 
 /** The question as the player saw it: the narration, else the first speech bubble, on one line. */
 function promptOf(q: ChoiceScreen, name: string): string {
@@ -27,15 +21,20 @@ function promptOf(q: ChoiceScreen, name: string): string {
     .trim();
 }
 
-/**
- * "Result Explanation", opened from screen 15: the votes per axis (with an
- * "i" button that explains the four axes), then every question in story order,
- * which poles each choice votes for, and which one the player picked. Not in
- * the Figma storyline; kept plain, in the type's colours like 15 and 16.
- */
-/** Choice boxes: the type's soft colour lightened with white (the plain soft colour was heavy to read on). */
-const CHOICE_TINT = 55;
+const GREY = "#8e8e8e";
+/** A drag of the mouse this long (frame pixels) turns to the next card; a shorter one falls back. */
+const DRAG_TURN = 40;
 
+/**
+ * "Result Explanation", opened from screen 15: how the answers became the four
+ * letters, one axis at a time. On top a strip of four cards that is swiped
+ * sideways (what the axis is about, in the words and pictures of the Figma
+ * section "결과 설명", and the votes of its two poles); under it the questions
+ * that voted on the axis whose card is shown, each choice with the pole it
+ * votes for and the player's pick outlined. A question that votes on two axes
+ * is under both. In the type's colours like 15 and 16; the layout is the
+ * owner's sketch (`EXPLAIN` in content/layout.ts).
+ */
 export default function ResultExplainPage() {
   const router = useRouter();
   const g = useGame();
@@ -46,9 +45,16 @@ export default function ResultExplainPage() {
     return g.typeCode && isTypeCode(g.typeCode) ? TYPES[g.typeCode] : computeResult(g.answers).type;
   }, [complete, g.typeCode, g.answers]);
   const scores = useMemo(() => scoreAxes(tally(g.answers)), [g.answers]);
-  const [axesOpen, setAxesOpen] = useState(false);
-  // Next 16 keeps this page alive while hidden: close the popup when the page is left.
-  useEffect(() => () => setAxesOpen(false), []);
+  /** The axis whose card is in the middle of the strip. */
+  const [active, setActive] = useState(0);
+  const strip = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; left: number; from: number } | null>(null);
+
+  // Next 16 keeps this page alive while hidden, and a hidden strip may lose its place: it starts from the first card each time.
+  useEffect(() => {
+    strip.current?.scrollTo({ left: 0 });
+    return () => setActive(0);
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -57,289 +63,219 @@ export default function ResultExplainPage() {
   }, [hydrated, g.name, complete, router]);
 
   if (!hydrated || !type) return null;
-  const { deep, soft, pale } = type.accent;
+  const { deep, pale } = type.accent;
+  const axis = AXES[active];
+
+  /** Where the strip is scrolled to when card `i` is in the middle. */
+  const leftOf = (el: HTMLElement, i: number) => ((el.scrollWidth - el.clientWidth) * i) / (AXES.length - 1);
+  const show = (i: number) => {
+    const el = strip.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: leftOf(el, Math.max(0, Math.min(AXES.length - 1, i))), behavior: calm ? "auto" : "smooth" });
+  };
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const end = el.scrollWidth - el.clientWidth;
+    if (end > 0) setActive(Math.round((el.scrollLeft / end) * (AXES.length - 1)));
+  };
+
+  // The arrow keys turn the cards, from a dot that has the focus (by themselves they would nudge the strip, which then snaps back).
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    show(active + (e.key === "ArrowRight" ? 1 : -1));
+  };
+
+  // A finger swipes the strip as it scrolls anything. A mouse cannot, so it drags the strip:
+  // snapping is let go while it does, and comes back once the strip has come to rest on a card.
+  /** Frame pixels per screen pixel (the stage is scaled). */
+  const perPixel = (el: HTMLElement) => el.offsetWidth / el.getBoundingClientRect().width;
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    const el = e.currentTarget;
+    drag.current = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, from: active };
+    el.setPointerCapture(e.pointerId);
+    el.style.scrollSnapType = "none";
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    e.currentTarget.scrollLeft = d.left + (d.x - e.clientX) * perPixel(e.currentTarget);
+  };
+  const onPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const el = e.currentTarget;
+    const moved = (d.x - e.clientX) * perPixel(el);
+    const snapAgain = () => {
+      if (!drag.current) el.style.scrollSnapType = "";
+    };
+    el.addEventListener("scrollend", snapAgain, { once: true });
+    window.setTimeout(snapAgain, 700); // browsers without "scrollend", and a drag that ends where it began
+    show(d.from + (Math.abs(moved) > DRAG_TURN ? Math.sign(moved) : 0));
+  };
 
   return (
     <Stage fit="page" height="auto" background={pale}>
       <BackArrow label="Back to my result" onClick={() => router.push("/result")} />
-      <At
-        {...MYCARD.title}
-        className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase"
-      >
+      <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         result explanation
       </At>
-      <At
-        {...MYCARD.subtitle}
-        className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]"
-      >
-        How each of your answers counted
-      </At>
 
-      <div className="relative flex flex-col items-center gap-[16px] px-[16px] pt-[86px] pb-[40px]">
-        {/* the votes behind the four letters */}
-        <section
-          className="pixel-chip relative w-full bg-white px-[16px] py-[12px]"
-          aria-label="Votes per axis"
+      <div className="relative flex flex-col" style={{ paddingTop: EXPLAIN.top, paddingBottom: 40 }}>
+        <div
+          ref={strip}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="The four axes"
+          onScroll={onScroll}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          className="flex w-full cursor-grab snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
         >
-          <InfoButton color={deep} onClick={() => setAxesOpen(true)} />
-          <div
-            className="font-press mb-[6px] text-center text-[24px] leading-[1.5]"
-            style={{ color: deep }}
-          >
-            {type.code}
-          </div>
-          <ul className="flex flex-col gap-[4px]">
-            {scores.map((s, i) => (
-              <li
-                key={s.axis.id}
-                className="font-jersey25 text-ink-soft grid grid-cols-[1fr_auto_1fr] items-center gap-[10px] text-[18px] leading-[1.3]"
-              >
-                <Side
-                  label={s.axis.left.label}
-                  votes={s.left}
-                  won={s.pole === s.axis.left.pole}
-                  color={AXIS_COLORS[i]}
-                  align="right"
-                />
-                <span className="font-silk text-[10px] text-[#8e8e8e]">vs</span>
-                <Side
-                  label={s.axis.right.label}
-                  votes={s.right}
-                  won={s.pole === s.axis.right.pole}
-                  color={AXIS_COLORS[i]}
-                  align="left"
-                />
-              </li>
-            ))}
-          </ul>
-          <p className="font-vt323 mt-[8px] text-center text-[14px] leading-[1.2] text-[#8e8e8e]">
-            Questions marked ×2 count twice.
-          </p>
-        </section>
+          {scores.map((score, i) => (
+            <AxisCard key={score.axis.id} score={score} index={i} shown={i === active} onShow={show} />
+          ))}
+        </div>
 
-        {QUESTIONS.map((q, n) => (
-          <Question
-            key={q.questionId}
-            n={n + 1}
-            q={q}
-            name={g.name}
-            picked={g.answers[q.questionId]}
-            deep={deep}
-            soft={soft}
-          />
-        ))}
+        {/* keyed by the axis: the list of another card fades in rather than changing under the eye */}
+        <div
+          key={axis.id}
+          role="region"
+          aria-label={`Questions for ${EXPLAINERS[axis.id].title}`}
+          className="swap-in flex flex-col"
+          style={{ gap: EXPLAIN.gap, marginTop: EXPLAIN.gap, paddingInline: EXPLAIN.side }}
+        >
+          {questionsOn(axis).map(({ n, q }) => (
+            <Question key={q.questionId} n={n} q={q} axis={axis} name={g.name} picked={g.answers[q.questionId]} deep={deep} tag={AXIS_COLORS[active]} />
+          ))}
+        </div>
 
-        <div className="relative mt-[8px]" style={{ width: 270, height: 65 }}>
-          <PixelButton
-            x={0}
-            y={0}
-            color={deep}
-            label="back to my result"
-            onClick={() => router.push("/result")}
-          />
+        <div className="relative mx-auto mt-[36px]" style={{ width: 270, height: 65 }}>
+          <PixelButton x={0} y={0} color={deep} label="back to my result" onClick={() => router.push("/result")} />
         </div>
       </div>
-
-      {axesOpen && <AxesPopup deep={deep} pale={pale} onClose={() => setAxesOpen(false)} />}
     </Stage>
   );
 }
 
-/** Pixel "i" in the summary card's top-right corner; opens the axis explanations. */
-function InfoButton({ color, onClick }: { color: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label="What the axes mean"
-      onClick={onClick}
-      className="absolute top-[8px] right-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center active:translate-y-[1px]"
-    >
-      <span
-        className="pixel-chip font-press flex h-[28px] w-[28px] items-center justify-center pl-[2px] text-[14px] leading-none text-white"
-        style={{ background: color }}
-      >
-        i
-      </span>
-    </button>
-  );
-}
-
 /**
- * What each axis asks and what its two poles mean (`AXES`). Rendered into
- * <body> so it stays on screen wherever the page is scrolled; tap outside,
- * the ×, or press Escape to close.
+ * One axis's card, a whole frame wide in the strip so that the next one is out
+ * of sight until it is swiped in: the title, the votes of the two poles around
+ * a "vs" on the card's middle (the winner in ink, its count in the axis's
+ * colour), the description beside the picture, and the four dots. The picture
+ * stands on the description's last line, the same place in all four cards.
  */
-function AxesPopup({ deep, pale, onClose }: { deep: string; pale: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return createPortal(
+function AxisCard({ score, index, shown, onShow }: { score: AxisScore; index: number; shown: boolean; onShow: (i: number) => void }) {
+  const { axis } = score;
+  const { title, lines, picture } = EXPLAINERS[axis.id];
+  const color = AXIS_TEXT[index];
+  return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-[16px]"
-      onClick={onClose}
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${index + 1} of ${AXES.length}: ${title}`}
+      data-axis={axis.id}
+      className="w-full shrink-0 snap-center"
+      style={{ paddingInline: EXPLAIN.side }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="The four axes"
-        onClick={(e) => e.stopPropagation()}
-        className="pixel-chip pop-in relative flex max-h-full w-full max-w-[370px] flex-col overflow-y-auto overscroll-contain px-[14px] pt-[6px] pb-[14px]"
-        style={{ background: pale }}
-      >
-        <div className="mb-[4px] flex items-center justify-between">
-          <h2 className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
-            the four axes
-          </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="font-press -mr-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center text-[16px] leading-none"
-            style={{ color: deep }}
-          >
-            x
-          </button>
+      <article className="pixel-chip bg-white pt-[16px] pb-[8px]" style={{ paddingInline: EXPLAIN.inset }}>
+        <h2 className="font-jersey25 text-center text-[24px] leading-[1.2] tracking-[-0.2px]" style={{ color }}>
+          {title}
+        </h2>
+        <div className="font-jersey25 mt-[8px] grid grid-cols-[1fr_auto_1fr] items-center gap-[12px] text-[26px] leading-[1.2] tracking-[-0.2px]" data-votes>
+          <Side label={axis.left.label} votes={score.left} won={score.pole === axis.left.pole} color={color} align="right" />
+          <span className="font-silk text-[12px] leading-none" style={{ color: GREY }}>
+            vs
+          </span>
+          <Side label={axis.right.label} votes={score.right} won={score.pole === axis.right.pole} color={color} align="left" />
         </div>
-        <div className="flex flex-col gap-[8px]">
+        <div className="mt-[10px] flex items-end justify-between" style={{ height: EXPLAIN.art.h }}>
+          <p className="font-jersey25 text-[18px] leading-[1.45] tracking-[-0.2px]" style={{ color: GREY }} data-description>
+            {lines[0]}
+            <br />
+            {lines[1]}
+          </p>
+          <div className="flex shrink-0 items-end justify-end" style={{ width: EXPLAIN.art.w, height: EXPLAIN.art.h }}>
+            <Image src={picture.src} alt="" width={picture.w * 3} height={picture.h * 3} draggable={false} loading="eager" className="smooth block max-w-none" style={{ width: picture.w, height: picture.h }} />
+          </div>
+        </div>
+        <div className="mt-[6px] flex justify-center">
           {AXES.map((a, i) => (
-            <section key={a.id} className="pixel-chip bg-white px-[12px] pt-[8px] pb-[10px]">
-              <p className="font-jersey25 text-ink mb-[2px] text-[17px] leading-[1.2] tracking-[-0.2px]">
-                {a.question}
-              </p>
-              {[a.left, a.right].map((side) => (
-                <p
-                  key={side.pole}
-                  className="font-jersey25 text-ink-soft mt-[4px] text-[15px] leading-[1.25] tracking-[-0.1px]"
-                >
-                  <span
-                    className="font-silk text-ink mr-[6px] inline-block align-[1px] text-[10px] leading-none tracking-[-0.1px] uppercase"
-                    style={{ background: AXIS_COLORS[i], padding: "3px 5px" }}
-                  >
-                    {side.label}
-                  </span>
-                  {side.description}
-                </p>
-              ))}
-            </section>
+            <button
+              key={a.id}
+              type="button"
+              aria-label={EXPLAINERS[a.id].title}
+              aria-current={i === index ? "true" : undefined}
+              tabIndex={shown ? 0 : -1}
+              onClick={() => onShow(i)}
+              className="flex h-[28px] w-[25px] cursor-pointer items-center justify-center"
+            >
+              <span className="block h-[10px] w-[10px] rounded-full" style={{ background: i === index ? AXIS_COLORS[index] : AXIS_EMPTY }} />
+            </button>
           ))}
         </div>
-      </div>
-    </div>,
-    document.body,
+      </article>
+    </div>
   );
 }
 
-function Side({
-  label,
-  votes,
-  won,
-  color,
-  align,
-}: {
-  label: string;
-  votes: number;
-  won: boolean;
-  color: string;
-  align: "left" | "right";
-}) {
+function Side({ label, votes, won, color, align }: { label: string; votes: number; won: boolean; color: string; align: "left" | "right" }) {
   const count = (
-    <span
-      className="font-press inline-block w-[22px] text-center text-[14px]"
-      style={{ color: won ? color : "#b8b8b8" }}
-    >
+    <span className="font-press text-[20px] leading-none" style={{ color: won ? color : "#c4c4c4" }}>
       {votes}
     </span>
   );
   return (
-    <span
-      className={`flex items-center gap-[6px] ${align === "right" ? "justify-end" : "justify-start"}`}
-      style={{ opacity: won ? 1 : 0.55 }}
-    >
+    <span className={`flex items-center gap-[10px] ${align === "right" ? "justify-end" : "justify-start"}`} data-won={won || undefined}>
       {align === "left" && count}
-      <span className={won ? "text-ink" : ""}>{label}</span>
+      <span style={{ color: won ? "var(--color-ink)" : "#a9a9a9" }}>{label}</span>
       {align === "right" && count}
     </span>
   );
 }
 
-function Question({
-  n,
-  q,
-  name,
-  picked,
-  deep,
-  soft,
-}: {
-  n: number;
-  q: ChoiceScreen;
-  name: string;
-  picked: string | undefined;
-  deep: string;
-  soft: string;
-}) {
+/**
+ * A question of the axis shown, flat on the page: its number in the story, "×2"
+ * when it counts twice, what was asked, and the choices, each with the pole of
+ * this axis it votes for. The pick is the one in the outlined white box (the
+ * owner did not want it labelled); the others keep the box's place, so every
+ * choice starts on one line.
+ */
+function Question({ n, q, axis, name, picked, deep, tag }: { n: number; q: ChoiceScreen; axis: AxisDef; name: string; picked: string | undefined; deep: string; tag: string }) {
   const weight = weightOf(q.questionId);
   return (
-    <section
-      className="pixel-chip w-full bg-white px-[14px] pt-[12px] pb-[14px]"
-      data-question={q.questionId}
-    >
-      <div className="mb-[6px] flex items-center gap-[8px]">
-        <span
-          className="font-silk text-[14px] leading-none text-white"
-          style={{ background: deep, padding: "5px 8px" }}
-        >
+    <section data-question={q.questionId}>
+      <div className="flex items-center gap-[8px]">
+        <span className="font-silk text-[14px] leading-none text-white" style={{ background: deep, padding: "5px 8px" }}>
           Q{n}
         </span>
         {weight > 1 && (
-          <span className="font-silk text-[12px] leading-none" style={{ color: deep }}>
+          <span className="font-silk text-[12px] leading-none" style={{ color: deep }} title="Counts twice">
             ×{weight}
           </span>
         )}
       </div>
-      <p className="font-jersey25 text-ink mb-[10px] text-[18px] leading-[1.25] tracking-[-0.2px]">
-        {promptOf(q, name)}
-      </p>
-      <ul className="flex flex-col gap-[6px]">
+      <p className="font-jersey25 text-ink mt-[8px] text-[18px] leading-[1.25] tracking-[-0.2px]">{promptOf(q, name)}</p>
+      <ul className="mt-[8px] flex flex-col">
         {q.choices.map((c) => {
           const on = c.id === picked;
-          // Every choice keeps the same fill; the pick only gets a border in the type colour
-          // (an outer stepped shape in `deep` showing 3px around the inner one).
+          const pole = poleOn(axis, c);
+          // The outline is an outer stepped shape in the type's colour showing 3px around the inner one.
           return (
-            <li
-              key={c.id}
-              aria-current={on ? "true" : undefined}
-              className="pixel-chip p-[3px]"
-              style={{ background: on ? deep : "transparent" }}
-            >
-              <div
-                className="pixel-chip text-ink-soft flex flex-col gap-[6px] px-[12px] py-[8px]"
-                style={{ background: `color-mix(in srgb, ${soft} ${CHOICE_TINT}%, #fff)` }}
-              >
-                <span className="font-jersey25 text-[17px] leading-[1.2] tracking-[-0.2px]">
-                  {on && (
-                    <span className="font-silk mr-[6px] text-[12px]" style={{ color: deep }}>
-                      ✓ my pick
-                    </span>
-                  )}
-                  {c.text.replace(/\s*\n\s*/g, " ")}
-                </span>
-                <span className="flex flex-wrap gap-[6px]">
-                  {c.poles.map((p) => {
-                    const { axis, label } = poleInfo(p);
-                    return (
-                      <span
-                        key={p}
-                        className="font-silk text-ink text-[10px] leading-none tracking-[-0.1px] uppercase"
-                        style={{ background: AXIS_COLORS[axis], padding: "4px 6px" }}
-                      >
-                        {label}
-                      </span>
-                    );
-                  })}
-                </span>
+            <li key={c.id} aria-current={on ? "true" : undefined} className="pixel-chip p-[3px]" style={{ background: on ? deep : undefined }}>
+              <div className="pixel-chip flex flex-col items-start gap-[6px] py-[9px]" style={{ background: on ? "#fff" : undefined, paddingInline: EXPLAIN.inset - 3 }}>
+                <span className={`font-jersey25 text-[17px] leading-[1.2] tracking-[-0.2px] ${on ? "text-ink" : "text-ink-soft"}`}>{c.text.replace(/\s*\n\s*/g, " ")}</span>
+                {pole && (
+                  <span className="font-silk text-ink text-[10px] leading-none tracking-[-0.1px] uppercase" style={{ background: tag, padding: "4px 6px" }} data-pole={pole}>
+                    {pole === axis.left.pole ? axis.left.label : axis.right.label}
+                  </span>
+                )}
               </div>
             </li>
           );

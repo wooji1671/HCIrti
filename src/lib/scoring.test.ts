@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "@/content/axes";
 import { TYPE_CODES } from "@/content/types";
-import { QUESTIONS, answersForType, axisVoteTotal, complementOf, computeResult, isComplete, tally } from "./scoring";
+import { QUESTIONS, answersForType, axisVoteTotal, complementOf, computeResult, isComplete, poleOn, questionsOn, tally, weightOf } from "./scoring";
 
 describe("scoring", () => {
   it("has 11 questions", () => {
@@ -42,6 +42,26 @@ describe("scoring", () => {
       expect(r.axes.every((a) => a.winnerVotes === 5)).toBe(true);
     }
     expect(complementOf("TSVX")).toBe("PQIN");
+  });
+
+  it("lists the questions of an axis: those that vote on it, with their number in the story", () => {
+    expect(AXES.map((a) => questionsOn(a).map(({ n }) => n))).toEqual([
+      [1, 4, 8, 10],
+      [5, 6, 8, 9],
+      [1, 2, 6, 7],
+      [3, 7, 10, 11],
+    ]);
+    const listed = new Set<string>();
+    for (const axis of AXES) {
+      for (const { n, q } of questionsOn(axis)) {
+        expect(QUESTIONS[n - 1]).toBe(q);
+        listed.add(q.questionId);
+        // Whatever is picked in a question of an axis is a vote on it: the votes of the list add up to the axis's five.
+        for (const c of q.choices) expect([axis.left.pole, axis.right.pole], `${q.questionId} ${c.id}`).toContain(poleOn(axis, c));
+      }
+      expect(questionsOn(axis).reduce((sum, { q }) => sum + weightOf(q.questionId), 0), axis.id).toBe(5);
+    }
+    expect(listed.size).toBe(QUESTIONS.length);
   });
 
   it("matches the worked example from the Figma scoring section", () => {

@@ -26,7 +26,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
 | `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, one from "beyond conference" (§15) and "my CHI’27 submission", looked up in the CHI programme while it is typed (§16); they are on the back of the card (§9) |
-| `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
+| `/result/explain` | no frame (the owner's sketch; words and pictures from the section "결과 설명") | done: a card per axis, swiped sideways, and under it the questions of that axis with the player's picks (§17) |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
 Figma section 시나리오_게임플레이 with wide backgrounds that fill any phone
@@ -1247,3 +1247,117 @@ they were left alone and the new ones were sent in the chat instead.
 `capture-card-flow.cjs` makes them, with one more:
 `3-card-setting-submission-search.png`, which has no frame yet. If the owner
 wants them in the file: same way as §12, and look inside each frame first.
+
+## 17. Result explanation: a card per axis, swiped sideways (2026-12-03)
+
+The owner sent a sketch of `/result/explain` ("2-1"): on top a card that is
+swiped sideways with the explanation of one axis, under it only the questions
+of that axis. The sketch was "the feel of the layout" only; the alignment was
+to be made neater, the picked choice needs no "my pick" label, and the words
+and pictures come from the Flow page's section **"결과 설명"** (`226:185`).
+
+**What the page is now.** Under the header ("<<", "result explanation"; the
+line "How each of your answers counted" is gone, the sketch has none):
+
+- **A strip of four cards**, one per axis in the order of the type code. A
+  card has the axis's title in its colour, the votes of its two poles around a
+  "vs" ("Tech 1 vs 4 People": the winner in ink with its count in the axis's
+  colour, the other grey), the description in two lines beside the picture,
+  and four dots (the lit one in the axis's colour).
+- **Under it the questions that vote on the axis whose card is shown**, flat
+  on the page (no white cards): the number of the question in the story (so
+  Q1, Q4, Q8, Q10 under the first card), "×2" when it counts twice, what was
+  asked, and the choices, each with **its pole of this axis only**. The pick
+  is in a white box outlined in the type's colour; nothing is written on it.
+- "back to my result" at the end, as before.
+
+A question whose choices name two poles is under both of their axes (Q1 under
+"Where to Start" and "How to Argue"): four questions per card, whose votes add
+up to the card's five. The summary card with the type code, the "i" button and
+its popup of the four axes are gone: the cards say what the axes are. (The
+popup's texts, the poles' `description` in `content/axes.ts`, are shown
+nowhere now; they stay as the record of the Figma notes they came from.)
+
+**The words** are the section's text (`226:186`), one line per axis, "T/P:
+Where to start. from a new capability, or a human need.": the title up to the
+full stop, the rest broken at its comma (`EXPLAINERS` in
+`src/content/explain.ts`; `explain.test.ts` holds the section's four lines and
+compares). One letter differs: the section has "Where to start", the owner's
+sketch "Where to Start", like the section's other titles ("What to Aim for",
+"How to Argue", "Where to Contribute"); the page follows the sketch.
+
+**The pictures** are the section's four, crops of one sheet (image fill
+`a6c8d390…`, 2172×724): one character running from START to GOAL.
+`scripts/assets/build-explain.py <sheet.png>` cuts each as its Figma node
+crops it, down to what is drawn, and saves it at half the sheet's size as
+lossless WebP in `public/explain/` (three times the size the card draws it
+at). All four end on the sheet's ground line (the script stops if they do
+not), so in the cards the character stands in one place, at one size, on the
+last line of the description. Get the sheet with the Figma MCP
+`download_assets` on one of the pictures (→ rawImages).
+
+**How it turns.** The strip is a plain sideways scroller with CSS scroll
+snapping, each card a whole frame wide (so the next one is out of sight and no
+card is ever cut by the edge of a wide screen). A finger swipes it as it
+scrolls anything; the card in the middle decides the list (`onScroll`), which
+fades in (`.swap-in`, not under reduced motion). The dots are buttons; from a
+dot the left and right arrow keys turn the cards too. A mouse cannot swipe a
+scroller, so it drags the strip: snapping is let go while it does and comes
+back when the strip has come to rest (40 frame pixels turn the card, less
+falls back). Nothing is sized from the window; the mouse's travel is turned
+into frame pixels by the strip's own scaled width. The four cards are one
+height (`EXPLAIN.art`: the row is as tall as the tallest picture), so the list
+does not move when the card changes. Left and opened again the page starts
+from the first card (Next keeps it alive while hidden).
+
+**One column** (`EXPLAIN` in `content/layout.ts`; the check measures it): the
+card and the outline of a pick are 25 from the frame's edges, like the pills of
+the card settings; what is written in them is 15 further in, so the
+description starts where the choices do (x40) and the picture ends where their
+column does (x362); the title, "vs" and the dots are on the card's middle; a
+question starts at the card's edge.
+
+Decisions that were mine, tell the owner if they come up:
+
+- **Which picture goes with which axis.** START with "Where to Start" is the
+  sketch's. The others by what they show: the "?" and the target with "What to
+  Aim for. a solution, or a deeper question", the chart and the magnifier with
+  "How to Argue. through evidence, or interpretation", GOAL with "Where to
+  Contribute". That is also the order of the sheet and of the layer names
+  (image 148 … 151). On the canvas the two middle pictures stand the other way
+  round (chart second); if that was meant, swap the two `picture` lines in
+  `EXPLAINERS`.
+- **A choice shows only its pole of the axis on screen**, not its other one
+  (the sketch, made from the old page, still had both). The list is there to
+  show where the card's votes come from; the other pole is under its own card.
+- **The numbers are the story's** (Q1 … Q11), so a question has one number on
+  both cards it is under; a list therefore skips numbers.
+- **The titles and winning counts are a deeper shade of the axis colours**
+  (`AXIS_TEXT`): the cell colours are too light to read as text on white (the
+  green most of all). Tags and dots keep the cell colours.
+- **The description is grey in both lines**, as in the sketch; the half that
+  is the player's pole is not marked.
+- **The mouse drag and the arrow keys**: not asked for; the owner tests on a
+  PC, where a card that only a finger can turn would look broken.
+
+**Checked**: unit tests (85: the section's words, a picture per axis that
+fits its row, the questions per axis and that their votes are the axis's
+five), `result-explain.cjs` (194: each card's title, votes, description and
+picture; only its questions, numbered as in the story, one pick outlined, one
+tag per choice and no "my pick"; the column's measurements; swipes with real
+touch events, a short drag that falls back and a flick that turns; the dots;
+back and in again; on a desktop the mouse drag, Tab and the arrow keys),
+`devices.cjs --pages=explain,result` (288), `result-buttons`, `nav-arrows`,
+`back-button`, and with the mock server `capture-card-flow.cjs` (it now takes
+the three other cards too: `2-1-result-explanation-aim.png`, `…-argue.png`,
+`…-contribute.png`).
+
+**Not checked: a real phone.** The swipe is the browser's own scrolling and
+snapping, which Safari and Chrome on phones have had for years, but the check
+ran in headless Chromium only. Worth one look on an iPhone: swipe the card,
+watch the list change, tap a dot.
+
+**Figma: not refreshed.** The picture on frame `205:154` ("2-1 (result
+explanation)") is still the page of before; the owner did not ask for a new
+one and the screenshots went into the chat. The section "결과 설명" was only
+read.

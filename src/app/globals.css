@@ -192,8 +192,13 @@ html {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* The result explanation's questions, when another axis's card is swiped in. */
+.swap-in {
+  animation: fade-in 200ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pop-in, .fade-in-late, .rise-in { animation: none; }
+  .pop-in, .fade-in-late, .rise-in, .swap-in { animation: none; }
 }
 
 /* The two-sided card (<FlipCard>) ------------------------------------------- */

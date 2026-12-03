@@ -64,14 +64,23 @@ export function isComplete(answers: Answers): boolean {
   return QUESTIONS.every((q) => answers[q.questionId] !== undefined);
 }
 
+/** The pole of `axis` a choice votes for, if it votes on that axis. */
+export function poleOn(axis: AxisDef, choice: { poles: readonly Pole[] }): Pole | undefined {
+  return choice.poles.find((p) => p === axis.left.pole || p === axis.right.pole);
+}
+
+/**
+ * The questions that vote on an axis (those with a choice for one of its
+ * poles), in story order, each with its number in the story (1 … 11). A
+ * question whose choices name two poles is under both of their axes.
+ */
+export function questionsOn(axis: AxisDef): { n: number; q: ChoiceScreen }[] {
+  return QUESTIONS.map((q, i) => ({ n: i + 1, q })).filter(({ q }) => q.choices.some((c) => poleOn(axis, c)));
+}
+
 /** Total votes an axis can receive once every question is answered. */
 export function axisVoteTotal(axis: AxisDef): number {
-  let n = 0;
-  for (const q of QUESTIONS) {
-    const touches = q.choices.some((c) => c.poles.includes(axis.left.pole) || c.poles.includes(axis.right.pole));
-    if (touches) n += weightOf(q.questionId);
-  }
-  return n;
+  return questionsOn(axis).reduce((n, { q }) => n + weightOf(q.questionId), 0);
 }
 
 export function scoreAxes(counts: PoleCounts): AxisScore[] {

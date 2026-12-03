@@ -115,9 +115,15 @@ desk.filter(ImageFilter.GaussianBlur(0.9)).save('${OUT}/camera.png')
   await freeze(page, 'cta-', 3200);
   await shot(page, '2-result');
 
-  // 2-1 result explanation
+  // 2-1 result explanation: the first axis's card with its questions, then the other three (their dots)
   await page.getByRole('button', { name: /result explanation/i }).click(); await page.waitForURL('**/result/explain'); await page.waitForTimeout(1000);
   await shot(page, '2-1-result-explanation');
+  let shown = 'approach';
+  for (const [axis, title, name] of [['outcome', 'What to Aim for', 'aim'], ['argument', 'How to Argue', 'argue'], ['community', 'Where to Contribute', 'contribute']]) {
+    await page.locator(`[data-axis="${shown}"]`).getByRole('button', { name: title, exact: true }).click(); await page.waitForTimeout(1000);
+    await shot(page, `2-1-result-explanation-${name}`);
+    shown = axis;
+  }
   await page.goBack(); await page.waitForURL('**/result'); await page.waitForTimeout(800);
 
   // 3 card setting: as it opens, the list of questions, and filled in
