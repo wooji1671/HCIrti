@@ -7,7 +7,7 @@ import { Scene } from "@/components/Scene";
 import { Stage } from "@/components/Stage";
 import { Caption, Counter, NextButton, Pills, SpeechBubble } from "@/components/pixel-ui";
 import { DIP, SPRITES, STAGE_EDGE } from "@/content/layout";
-import { FIRST_SCREEN_ID, TOTAL_QUESTIONS, fill, getScreen, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, type Screen } from "@/content/story";
+import { FIRST_SCREEN_ID, TOTAL_QUESTIONS, fill, follows, getScreen, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, spoken, type PlayScreen, type Screen } from "@/content/story";
 import { computeResult, isComplete } from "@/lib/scoring";
 import { hasEntered } from "@/lib/session";
 import { saveProgress, saveResult } from "@/lib/sync";
@@ -180,15 +180,19 @@ export default function PlayPage() {
     <Stage background={STAGE_EDGE} bleed>
       <Scene backdrop={screen.background} sprites={screen.sprites.map((name) => SPRITES[name])} cut={screen.enter === "fade"} />
       {screen.counter !== false && <Counter value={questionNumber(screen.id)} total={TOTAL_QUESTIONS} />}
+      <Told screen={screen} name={g.name} />
 
       {/* Entrances wait for the dip to clear, so bubbles pop once the scene is visible. */}
       <div style={{ display: "contents", "--enter-delay": `${screen.enter === "fade" ? FADE_MS : 0}ms` } as React.CSSProperties}>
-        {screen.bubbles?.map((b) => (
-          // Keyed by content: a bubble carried to the next screen stays put, a new line pops in
-          // (the thought bubble keeps its place through chapters 3–7 and pops for each new thought).
-          <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
-        ))}
-        {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
+        {/* A screen reader has the bubbles and the caption from <Told>, with who says what. */}
+        <div aria-hidden style={{ display: "contents" }}>
+          {screen.bubbles?.map((b) => (
+            // Keyed by content: a bubble carried to the next screen stays put, a new line pops in
+            // (the thought bubble keeps its place through chapters 3–7 and pops for each new thought).
+            <SpeechBubble key={`${b.preset}:${b.text}`} bubble={b} />
+          ))}
+          {screen.caption && <Caption style={screen.captionStyle}>{fill(screen.caption, g.name)}</Caption>}
+        </div>
 
         {screen.advance === "choice" && (
           <Pills
@@ -225,5 +229,46 @@ function FadeInOverlay() {
       className="pointer-events-none absolute z-30 transition-opacity ease-in-out"
       style={{ inset: -OUTSIDE, background: DIP.color, opacity: on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
     />
+  );
+}
+
+/**
+ * The screen as a screen reader tells it (`spoken` in content/story.ts): the
+ * place, the picture, who says what, the caption. The pictures and the
+ * bubbles say nothing to it, and nothing tells it that the screen changed.
+ *
+ * The paragraph lies unseen over the picture, down to the first button, so a
+ * finger exploring the screen finds the story where the picture is. A new
+ * screen is told once, in one of two ways:
+ *   - the button that was pressed is still there (NEXT>> twice in a row):
+ *     the focus stays on it and the text is announced (the live region);
+ *   - the focus was lost (the choice that was tapped is gone, the page was
+ *     just entered): the focus goes to the paragraph, which is then read.
+ * Never both, or the screen would be heard twice.
+ */
+function Told({ screen, name }: { screen: PlayScreen; name: string }) {
+  // Came here by playing on, or otherwise (the game taken up again, Back)? Then the place is told again.
+  const [seen, setSeen] = useState({ id: screen.id, fresh: true });
+  if (seen.id !== screen.id) setSeen({ id: screen.id, fresh: !follows(seen.id, screen.id) });
+  const text = spoken(screen.id, name, seen.id === screen.id ? seen.fresh : !follows(seen.id, screen.id));
+  const story = useRef<HTMLParagraphElement>(null);
+  const live = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!text || !story.current || !live.current) return;
+    const lost = !document.activeElement || document.activeElement === document.body;
+    live.current.textContent = lost ? "" : text;
+    if (lost) story.current.focus({ preventScroll: true });
+  }, [text]);
+
+  /** Down to the first thing that can be pressed: nothing of it lies over a button. */
+  const bottom = screen.advance === "choice" ? Math.min(...screen.pillYs) : screen.advance === "next" ? (screen.nextY ?? 802) - 12 : 874;
+  return (
+    <>
+      <p ref={story} tabIndex={-1} data-told className="told" style={{ height: bottom }}>
+        {text}
+      </p>
+      <div ref={live} aria-live="polite" data-told-live className="sr-only" />
+    </>
   );
 }

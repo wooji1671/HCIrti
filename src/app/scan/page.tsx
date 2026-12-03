@@ -171,6 +171,11 @@ export default function ScanPage() {
       <At {...MYCARD.subtitle} className="font-vt323 text-center text-[12px] leading-[1.5] tracking-[-0.1px] text-[#8e8e8e]">
         Their card goes into your collection
       </At>
+      {/* How to scan without seeing the camera picture. What the camera finds is said by the status line below (aria-live). */}
+      <p className="sr-only" data-exchange-how>
+        Ask your friend to open “my card” in their game. Hold this phone about 15 centimetres, 6 inches, above their screen and move it slowly: you hear “Found a card!” when the QR code is read, and their
+        card opens. If that is hard, ask them for a picture of their card and use “choose a photo”.
+      </p>
 
       {/* viewfinder: pixel frame in my colour, with corner marks */}
       <At x={V.x} y={V.y} w={V.size} h={V.size} style={{ background: deep, clipPath: "polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px)" }} />

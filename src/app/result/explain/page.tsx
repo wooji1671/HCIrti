@@ -205,7 +205,8 @@ function AxisCard({ score, index, shown, onShow }: { score: AxisScore; index: nu
             <Image src={picture.src} alt="" width={picture.w * 3} height={picture.h * 3} draggable={false} loading="eager" className="smooth block max-w-none" style={{ width: picture.w, height: picture.h }} />
           </div>
         </div>
-        <div className="mt-[6px] flex justify-center">
+        {/* The dots of the cards beside it are the same four: a screen reader gets them once. */}
+        <div className="mt-[6px] flex justify-center" aria-hidden={!shown}>
           {AXES.map((a, i) => (
             <button
               key={a.id}

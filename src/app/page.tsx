@@ -176,10 +176,15 @@ export default function StartPage() {
           </At>
         )}
 
+        {/* For a screen reader, which is not shown why START is pale. */}
+        <p id="start-how" className="sr-only">
+          Type a name and a password of at least {MIN_PASSWORD} characters, then press START. The same name and password continue your game later.
+        </p>
         {/* Not `disabled` when inactive: it still has to count taps for the test shortcut. */}
         <button
           type="submit"
           aria-disabled={!ready}
+          aria-describedby="start-how"
           onClick={ready || busy ? undefined : onInactiveTap}
           className={`font-silk absolute text-[32px] leading-none transition-opacity ${ready ? "cursor-pointer" : "cursor-default opacity-40"}`}
           style={{ left: START.start.x - 10, top: START.start.y - 5, padding: 10, color: START.start.color }}

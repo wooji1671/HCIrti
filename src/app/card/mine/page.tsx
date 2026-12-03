@@ -47,6 +47,11 @@ export default function MyCardPage() {
       <At {...M.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my HCIrti card
       </At>
+      {/* How cards change hands, said to a screen reader: the QR code and the camera picture tell the others. */}
+      <p className="sr-only" data-exchange-how>
+        To give someone your card, show them this screen: they scan the QR code on your card with “scan a friend&apos;s qr” in their game, or with their phone&apos;s camera. To get their card, use “scan a
+        friend&apos;s qr” below.
+      </p>
       {/* The card, and under it (M.hint, 20px) how to save it and that it turns over. */}
       <At x={M.card.x} y={M.card.y}>
         <FlipCard card={card} link={g.cardLink} savable />

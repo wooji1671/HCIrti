@@ -78,7 +78,12 @@ export function Counter({ value, total }: { value: number; total: number }) {
       className="font-silk flex items-center justify-center text-[18px] leading-[1.5] tracking-[-0.2px] whitespace-nowrap"
       style={{ color: COUNTER.color, background: COUNTER.background, padding: COUNTER.pad }}
     >
-      {value}/{total}
+      <span aria-hidden>
+        {value}/{total}
+      </span>
+      <span className="sr-only">
+        Question {value} of {total}
+      </span>
     </At>
   );
 }

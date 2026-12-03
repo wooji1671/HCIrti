@@ -69,7 +69,7 @@ export function MyCard({ card, link, qr = true, ref }: { card: PublicCard; link:
           <div className="absolute" style={{ left: 231, top: 254, width: 108, height: 108, background: deep, clipPath: stepped(4, 2) }} />
           <div className="absolute flex items-center justify-center" style={{ left: 234, top: 257, width: 102, height: 102, background: "#fff" }}>
             {link ? (
-              <QRCodeSVG value={link} size={94} level={link.length > 100 ? "L" : "M"} fgColor={QR_INK} bgColor="#ffffff" marginSize={0} title="Card link" style={{ shapeRendering: "crispEdges" }} />
+              <QRCodeSVG value={link} size={94} level={link.length > 100 ? "L" : "M"} fgColor={QR_INK} bgColor="#ffffff" marginSize={0} title="QR code of this card" style={{ shapeRendering: "crispEdges" }} />
             ) : (
               <span className="font-vt323 text-center text-[12px] leading-tight text-[#8e8e8e]">QR appears when the card is created</span>
             )}

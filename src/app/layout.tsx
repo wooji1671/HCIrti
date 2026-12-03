@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Jersey_20, Jersey_25, Pixelify_Sans, Press_Start_2P, Silkscreen, VT323 } from "next/font/google";
 import { Suspense } from "react";
 import { Music } from "@/components/Music";
+import { PageAnnouncer } from "@/components/PageAnnouncer";
 import { VIEWPORT_SCRIPT } from "@/lib/viewport";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full">
         {children}
+        <PageAnnouncer />
         {/* Background music for every page; it reads the current path, hence the boundary. */}
         <Suspense fallback={null}>
           <Music />

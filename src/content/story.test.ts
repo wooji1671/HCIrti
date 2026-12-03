@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "@/content/axes";
 import { BACKGROUNDS, BLEED, BUBBLES, FRAME, SPRITES } from "@/content/layout";
-import { FIRST_SCREEN_ID, LOADING_SCREEN_ID, SCENARIO, chapterStartId, lastChoiceId, nextScreenId, previousChoiceId, questionNumber, resumeScreenId } from "@/content/story";
+import { FIRST_SCREEN_ID, LOADING_SCREEN_ID, SCENARIO, TOTAL_QUESTIONS, chapterStartId, follows, lastChoiceId, nextScreenId, previousChoiceId, questionNumber, resumeScreenId, spoken } from "@/content/story";
 
 const play = SCENARIO.filter((s) => s.advance !== "loading");
 
@@ -127,5 +127,76 @@ describe("resuming a saved game", () => {
     const all = Object.fromEntries(SCENARIO.flatMap((s) => (s.advance === "choice" ? [[s.questionId, s.choices[0].id]] : [])));
     expect(resumeScreenId("nope", all)).toBe(LOADING_SCREEN_ID);
     expect(resumeScreenId("12-2", all)).toBe("12-2");
+  });
+});
+
+describe("the story as told to a screen reader", () => {
+  const told = play.filter((s) => s.advance !== "auto");
+  const text = (id: string, fresh = false) => spoken(id, "Jane", fresh);
+
+  it("every screen with something to press has something to say; one that passes by itself says nothing", () => {
+    for (const s of told) expect(text(s.id), s.id).not.toBe("");
+    for (const s of play.filter((x) => x.advance === "auto")) expect(text(s.id), s.id).toBe("");
+    expect(text(LOADING_SCREEN_ID)).toBe("");
+  });
+
+  it("says who speaks every bubble, and all of what the frame says, on one line", () => {
+    for (const s of told) {
+      const t = text(s.id);
+      expect(t, s.id).not.toMatch(/\n|\s{2}|\{name\}/);
+      for (const b of s.bubbles ?? []) {
+        expect(b.speaker.trim(), s.id).not.toBe("");
+        expect(t, s.id).toContain(`${b.speaker}: ${b.text.replace(/\s+/g, " ").trim()}`);
+      }
+      if (s.caption) expect(t, s.id).toContain(s.caption.replace("{name}", "Jane").replace(/\s+/g, " ").trim());
+    }
+  });
+
+  it("tells the place and the picture where they change, and not again on the next screen", () => {
+    expect(text("0")).toBe(
+      "A bright corridor, outside the glass wall of the HCI Lab. A researcher with wavy brown hair and a cream hoodie walks along, phone in hand. Jane, an HCI researcher, heads to the lab for another day of research.",
+    );
+    expect(text("1-2")).toBe("The lab member says: We got a project with a senior center. They received 10 tablets, but no one uses them. What should we do?");
+    // every background and every set of characters is described on the first screen that shows it
+    let shown = "";
+    for (const s of play) {
+      const now = `${s.background.image}|${s.sprites.join("+")}`;
+      if (now !== shown && s.id !== "8-1a") expect(s.picture, `${s.id}: a new picture`).toBeTruthy();
+      shown = now;
+    }
+    const places = new Set<string>();
+    for (const s of told) {
+      if (!places.has(s.background.image)) expect(s.place, `${s.id}: a new place`).toBeTruthy();
+      places.add(s.background.image);
+    }
+  });
+
+  it("tells what passed by itself with the next screen (the walk, the plane)", () => {
+    expect(text("2-2")).toMatch(/^Question 2 of 11\. You walk on down the corridor\. Two people come toward you/);
+    expect(text("9-1a")).toMatch(/^Question 8 of 11\. The plane flies on\. The poster session at CHI/);
+  });
+
+  it("says the question number once, when the counter changes", () => {
+    const numbered = told.filter((s) => /^Question \d+ of 11\./.test(text(s.id)));
+    expect(numbered.map((s) => text(s.id).match(/^Question (\d+)/)![1])).toEqual(Array.from({ length: TOTAL_QUESTIONS }, (_, i) => String(i + 1)));
+    expect(text("0")).not.toMatch(/Question/);
+    expect(text("8-1b")).not.toMatch(/Question/);
+  });
+
+  it("ends a question with how many answers there are", () => {
+    for (const s of told) {
+      if (s.advance === "choice") expect(text(s.id), s.id).toMatch(new RegExp(`Choose one of ${s.choices.length} answers\\.$`));
+      else expect(text(s.id), s.id).not.toMatch(/Choose one of/);
+    }
+  });
+
+  it("taken up in the middle (or after Back), it says where the player is", () => {
+    expect(text("4-2", true)).toBe(
+      "Question 4 of 11. Later, at your desk in the lab, by a wide window with trees outside. You rest your chin on your hand, thinking. You think: Technology keeps advancing. What direction should my next research take? Choose one of 2 answers.",
+    );
+    expect(text("2-2", true)).not.toMatch(/You walk on/);
+    expect(follows("1-3", "2-1")).toBe(true);
+    expect(follows("2-1", "2-2")).toBe(true);
+    expect(follows("2-4", "1-3")).toBe(false);
   });
 });

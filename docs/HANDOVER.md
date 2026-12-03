@@ -1578,3 +1578,75 @@ with a placeholder Supabase URL, like `capture-card-flow.cjs`),
 `devices.cjs --pages=start` (241), `start-input.cjs`. **Not checked**: the
 real server (the SQL has not been run on it from here; it was read against
 the tables of the earlier migrations) and a real phone.
+
+## 22. For screen readers: the story told, pages announced, how cards change hands (2026-12-03)
+
+The owner asked what could be done for blind players using a screen reader,
+without a new screen or mode. Everything here is unseen text and markup on
+the screens that exist; nothing looks different.
+
+**What a screen reader had before** (the accessibility tree of every screen
+was printed): the texts, the buttons and the fields were there, but a new
+play screen was not said (and after an answer the focus was nowhere), the
+pictures said nothing (places, who speaks, the three screens with no text),
+the music switch came last on every page, all pages had one title and going
+from one to another was silent.
+
+- **The story is told** (`spoken()` in `content/story.ts`): one paragraph a
+  play screen, in this order: "Question N of 11." when the counter changes,
+  what passed by itself just before (the walk, the plane), the place and the
+  picture where they change, every bubble with who says it, the caption,
+  "Choose one of N answers." on a question. The data is in `SCENARIO`:
+  `place` and `picture` on the screen where they change, `speaker` on every
+  bubble ("You think", "The lab member says" …). **The descriptions are
+  mine**: the owner asked me to write them (from the built screens); they are
+  the only copy in the game that is not from a Figma frame. A new or changed
+  frame needs its `picture` (and `place`); `story.test.ts` fails when a
+  background or a set of characters appears with none. Taken up in the middle,
+  or after Back (`follows()`), a screen says its place and picture again.
+- **How it is said** (`<Told>` in `app/play/page.tsx`): the paragraph is
+  `[data-told]`, unseen (`.told`: transparent text) and lying over the
+  picture down to the first button, so a finger exploring the screen finds
+  the story where the picture is, and never over a button. A new screen is
+  told once: if the button that was pressed is still there (NEXT>> twice in a
+  row with the focus on it) the focus stays and the text goes into a polite
+  live region; if the focus was lost (the tapped answer is gone, the page was
+  just entered, a tap that focuses nothing) the focus moves to the paragraph
+  and it is read. Never both. The bubbles and the caption on the picture are
+  `aria-hidden` (the paragraph has them, with the speakers); the counter
+  reads "Question 1 of 11".
+- **The music switch is first on every page** (`<Stage>` renders it before
+  its children; `z-20` keeps it on top). The music still starts on, the
+  owner's call.
+- **Pages have titles and are announced.** A `layout.tsx` beside each page
+  sets its title ("My result — HCIrti" …; `/c` keeps the game's question in
+  it, as its link is what gets passed on). Next's own announcer stays silent
+  here (it reads the title before it has changed), so `<PageAnnouncer>` in the
+  root layout puts the title in a live region whenever it changes; not on
+  `/play`, which moves the focus to its story instead.
+- **Small things**: START says what it waits for (`aria-describedby`); a card
+  that turns says so with what its back says (`backTold` in `FlipCard.tsx`,
+  from the card's data: the face's text is upper case only through CSS); the
+  explanation's four dots are given once, not once a card; the QR code is
+  "QR code of this card".
+- **How cards change hands** is said on my card and on the scanner
+  (`[data-exchange-how]`, unseen): show the screen to be scanned; hold the
+  phone about 15 cm over the friend's screen and move it slowly until "Found
+  a card!" (the status line was already `aria-live`); or "choose a photo".
+  **There is no link to send for a card**: I told the owner there was ("share
+  my card" on the result only opens my card) and corrected it. Sending a
+  card's link would be the easiest way for a blind player, but it needs a
+  button, which is the owner's to decide.
+
+**Checked**: unit tests (`story.test.ts`: every screen has its text, every
+picture its description), `scripts/e2e/screen-reader.cjs` (new, 27 checks:
+the tree, the focus, the live regions, the titles), and, as `<Stage>` changed,
+all of `devices.cjs` (1876), `card-flip.cjs`, `result-explain.cjs`,
+`music.cjs`, `start-input.cjs`, `nav-arrows.cjs`, `play-offline.cjs`.
+**Not checked: no screen reader runs here.** VoiceOver and TalkBack have to
+be tried on a phone. What to listen for: is a new screen read after NEXT>>
+(either way of telling it), does the focus arrive on the story after an
+answer, does a finger on the picture find the story, is a page's title said
+when it opens, does the title's announcement stay out of the story's way.
+Not done: headings on the pages (there is no `h1`), and nothing for low
+vision (the pale text's contrast, `maximum-scale=1`).

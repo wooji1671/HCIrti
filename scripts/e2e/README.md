@@ -26,6 +26,7 @@ node scripts/e2e/shared-card.cjs       # /c: opening a card saves it ("saved to 
 node scripts/e2e/screens.cjs [dir] [w] [h]  # start + every play screen, settled; 402×874 lines up 1:1 with Figma; try 393 698, 360 800, 1440 900
 node scripts/e2e/play-offline.cjs      # plays the whole game with real taps at 393×698, offline: order of screens, auto screens, result
 node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-character limits; offline
+node scripts/e2e/screen-reader.cjs     # what a screen reader is given: the story told screen by screen, the focus, the announcements, the page titles, the card's turn; offline (no screen reader runs: try VoiceOver / TalkBack on a phone)
 node scripts/e2e/start-taglines.cjs [dir]  # start screen: the three lines under the logo, 4.5 s each, with the server's numbers; plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; "Create Shareable Card" asking for attention (wiggle, glint, sparkles; none once the card exists or with reduced motion); the hint line under my card; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline

@@ -83,8 +83,9 @@ export function Stage({
         className={`stage-frame pixel select-none ${height === "auto" || bleed ? "" : "overflow-hidden"}`}
         style={{ height: height === "auto" ? undefined : height, background: bleed ? undefined : background }}
       >
-        {children}
+        {/* First in the page for a screen reader (it plays over the speech); `z-20` keeps it on top whatever comes after. */}
         <MuteButton compact={compactMute} />
+        {children}
       </div>
     </div>
   );

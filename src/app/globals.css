@@ -55,6 +55,25 @@ body {
   Vercel) covers the game on a phone: the owner does not want it. This hides it wherever it is injected;
   the switch that stops it from loading is in the Vercel project (Settings, Vercel Toolbar).
 */
+/* The play screen as told to a screen reader (<Told> in app/play/page.tsx): unseen text over the picture,
+   above the scene and the bubbles so a finger exploring the screen lands on it, and never over a button
+   (its height stops at the first one). Not `pointer-events: none`: a screen reader's hit-test may skip that. */
+.told {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  width: 402px;
+  margin: 0;
+  overflow: hidden;
+  color: transparent;
+  font-size: 12px;
+  line-height: 1.5;
+  outline: none;
+  cursor: default;
+  -webkit-touch-callout: none;
+}
+
 vercel-live-feedback {
   display: none !important;
 }

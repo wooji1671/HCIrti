@@ -58,6 +58,8 @@ export function FlipCard({
   const [turned, setTurned] = useState(false);
   const front = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
+  /** Says to a screen reader that the card turned. */
+  const told = useRef<HTMLDivElement>(null);
   /** The saved images for the card as it is now: the front alone (ready first, and all a card without a back has) and both sides in one. */
   const [images, setImages] = useState<{ for: string; front: string | null; both: string | null }>({ for: "", front: null, both: null });
   /** Where the title on the back leads (it is drawn as a link then, so the saved image is of that). */
@@ -95,6 +97,8 @@ export function FlipCard({
   const flip = () => {
     setTurned(true);
     setSide((s) => (s === "front" ? "back" : "front"));
+    // A screen reader is told that the card turned, and what its back says (the face it was reading is gone from under it).
+    if (told.current) told.current.textContent = side === "front" ? backTold(card) : "Front of the card.";
   };
   /** The saved image over a face. The one with both sides is twice as tall as the face: `part` is the end of it this face shows. */
   const image = (src: string | null, alt: string, part: "top" | "bottom") =>
@@ -119,6 +123,7 @@ export function FlipCard({
         )}
       </div>
 
+      <div ref={told} aria-live="polite" data-card-told className="sr-only" />
       {(backed || savable) && (
         <div
           data-card-hint
@@ -190,6 +195,15 @@ function useSubmissionLink(title: string): string | null {
  * (two three-line questions with 80-character answers and a 200-character
  * title still do).
  */
+/** The back in a few sentences, for a screen reader: each question with its answer, then the submission. */
+function backTold(card: PublicCard): string {
+  const stop = (text: string) => (/[.!?…]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+  const parts = ["Back of the card."];
+  for (const p of card.prompts) parts.push(stop(`${promptText(p.q) ?? ""} ${p.a}`));
+  if (card.paper) parts.push(stop(`Come to my session: ${card.paper}`));
+  return parts.join(" ").replace(/\s+/g, " ");
+}
+
 export function CardBack({ card, submission = null, covered = false, ref }: { card: PublicCard; submission?: string | null; covered?: boolean; ref?: React.Ref<HTMLDivElement> }) {
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
