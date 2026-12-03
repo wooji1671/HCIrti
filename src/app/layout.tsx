@@ -7,7 +7,8 @@ import "./globals.css";
 
 // Fonts used in the Figma frames.
 const silkscreen = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-silkscreen-src" });
-const pixelify = Pixelify_Sans({ weight: "700", subsets: ["latin"], variable: "--font-pixelify-src" });
+// 400: the line under the start screen's logo (the logo itself is an image).
+const pixelify = Pixelify_Sans({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-pixelify-src" });
 const jersey20 = Jersey_20({ weight: "400", subsets: ["latin"], variable: "--font-jersey20-src" });
 const jersey25 = Jersey_25({ weight: "400", subsets: ["latin"], variable: "--font-jersey25-src" });
 const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323-src" });

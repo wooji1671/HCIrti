@@ -22,7 +22,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 
 | Route     | Figma frames                         | Status |
 | --------- | ------------------------------------ | ------ |
-| `/`       | 시작화면 (account: name + password → START) | done   |
+| `/`       | 시작화면-1 … -3 (account: name + password → START; three lines under the logo, §21) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
 | `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, one from "beyond conference" (§15) and "my CHI’27 submission", looked up in the CHI programme while it is typed (§16); they are on the back of the card (§9), where a title from the programme is a link to the ACM Digital Library (§19) |
@@ -97,9 +97,11 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.
-  All seven migrations are applied on the owner's project, the last one,
+  Seven migrations are applied on the owner's project, the last one,
   `20261203000000_my_card.sql` (§14), by the owner on 2026-12-03 ("share my
-  card" then showed after a login). New schema goes in a new migration file;
+  card" then showed after a login). **The eighth,
+  `20261203000100_start_stats.sql` (§21), is not applied yet**: until the
+  owner runs it the start screen shows only its first line. New schema goes in a new migration file;
   the owner runs it by hand in the SQL editor — tell them exactly which file. `get_type_stats` feeds the result stats;
   `save_result` writes `accounts.type_code`.
 - **Vercel**: every branch gets a preview deploy, e.g.
@@ -1526,3 +1528,53 @@ title, the paper opens, come back, the card is still on its back.
 **Checked**: typecheck, lint, unit tests, `play-offline.cjs` (the whole game
 once, NEXT>> on the two screens). The card pages were not touched, so their
 scripts were not run (the owner asked to keep the checks to what changed).
+
+## 21. Start screen: three lines that take turns, two of them counted live (2026-12-03)
+
+The owner redrew the start screen in Figma: three frames, 시작화면-1
+(`146:34082`), -2 (`236:216`), -3 (`241:240`), alike but for a two-line text
+between the logo and the hero. Asked for: the text changes every 4.5 seconds
+with a little animation; the second is the number of players who got as far
+as their result, the third the number of cards in everybody's collections,
+both counted from the data as it is.
+
+- **The lines** are `taglines()` in `src/content/start.ts`, the frames' words:
+  "One field, many lenses. / Find yours and connect!", "N people at CHI’27 /
+  have discovered their type!", "N cards have been / exchanged at CHI’27!".
+  Pixelify Sans Regular 24 on 36 (the font now loads weight 400 too), `#a595ca`
+  with the number and its noun in `#8f5ffd`, centred in a box at y 219
+  (`START.tagline`). The logo moved up (y 91.5) and the hero down a little
+  (y 264) with the frames; the pills and START are where they were.
+- **The turn**: `<Taglines>` in `src/app/page.tsx`, one line every
+  `TAGLINE_MS` (4500). All the lines lie in the same box; the one that is up
+  has `data-state="in"`, the one it replaced `"out"` (`.tagline` in
+  `globals.css`): the old one fades out upwards in 280 ms, the new one fades
+  in from 8 px below in 520 ms, 160 ms later. Under `prefers-reduced-motion`
+  the line just changes. The animation's numbers are mine ("살짝").
+- **The numbers**: `get_start_stats()` (migration
+  `20261203000100_start_stats.sql`, `security definer`, no table opened to
+  anon) → `fetchStartStats()` in `sync.ts`. `players` = accounts with a
+  `type_code`, the same count as the result page's total; `cards` = rows of
+  `card_collections` whose card still exists, so a card kept by three people
+  counts three times ("the sum of what everybody saved"). Asked for when the
+  screen opens and again once a round (13.5 s, `STATS_REFRESH_MS`) while the
+  page is in front, so a count on screen is never older than one round;
+  no websocket, the screen is not looked at for long.
+- **Decisions that are mine** (the frames show "0 people" / "0 cards" as
+  placeholders): a line whose number is 0 or unknown is left out, so without
+  a server, before the migration is run, or before anybody has a result, the
+  first line stays alone and nothing turns; after an answer that failed the
+  server is not asked again until the page is opened again; "1 person … has",
+  "1 card has been"; thousands with a comma.
+- **The test accounts count too** (`Type XXXX`, `E2E …`, see
+  `scripts/e2e/README.md`): delete them before the event, as for the result's
+  statistics.
+
+**Checked**: typecheck, lint, unit tests (`start.test.ts`),
+`scripts/e2e/start-taglines.cjs` (new, 15 checks: the three lines 4.5 s apart
+in the frames' place and colours, the fade, the numbers and their refresh,
+reduced motion, no answer; it plays the server itself and needs the build
+with a placeholder Supabase URL, like `capture-card-flow.cjs`),
+`devices.cjs --pages=start` (241), `start-input.cjs`. **Not checked**: the
+real server (the SQL has not been run on it from here; it was read against
+the tables of the earlier migrations) and a real phone.

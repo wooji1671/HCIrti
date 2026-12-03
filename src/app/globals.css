@@ -201,6 +201,22 @@ html {
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* The start screen's line under the logo (content/start.ts): the line that was there leaves upwards
+   as the next one rises in from just below. The others wait below, unseen. */
+.tagline {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.tagline[data-state="in"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms ease-out 160ms, transform 520ms cubic-bezier(0.2, 0.9, 0.3, 1) 160ms;
+}
+.tagline[data-state="out"] {
+  transform: translateY(-8px);
+  transition: opacity 280ms ease-in, transform 280ms ease-in;
+}
+
 /* The result explanation's questions, when another axis's card is swiped in. */
 .swap-in {
   animation: fade-in 200ms ease-out both;
@@ -208,6 +224,8 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .pop-in, .fade-in-late, .rise-in, .swap-in { animation: none; }
+  /* The line still changes, without moving. */
+  .tagline, .tagline[data-state] { transform: none; transition: none; }
 }
 
 /* The two-sided card (<FlipCard>) ------------------------------------------- */

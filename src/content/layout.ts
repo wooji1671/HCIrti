@@ -190,8 +190,11 @@ export const STAGE_EDGE = "#ece6f5";
 /** Frame "시작화면": account screen on the flat #fef4ff page. */
 export const START = {
   background: "#fef4ff",
-  logo: { x: 27, y: 166.5, w: 355, h: 91 },
-  hero: { x: 39, y: 251, w: 321, h: 351 },
+  /** Frames 시작화면-1 … -3 (2026-12-03): the logo 75px higher than before, a line under it, the hero 13px lower. */
+  logo: { x: 27, y: 91.5, w: 355, h: 91 },
+  /** The line that changes (content/start.ts): Pixelify Sans 24 / 36, centred; its number in `strong`. */
+  tagline: { x: 0, y: 219, w: 402, h: 72, color: "#a595ca", strong: "#8f5ffd" },
+  hero: { x: 39, y: 264, w: 321, h: 351 },
   namePill: { x: 95, y: 590, w: 212, h: 49 },
   passwordPill: { x: 95, y: 662, w: 212, h: 49 },
   /** Silkscreen 32px #5d359d */

@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
 import { DEMO_NAME, DEMO_TAPS, DEMO_TAP_GAP_MS, DEMO_TYPE, answersFor, demoCollection } from "@/content/demo";
 import { START } from "@/content/layout";
+import { STATS_REFRESH_MS, TAGLINE_MS, taglines, type StartStats } from "@/content/start";
 import { lastChoiceId } from "@/content/story";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
 import { markEntered } from "@/lib/session";
 import { adoptServerCard } from "@/lib/collect";
-import { fetchMyCard, login } from "@/lib/sync";
+import { fetchMyCard, fetchStartStats, login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
 const MIN_PASSWORD = 4;
@@ -24,7 +25,8 @@ const NOT_NAME = /[^A-Za-z0-9 .'-]/g;
 const cleanName = (value: string) => value.replace(NOT_NAME, "").slice(0, MAX_LENGTH);
 
 /**
- * Figma frame "시작화면": logo, hero, name + password, START on the flat page.
+ * Figma frames "시작화면-1 … -3": logo, a line under it that changes
+ * (<Taglines>), hero, name + password, START on the flat page.
  * Name + password is the player's account: the same pair resumes the same
  * progress on any device.
  */
@@ -111,6 +113,7 @@ export default function StartPage() {
         <At {...START.hero}>
           <Image src="/start-hero.png" alt="" width={642} height={702} className="pixel h-full w-full" priority />
         </At>
+        <Taglines />
 
         <Field box={START.namePill} asset="name_pill">
           <input
@@ -185,6 +188,69 @@ export default function StartPage() {
         </button>
       </form>
     </Stage>
+  );
+}
+
+/**
+ * The line under the logo: the frames' three, one after the other every
+ * TAGLINE_MS (content/start.ts). The two with a number show what the server
+ * counts right now: asked for when the screen opens and again once a round,
+ * while the screen is in view. Without numbers (no server, or nothing to
+ * count yet) the first line stays.
+ */
+function Taglines() {
+  const [stats, setStats] = useState<StartStats | null>(null);
+  /** The line that is up, and the one it took over from (-1: none, it does not leave again). */
+  const [at, setAt] = useState({ now: 0, before: -1 });
+  const list = taglines(stats);
+  /** How many lines there are to go round, for the timer. */
+  const size = useRef(list.length);
+  useEffect(() => {
+    size.current = list.length;
+  }, [list.length]);
+
+  useEffect(() => {
+    let alive = true;
+    let timer: number | undefined;
+    const load = async () => {
+      // A screen nobody is looking at does not ask.
+      const seen = document.visibilityState === "visible";
+      const fresh = seen ? await fetchStartStats() : null;
+      if (!alive) return;
+      if (fresh) setStats(fresh);
+      // No answer (no server, or it failed): the lines stay as they are, and it is not asked again.
+      if (fresh || !seen) timer = window.setTimeout(load, STATS_REFRESH_MS);
+    };
+    void load();
+    // With one line there is nothing to change to: it stays, and the round starts from it when the numbers arrive.
+    const round = window.setInterval(() => setAt(({ now }) => (size.current > 1 ? { now: (now + 1) % size.current, before: now } : { now: 0, before: -1 })), TAGLINE_MS);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      window.clearInterval(round);
+    };
+  }, []);
+
+  const now = Math.min(at.now, list.length - 1);
+  const before = at.before === now ? -1 : at.before;
+  const { x, y, w, h, color, strong } = START.tagline;
+  return (
+    <At x={x} y={y} w={w} h={h} data-tagline={list[now].id}>
+      {list.map((line, i) => (
+        <p
+          key={line.id}
+          className="tagline font-pixelify absolute inset-0 text-center text-[24px] leading-[36px] tracking-[-0.264px] whitespace-nowrap"
+          style={{ color }}
+          data-state={i === now ? "in" : i === before ? "out" : undefined}
+          aria-hidden={i !== now}
+        >
+          {line.lines[0].strong && <span style={{ color: strong }}>{line.lines[0].strong}</span>}
+          {line.lines[0].text}
+          <br />
+          {line.lines[1].text}
+        </p>
+      ))}
+    </At>
   );
 }
 

@@ -6,6 +6,7 @@
  */
 import { getSupabase } from "@/lib/supabase/client";
 import { parseCard, type PublicCard } from "@/content/card";
+import { parseStartStats, type StartStats } from "@/content/start";
 import type { LoginRow, MyCardRow, TypeStatRow } from "@/lib/supabase/database.types";
 import type { Answers } from "@/store/game";
 
@@ -70,6 +71,22 @@ export async function fetchTypeStats(): Promise<TypeStatRow[] | null> {
     return null;
   }
   return data as TypeStatRow[];
+}
+
+/**
+ * The start screen's two numbers, counted by the server as it is asked:
+ * players with a result, and cards in all collections. Null when offline, on
+ * error, or on a server without the start_stats migration.
+ */
+export async function fetchStartStats(): Promise<StartStats | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("get_start_stats");
+  if (error) {
+    console.warn("[supabase] get_start_stats failed", error.message);
+    return null;
+  }
+  return parseStartStats(Array.isArray(data) ? data[0] : data);
 }
 
 /**

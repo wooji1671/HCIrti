@@ -12,7 +12,7 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 
 | Frame | Node | Screen id | Advance | Background (x) | Sprites · notes |
 | --- | --- | --- | --- | --- | --- |
-| 시작화면 | `146:34082` | route `/` | START | flat `#fef4ff` | logo; hero (image 49) at y251; name / password pills at y590 / 662; START Silkscreen 32 `#5d359d`. "image 55" is an empty layer |
+| 시작화면-1 / -2 / -3 | `146:34082` / `236:216` / `241:240` | route `/` | START | flat `#fef4ff` | one screen: logo at y91.5; a two-line text at y219 (Pixelify Sans Regular 24/36, `#a595ca`, the number and its noun `#8f5ffd`) that changes every 4.5 s between the three frames' lines (`src/content/start.ts`; the "0 people" / "0 cards" of -2 and -3 are the server's counts, a line with 0 is left out); hero (image 49) at y264; name / password pills at y590 / 662; START Silkscreen 32 `#5d359d`. "image 55" is an empty layer |
 | 0 | `146:34077` | `0` | NEXT | bg1 (−351) | walk GIF; caption; no counter |
 | 1-1 | `147:77579` | `1-1` | NEXT | bg1 (−487) | pair (355×282 at 20,278); caption |
 | 1-2 / 1-3 | `147:69625` / `146:34093` | `1-2`, `1-3` | NEXT, choice | bg1 (−487) | the same pair (since 2026-11-30); labmate bubble; 4 choices at y 583 / 642 / 701 / 760 (26px lower than the other four-choice frames) |
