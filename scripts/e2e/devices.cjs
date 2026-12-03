@@ -1,9 +1,14 @@
 // Every page on a matrix of phone, foldable, tablet and desktop viewports:
-// screenshots, one contact sheet per page, and layout checks (the frame is
-// centred, nothing overflows sideways, the stage survives the on-screen
-// keyboard and a pinch-zoom). Offline: the store is injected.
-// Usage: node scripts/e2e/devices.cjs [outDir] [--only=<device substring>] [--no-shots]
+// layout checks (the frame is centred, nothing overflows sideways, the stage
+// survives the on-screen keyboard and a pinch-zoom). Offline: the store is
+// injected. Devices are checked side by side, and no pictures are taken unless
+// asked for, so the whole matrix takes a couple of minutes.
+// Usage: node scripts/e2e/devices.cjs [outDir] [--pages=card,my-card] [--quick] [--only=<device substring>] [--shots] [--jobs=N]
 //   (server on :3100)
+//   --pages=a,b  only these pages (names in PAGES below): what to run after changing a page
+//   --quick      six devices that span the extremes instead of all sixteen
+//   --shots      also save a screenshot of every page and one contact sheet per page (slow)
+//   --jobs=N     devices checked at the same time (default: the cores, 4 at most)
 //
 // The sizes are CSS px of the page area. "browser" rows are a tab with the
 // browser's bars showing (the squattest the page gets); "app" rows are the
@@ -16,8 +21,12 @@ const { fillPrompts } = require('./prompts.cjs');
 const base = process.env.BASE || 'http://localhost:3100';
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'scripts/e2e/out/devices';
-const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).toLowerCase();
-const shots = !args.includes('--no-shots');
+const flag = (name) => (args.find((a) => a.startsWith(`--${name}=`)) || '').slice(name.length + 3);
+const only = flag('only').toLowerCase();
+const onlyPages = flag('pages').split(',').map((p) => p.trim()).filter(Boolean);
+const quick = args.includes('--quick');
+const shots = args.includes('--shots');
+const jobs = Math.max(1, Number(flag('jobs')) || Math.min(4, require('os').cpus().length));
 
 const FRAME = { w: 402, h: 874 };
 /** [name, width, height, safe-area insets (top, right, bottom, left)] */
@@ -39,6 +48,8 @@ const DEVICES = [
   ['iPad Mini', 768, 1024],
   ['Desktop', 1440, 900],
 ].map(([name, w, h, safe]) => ({ name, w, h, safe: safe || [0, 0, 0, 0], slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
+/** --quick: the reference phone, the squattest and the narrowest ones, one with insets, the cover screen (under the 0.55 floor) and a wide screen. */
+const QUICK = ['iPhone 17 · Safari', 'iPhone SE · Safari', 'Galaxy S26 · Chrome', 'iPhone 17 · app', 'Galaxy Z Flip 7 cover', 'Desktop'];
 
 // Answers up to (not including) each chapter, so resuming there is valid (as in screens.cjs).
 const Q = [['1', 'q-tablets', 'tv'], ['2', 'q-coauthor', 'i'], ['3', 'q-reading-group', 'n'], ['4', 'q-next-topic', 't'], ['5', 'q-ai', 's'], ['6', 'q-call', 'sv'], ['7', 'q-dinner', 'nv'], ['9', 'q-poster', 'ts'], ['10', 'q-bad-paper', 's'], ['11', 'q-dinner-table', 'tn'], ['12', 'q-good-paper', 'x']];
@@ -132,16 +143,23 @@ const PAGES = (full) => [
 ];
 
 (async () => {
+  const started = Date.now();
+  const known = PAGES({}).map((p) => p[0]);
+  const unknown = onlyPages.filter((p) => !known.includes(p));
+  if (unknown.length) { console.error(`unknown page ${unknown.join(', ')}; the pages are: ${known.join(', ')}`); process.exit(2); }
+  /** Whether a page is part of this run (all of them without --pages). */
+  const wanted = (name) => !onlyPages.length || onlyPages.includes(name);
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const full = await seed(browser);
   const firstCard = full.collected[0];
   const sharedRoute = firstCard.ref.kind === 'id' ? `/c?id=${firstCard.ref.id}` : `/c#${firstCard.ref.hash}`;
-  const pages = PAGES(full).map(([name, route, state, kind]) => [name, route || sharedRoute, state, kind]);
-  const devices = DEVICES.filter((d) => !only || d.name.toLowerCase().includes(only));
+  const pages = PAGES(full).map(([name, route, state, kind]) => [name, route || sharedRoute, state, kind]).filter((p) => wanted(p[0]));
+  const devices = DEVICES.filter((d) => (!quick || QUICK.includes(d.name)) && (!only || d.name.toLowerCase().includes(only)));
   const report = [];
 
-  for (const device of devices) {
+  /** Every page on one device. */
+  async function eachPage(device) {
     const [top, right, bottom, left] = device.safe;
     for (const [name, route, state, kind] of pages) {
       const { ctx, page, errors } = await open(browser, device, state, route);
@@ -179,12 +197,12 @@ const PAGES = (full) => [
       }
       await ctx.close();
     }
-    console.log('done', device.name);
   }
 
   // The first paint: with the app's own JavaScript held back (a slow connection), the server's HTML
   // and the inline script in <head> must already draw the start screen at the right scale.
-  for (const device of devices) {
+  async function firstPaint(device) {
+    if (!wanted('start')) return;
     const ctx = await browser.newContext({ viewport: { width: device.w, height: device.h }, deviceScaleFactor: 2, hasTouch: true, isMobile: device.w < 1200 });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
@@ -204,8 +222,9 @@ const PAGES = (full) => [
   // iPhone, in-app browsers, Firefox): the stage must keep its size, and the
   // field being typed in must still be reachable above the keyboard.
   const KEYBOARD = 336;
-  for (const device of devices.filter((d) => d.h - KEYBOARD > 200 && d.w < 500)) {
-    for (const [name, route, state, field] of [['start', '/', null, 'Your password'], ['card', '/card', full, null]]) {
+  async function keyboard(device) {
+    if (!(device.h - KEYBOARD > 200 && device.w < 500)) return;
+    for (const [name, route, state, field] of [['start', '/', null, 'Your password'], ['card', '/card', full, null]].filter((p) => wanted(p[0]))) {
       const { ctx, page } = await open(browser, device, state, route);
       const before = await measure(page);
       const input = field ? page.getByLabel(field) : page.getByPlaceholder('nice to meet you!');
@@ -235,7 +254,8 @@ const PAGES = (full) => [
   // not zoom a page with maximum-scale=1, so the numbers are imitated.) The stage
   // must not re-fit itself to the zoomed view.
   const phones = devices.filter((d) => d.w < 500 && d.h > 500);
-  for (const device of phones.slice(0, 4)) {
+  async function pinchZoom(device) {
+    if (!phones.slice(0, 4).includes(device) || !wanted('collection-empty')) return;
     const { ctx, page } = await open(browser, device, { ...full, collected: [] }, '/cards');
     const before = await measure(page);
     const ZOOM = 1.1;
@@ -269,7 +289,8 @@ const PAGES = (full) => [
       Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => document.documentElement.clientHeight - bars });
     },
   };
-  for (const device of phones) {
+  async function underTheBars(device) {
+    if (!phones.includes(device)) return;
     for (const [name, route, state, kind] of pages.filter((p) => ['start', 'play-1-3', 'collection-empty'].includes(p[0]))) {
       const { ctx, page } = await open(browser, device, state, route, underBars);
       const m = await measure(page);
@@ -285,6 +306,20 @@ const PAGES = (full) => [
     }
   }
 
+  // Devices side by side: each worker takes the next device and runs all of its checks.
+  const queue = [...devices];
+  await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => {
+    for (let device; (device = queue.shift()); ) {
+      try {
+        await eachPage(device); await firstPaint(device); await keyboard(device); await pinchZoom(device); await underTheBars(device);
+      } catch (e) {
+        check(`${device.name}: its checks ran to the end`, false, String(e && e.message).split('\n')[0]);
+      }
+      console.log('done', device.name);
+    }
+  }));
+  const order = (r) => devices.findIndex((d) => d.name === r.device) * 100 + pages.findIndex((p) => p[0] === r.page);
+  report.sort((a, b) => order(a) - order(b));
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
 
   // One contact sheet per page: every device side by side at the same physical scale.
@@ -307,7 +342,7 @@ const PAGES = (full) => [
   }
 
   const failed = results.filter((r) => !r.ok);
-  console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
+  console.log(`\n${results.length - failed.length} passed, ${failed.length} failed (${devices.length} devices${onlyPages.length ? `, pages: ${onlyPages.join(', ')}` : ''}, ${Math.round((Date.now() - started) / 1000)}s)`);
   const byLabel = {};
   for (const f of failed) { const k = f.label.split(': ')[1]; byLabel[k] = (byLabel[k] || 0) + 1; }
   if (failed.length) console.log(byLabel);

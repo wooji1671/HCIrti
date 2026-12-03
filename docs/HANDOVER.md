@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (less text on the card settings and the card's back, answers typed in English, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -369,14 +369,13 @@ From §10 (2026-12-03), told to the owner, no answer yet:
 - **The words around the questions are ours**: "get to know me", "Pick a
   question from each list and answer it. You can add one more.", the lines
   "HCI research" / "icebreaker" / "one more", "+ add one more question", the
-  line in the first two question lists, and the back's "get to know me". (The
-  owner took out the notes under the button, the third list's line, the
-  back's "Ask me about these!" and the "Please type in English." note, §13.)
+  and the back's "get to know me". (The owner took out the notes under the
+  button, the line in each question list, the back's "Ask me about these!"
+  and the "Please type in English." note, §13.)
 - **After §13** (all three follow from what the owner asked for, none was
   asked about): an inactive "create my card" no longer says what is missing;
-  the question lists of slots 1 and 2 still have their line ("Something about
-  your HCI research." / "Finish the sentence: your answer goes after it."),
-  only the third list's went; a saved image of the back no longer says whose
+  nothing tells a player that an icebreaker's answer finishes its sentence
+  (the list's line said so); a saved image of the back no longer says whose
   card it is; a keystroke that is not English does nothing and nothing says
   why.
 - **English only covers the answers and the paper title** (§13). The four
@@ -848,9 +847,12 @@ The owner looked at the screenshots in Figma (§12) and asked for four things.
   say why any more. `CARD.note` is gone and the page ends `PAGE_END` (40)
   under the button like the other card pages: 1399 tall, 1484 with a third
   question.
-- The question list of the third slot: "One more, from either list." (it has
-  its two lists' names instead). `SLOTS[n].about` is optional now; the lists
-  of slots 1 and 2 keep their line.
+- The line under "pick a question" in the question lists: first the third
+  slot's ("One more, from either list."), then, in a second message the same
+  day, the other two ("Something about your HCI research." / "Finish the
+  sentence: your answer goes after it."). A list is its title and the
+  questions now (the third has its two lists' names); `SLOTS[n].about` and
+  the picker's `about` are gone.
 - The card's back: "Ask me about these!" under "get to know me", and the
   footer band with the name and the type code. The band is one line now
   (`BAND.h` 40, was 56) and the text block runs from under it to the frame:
@@ -880,7 +882,7 @@ attribute can make a phone switch keyboards.
 
 **Checked** (offline): unit tests (62, three new for `englishOnly`),
 `card-prompts.cjs` (53 checks: no line under the button and the page ending
-40 under it, the line in the first two lists and none in the third, Korean /
+40 under it, no line in any of the three question lists, Korean /
 mixed / pasted text dropped without a note and without anything moving,
 smart punctuation kept, for the answers and the title), `card-flip.cjs` (34: no subtitle, no
 name or type, the text block's height), `devices.cjs`, `my-card` (it needs
@@ -902,3 +904,15 @@ space under each; nothing overlaps. The owner did not ask for this refresh:
 it keeps the pictures they review from in step with the build. The images
 they replaced are §12's (the Figma version history has them). Afterwards the
 app was built without the placeholder server again.
+
+**The device check is quick now** (the owner found the waits too long).
+`devices.cjs` used to go device by device and photograph every page: about
+twelve minutes, after every layout change. It now checks four devices at a
+time and takes pictures only with `--shots`: the same 1832 checks in about
+two minutes. `--pages=card,my-card` runs only the pages that changed (all 16
+devices, about 15 seconds a page) and `--quick` six devices that span the
+extremes. The rule in `CLAUDE.md` changed with it: after a layout change run
+it for the changed pages; the whole matrix is for changes to `<Stage>`,
+`.stage` or `viewport.ts`, and once before a hand-over. The e2e README has
+the commands. Nothing about what is checked changed.
+

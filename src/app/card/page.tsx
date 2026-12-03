@@ -18,12 +18,12 @@ const C = CARD;
 /** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
 const CREAM = "#fffdfa";
 
-/** The line over each slot, what its question row says before a question is picked, and the line under the title of its question list (the third slot's list has its two lists' names instead). */
-const SLOTS: readonly { label: string; pick: string; about?: string }[] = [
-  { label: "HCI research", pick: "pick a research question", about: "Something about your HCI research." },
-  { label: "icebreaker", pick: "pick an icebreaker", about: "Finish the sentence: your answer goes after it." },
+/** The line over each slot, and what its question row says before a question is picked. */
+const SLOTS = [
+  { label: "HCI research", pick: "pick a research question" },
+  { label: "icebreaker", pick: "pick an icebreaker" },
   { label: "one more", pick: "pick a question" },
-];
+] as const;
 
 /**
  * Figma frame "3-card setting": fill in the shareable card. Who I am (four
@@ -189,7 +189,6 @@ export default function CardSettingsPage() {
 
       {picking !== null && (
         <PromptPicker
-          about={SLOTS[picking].about}
           lists={PROMPT_LISTS.filter((l) => SLOT_KINDS[picking].includes(l.kind))}
           current={prompts[picking].q}
           taken={prompts.filter((_, i) => i !== picking).map((p) => p.q)}
@@ -381,13 +380,13 @@ function PaperInput({ y, tint, value, onChange }: { y: number; tint: string; val
 
 /**
  * The question list for one slot: the research questions, the icebreakers, or
- * (for the third slot) both under their names. Rendered into <body> so it
+ * (for the third slot) both under their names; nothing else under the title
+ * (the owner took the line about the slot out). Rendered into <body> so it
  * stays on screen wherever the page is scrolled (like the axes popup of the
  * Result Explanation); tap outside, the x, or press Escape to close.
  * Questions used in the other slots cannot be picked twice.
  */
 function PromptPicker({
-  about,
   lists,
   current,
   taken,
@@ -396,8 +395,6 @@ function PromptPicker({
   onRemove,
   onClose,
 }: {
-  /** One line under the title about what this slot asks for, if it has one. */
-  about?: string;
   lists: typeof PROMPT_LISTS;
   /** The slot's question id, "" if none yet. */
   current: string;
@@ -431,7 +428,6 @@ function PromptPicker({
             x
           </button>
         </div>
-        {about && <p className="font-vt323 mb-[10px] text-[20px] leading-[1.1] tracking-[-0.2px] text-[#8e8e8e]">{about}</p>}
         {lists.map((list) => (
           <section key={list.kind} aria-label={list.label} className="mb-[10px] last:mb-0">
             {lists.length > 1 && (

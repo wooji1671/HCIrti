@@ -59,7 +59,7 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await slot(1).locator('button').click(); await dialog.waitFor();
   const research = (await dialog.locator('li button').allInnerTexts()).map((q) => q.trim());
   check('the first slot lists the 12 research questions', research.length === 12 && research.every((q) => q.endsWith('?')), String(research.length));
-  check('…under a line about the slot', (await dialog.locator('p').allInnerTexts()).join('|') === 'Something about your HCI research.');
+  check('…and nothing but the questions under the title (no line about the slot)', (await dialog.locator('p').count()) === 0 && !/something about your hci research/i.test(await dialog.innerText()));
   check('…none taken yet, no headings, no "remove"', (await dialog.locator('li button:disabled').count()) === 0 && (await dialog.locator('h3').count()) === 0 && (await dialog.getByRole('button', { name: /remove this question/i }).count()) === 0);
   const fits = () => dialog.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
   check('…and fits the screen', await fits());
@@ -70,7 +70,7 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await slot(2).locator('button').click(); await dialog.waitFor();
   const ice = (await dialog.locator('li button').allInnerTexts()).map((q) => q.trim());
   check('the second slot lists the owner’s 8 icebreakers, in the owner’s order', JSON.stringify(ice) === JSON.stringify(ICEBREAKERS), ice.join(' | '));
-  check('…under a line about the slot, and fits the screen', (await dialog.locator('p').allInnerTexts()).join('|') === 'Finish the sentence: your answer goes after it.' && (await fits()));
+  check('…with no line about the slot either, and fits the screen', (await dialog.locator('p').count()) === 0 && !/finish the sentence/i.test(await dialog.innerText()) && (await fits()));
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/3-icebreaker-list.png` });
   await page.mouse.click(8, 8); await dialog.waitFor({ state: 'detached' });

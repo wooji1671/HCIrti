@@ -28,7 +28,7 @@ node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-cha
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; "Create Shareable Card" asking for attention (wiggle, glint, sparkles; none once the card exists or with reduced motion); the hint line under my card; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
-node scripts/e2e/devices.cjs [dir] [--only=<device>] [--no-shots]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)
+node scripts/e2e/devices.cjs [dir] [--pages=a,b] [--quick] [--only=<device>] [--shots] [--jobs=N]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)
 ```
 
 `devices.cjs` is the check for screen sizes (HANDOVER §7). For each device
@@ -40,10 +40,26 @@ area, that nothing overflows sideways and that the page colour reaches the
 screen's edges. Then three things browsers do differently: the on-screen
 keyboard shrinking the page, a pinch-zoom as an iPhone reports it, and a page
 laid out under the browser's bars (Chrome on iPhone); and the first paint with
-the app's JavaScript held back. It writes one screenshot per device and page
-and a contact sheet per page (`sheet-<page>.png`) into the output folder
-(default `scripts/e2e/out/devices`). The viewport sizes are in the script;
+the app's JavaScript held back. The viewport sizes are in the script;
 Chromium only, so a real iPhone is still worth a look.
+
+It checks four devices at a time and takes no pictures, so the whole matrix
+(1832 checks) is about two minutes; it was twelve when it went device by
+device and photographed every page. Use the smallest run that covers the
+change:
+
+```
+node scripts/e2e/devices.cjs --pages=card,my-card   # the pages you changed, all 16 devices: ~30s
+node scripts/e2e/devices.cjs --quick                # every page on six devices that span the extremes: ~1 min
+node scripts/e2e/devices.cjs                        # everything: ~2 min; for changes to <Stage>, .stage or viewport.ts
+node scripts/e2e/devices.cjs --pages=card --shots   # also one screenshot per device and page and a contact sheet
+                                                    # per page (`sheet-<page>.png`) in scripts/e2e/out/devices
+```
+
+The page names are `start`, `play-1-3`, `play-6-2`, `result`, `explain`,
+`card`, `my-card`, `collection`, `collection-empty`, `scan`, `shared-card`.
+The keyboard, zoom, under-the-bars and first-paint cases belong to `start`,
+`card`, `play-1-3` and `collection-empty` and run when their page does.
 
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
 Supabase project (see `.env.local`); delete those rows from `accounts` before
