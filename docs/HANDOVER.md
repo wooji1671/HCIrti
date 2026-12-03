@@ -1238,3 +1238,12 @@ without shrinking it, and the popup is built for that (top of the screen,
 drag to put the keyboard away), but nobody has seen it there yet. Worth one
 look on an iPhone and an Android phone: tap the box, type three letters, tap
 a suggestion.
+
+**Figma: not refreshed this time.** The screenshots on the frames of §12
+(`124:270`, `205:158`, `222:150`, `205:160`, `205:161`) are the build of §15:
+they still show the hint, six research questions and "my CHI’27 paper". The
+owner draws on those frames (§15's dots) and did not ask for new pictures, so
+they were left alone and the new ones were sent in the chat instead.
+`capture-card-flow.cjs` makes them, with one more:
+`3-card-setting-submission-search.png`, which has no frame yet. If the owner
+wants them in the file: same way as §12, and look inside each frame first.
