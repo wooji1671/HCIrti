@@ -14,7 +14,10 @@ been merged back into `focused-brown` or `main`.
 `claude/loving-ride-eng15n` is `friendly-knuth-inptgb` (at `8aa2c7a`) plus the
 adaptive stage (§7); it has not been merged into `friendly-knuth-inptgb` yet.
 `claude/wonderful-dirac-rzeo96` is `loving-ride-eng15n` (at `78cfb4e`) plus the
-new card settings (§8): the newest code is there.
+new card settings (§8) and the card's back (§9): the newest code is there.
+`claude/exciting-ramanujan-ttn0c5` is `wonderful-dirac-rzeo96` (at `72d2b3f`)
+plus the repaired `edit-rescan.cjs` check (§9, "Not checked"): a test script
+and docs only, the app code is the same.
 
 ## 1. Where things stand
 
@@ -224,7 +227,8 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   on return. Reset one-shot flags in an effect's cleanup or start (the
   "making..." button, the scanner's found flag, `/c`'s card).
 - The card's short id is minted once per account; editing and re-creating
-  keeps the same QR (`edit-rescan.cjs` checks it).
+  keeps the same QR (`edit-rescan.cjs` checks it when run with the server;
+  offline those checks are skipped).
 - Tests: `my-card.cjs` (QR decodes, opens elsewhere, save image),
   `scan-collect.cjs` (fake camera via a y4m of a real QR, photo scan, own
   card, collection, visitor). jsQR for `my-card.cjs` comes from a scratch
@@ -603,9 +607,16 @@ front), `devices.cjs` (its card has a back now), `result-buttons`,
 
 **Not checked**: Safari and a real phone (the turn itself, and that a
 long-press on the card still offers "Save image" now that a tap flips it);
-the server, as in §8. `edit-rescan.cjs` fails here without the server, and
-was already out of date before this change: it still waits for the line
-"Added …'s card", which `/c` has not said since 2026-11-28.
+the server, as in §8. `edit-rescan.cjs` was out of date at this point: it
+waited for the line "Added …'s card", which `/c` has not said since
+2026-11-28, and failed without the server. Repaired afterwards (2026-12-03,
+branch `claude/exciting-ramanujan-ttn0c5`): its two scan checks look for
+"saved to my collection", and it passes offline. Its three checks that the QR
+link stays the same through edits need the server's short id; without
+Supabase they print "SKIP (needs the server)", and with the keys in the
+environment they are never skipped. Those three have not been run against
+the real server (no keys in that session), only against a stand-in for the
+RPCs, where they pass with one id per account and fail when the id changes.
 
 **Figma**: nothing was written. There is no frame for the back; the screenshots
 in `scripts/e2e/out/card-flip/` are what to paste if the owner wants one.
