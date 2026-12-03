@@ -75,6 +75,17 @@ export const REQUIRED_SLOTS = 2;
 
 export const LIMITS = { name: 30, affiliation: 40, contact: 60, about: 60, answer: 80, paper: 200 } as const;
 
+/**
+ * The answers and the paper title are typed in English, like the name on the
+ * start screen: letters, digits, spaces and punctuation stay (with the curly
+ * quotes, dashes and "…" a phone's keyboard puts in by itself); anything else,
+ * another alphabet or an emoji, is dropped as it is typed.
+ */
+const NOT_ENGLISH = /[^\x20-\x7E\u2018\u2019\u201C\u201D\u2013\u2014\u2026]/g;
+export function englishOnly(text: string): string {
+  return text.replace(/\u00A0/g, " ").replace(NOT_ENGLISH, "");
+}
+
 /** One slot while the player fills it in: a question id ("" = none picked) and the answer. */
 export interface PromptAnswer {
   q: string;

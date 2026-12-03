@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (less text on the card settings and the card's back, answers typed in English, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -369,8 +369,18 @@ From §10 (2026-12-03), told to the owner, no answer yet:
 - **The words around the questions are ours**: "get to know me", "Pick a
   question from each list and answer it. You can add one more.", the lines
   "HCI research" / "icebreaker" / "one more", "+ add one more question", the
-  two notes under the button, and the back's "get to know me / Ask me about
-  these!".
+  line in the first two question lists, "Please type in English.", and the
+  back's "get to know me". (The owner took out the notes under the button, the
+  third list's line and the back's "Ask me about these!", §13.)
+- **After §13** (all three follow from what the owner asked for, none was
+  asked about): an inactive "create my card" no longer says what is missing;
+  the question lists of slots 1 and 2 still have their line ("Something about
+  your HCI research." / "Finish the sentence: your answer goes after it."),
+  only the third list's went; a saved image of the back no longer says whose
+  card it is.
+- **English only covers the answers and the paper title** (§13). The four
+  pills (name, affiliation, contact, a little about me) still take anything.
+  Accented letters (é) are dropped too, as in the name on the start screen.
 - **The English wording of the 12 research questions** (`RESEARCH_PROMPTS`)
   is still our translation of the owner's Korean list (§8). The icebreakers
   are the owner's own English, verbatim.
@@ -664,15 +674,15 @@ answers at least, three at most.
   opens slot 3 ("one more") with the cursor in its answer. Slot 3 goes away
   again with "remove" on its line or "remove this question" in its picker.
   Slots 1 and 2 cannot be removed, only changed.
-- The page is 1407 tall without the third slot and 1492 with it: everything
-  from the paper title down moves by `CARD.prompts.addShift` (85). The
-  `<Stage>` height follows.
+- The page is 1399 tall without the third slot and 1484 with it (1407 / 1492
+  until §13 took the line under the button out): everything from the paper
+  title down moves by `CARD.prompts.addShift` (85). The `<Stage>` height
+  follows.
 - **Two answers are required**: "create my card" is inactive until slots 1
-  and 2 have a question and an answer (and the name is there, as before); the
-  line under it says "Answer one HCI research question and one icebreaker to
-  create your card." A third question that is picked but not answered also
-  blocks it: "Answer your third question, or remove it." (`promptsProgress`:
-  `empty` / `partial` / `complete`.)
+  and 2 have a question and an answer (and the name is there, as before). A
+  third question that is picked but not answered also blocks it
+  (`promptsProgress`: `empty` / `partial` / `complete`). Until §13 a line
+  under the button said which of the two it was.
 - Unchanged from §8: the picker popup, the cursor jumping into the answer,
   a question usable once, 80 characters per answer, the paper title.
 
@@ -702,10 +712,10 @@ answers at least, three at most.
   under `save_card`'s 2000 characters (unit test).
 - `demo.ts`: the eight sample cards use the new lists (five have a back).
 
-**The back** (`CardBack` in `FlipCard.tsx`): the band reads "get to know me /
-Ask me about these!"; each answer sits in a soft chip under its question, no
-numbers; with only a paper title the band is "my CHI’27 paper / Come to my
-session!" as before.
+**The back** (`CardBack` in `FlipCard.tsx`): the band reads "get to know me"
+(with "Ask me about these!" under it until §13); each answer sits in a soft
+chip under its question, no numbers; with only a paper title the band is "my
+CHI’27 paper / Come to my session!" as before.
 
 **Checked** (offline): unit tests (59), `card-prompts.cjs` (43 checks: the
 two lists and their order, every question in two lines, the two required
@@ -824,3 +834,62 @@ After the capture the app was built without the placeholder again and
 
 **Not done**: no design frames were drawn for the new screens (the back, the
 questions); these are pictures of the build, not editable layers.
+
+## 13. Less text on the card settings and the back; answers typed in English (2026-12-03)
+
+The owner looked at the screenshots in Figma (§12) and asked for four things.
+
+**Taken out.**
+
+- `/card`: the line under "create my card" ("Answer one HCI research question
+  and one icebreaker to create your card." / "Answer your third question, or
+  remove it."). The rule is the same (§10), the inactive button just does not
+  say why any more. `CARD.note` is gone and the page ends `PAGE_END` (40)
+  under the button like the other card pages: 1399 tall, 1484 with a third
+  question.
+- The question list of the third slot: "One more, from either list." (it has
+  its two lists' names instead). `SLOTS[n].about` is optional now; the lists
+  of slots 1 and 2 keep their line.
+- The card's back: "Ask me about these!" under "get to know me", and the
+  footer band with the name and the type code. The band is one line now
+  (`BAND.h` 40, was 56) and the text block runs from under it to the frame:
+  359 of the card's 431px, was 311. Three 80-character answers and a
+  200-character title fit at 13.5px (answers about 15px), was 11.5 / 13.
+  A back with only a paper title (cards made before the questions; a new card
+  always has answers) keeps its two-line band "my CHI’27 paper / Come to my
+  session!" (`BAND.tall`), and loses the footer too.
+
+**Typed in English.** The answers and the paper title take English only, like
+the name on the start screen (§3): `englishOnly()` in `content/card.ts` keeps
+printable ASCII (letters, digits, space, punctuation) and the punctuation a
+phone's keyboard makes by itself (’ ‘ “ ” – — …; a non-breaking space becomes
+a space) and drops the rest as it is typed or pasted: Hangul, other
+alphabets, accented letters, emoji. When a keystroke is dropped the field
+says "Please type in English." (`EnglishNote`, the start screen's words and
+colour): an answer on the line over its slot, after the list's name; the
+title in place of the hint over its box. It stays until the next accepted
+keystroke or until the field is left (`rejected` in the page). The fields
+have `lang="en"`, which is a hint to the keyboard and nothing more: no
+attribute can make a phone switch keyboards.
+
+- Only typing is filtered. A draft or a published card from before that has
+  other characters in it is shown as it is (a draft loses them the next time
+  its field is typed in). Cards from other people are never changed.
+- The limits did not change: an answer is 80 characters, a paper title 200
+  (`LIMITS`; name 30, affiliation 40, contact 60, about 60).
+
+**Checked** (offline): unit tests (62, three new for `englishOnly`),
+`card-prompts.cjs` (54 checks: no line under the button and the page ending
+40 under it, the line in the first two lists and none in the third, Korean /
+mixed / pasted text, smart punctuation kept, where the note is and when it
+goes, for the answers and the title), `card-flip.cjs` (34: no subtitle, no
+name or type, the text block's height), `devices.cjs`, `my-card` (it needs
+the path to `jsQR.js` as its argument, or its four QR checks fail),
+`shared-card`, `result-buttons`, `nav-arrows`, `back-button`,
+`collection-type-info`, `demo-shortcut`, `start-input`.
+
+**Not checked**: a real phone's Korean keyboard. Desktop Chromium's
+`insertText` stands in for it; an IME composes a syllable in the field before
+committing it, and the start screen's name has used the same filter since
+2026-11-30 without a complaint, which is the only evidence there is.
+

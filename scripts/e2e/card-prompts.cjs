@@ -3,6 +3,9 @@
 //    each under a line naming its list; "+ add one more question" opens a third, from either list
 //  - picking a question puts the cursor in that slot's answer; every question fits its slot in two lines
 //  - a card needs the first two answered; a third question, once added, must be answered or removed
+//    (the button is inactive until then; no line under it says so, the owner took it out)
+//  - the answers and the paper title are typed in English: anything else is dropped as it is typed,
+//    and the line over the field says "Please type in English." until the next accepted keystroke
 //  - the paper title is one line of text, however it is typed
 //  - "create my card" publishes the answers in the order of the screen (two or three)
 //  - older saves: from before the questions (two empty slots), and from the day of "2 truths and a lie"
@@ -32,8 +35,10 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   const dialog = page.getByRole('dialog', { name: 'Pick a question' });
   const slot = (n) => page.locator(`[data-prompt-slot="${n}"]`);
   const add = page.getByRole('button', { name: /add one more question/i });
-  const needTwo = page.getByText('Answer one HCI research question and one icebreaker to create your card.');
-  const needThird = page.getByText('Answer your third question, or remove it.');
+  /** The lines that used to explain the inactive button, and the page ending PAGE_END (40) under the button. */
+  const noLine = async () => !/answer one hci research question|answer your third question/.test(await body());
+  const endsUnderButton = () => create.evaluate((b) => Math.round(document.documentElement.scrollHeight - (b.getBoundingClientRect().bottom + scrollY)));
+  const english = page.getByText('Please type in English.');
   const body = async () => (await page.locator('body').innerText()).toLowerCase();
   const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
@@ -44,15 +49,16 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   check('2 truths and a lie and the chips are gone; the new sections are there', !t.includes('truth') && !/\blie\b/.test(t) && !t.includes('my personality') && t.includes('get to know me') && t.includes('my chi’27 paper'));
   check('two slots, "HCI research" and "icebreaker", and a button to add one more', (await page.locator('[data-prompt-slot] input').count()) === 2 && (await slot(1).innerText()).includes('pick a research question') && (await slot(2).innerText()).includes('pick an icebreaker') && (await add.count()) === 1 && t.includes('hci research') && t.includes('icebreaker'));
   check('answers cannot be typed before a question is picked', (await page.locator('[data-prompt-slot] input:disabled').count()) === 2);
-  check('a card needs its two answers: the button is inactive and a line says why', (await create.isDisabled()) && (await needTwo.isVisible()));
+  check('a card needs its two answers: the button is inactive, and no line under it', (await create.isDisabled()) && (await noLine()));
   const short = await pageHeight();
-  check('the page without a third question is 1407 tall', short === 1407, String(short));
+  check('the page without a third question is 1399 tall: it ends 40 under the button', short === 1399 && (await endsUnderButton()) === 40, `${short}, ${await endsUnderButton()}`);
   await page.screenshot({ path: `${OUT}/1-empty.png`, fullPage: true });
 
   // 2. the two lists
   await slot(1).locator('button').click(); await dialog.waitFor();
   const research = (await dialog.locator('li button').allInnerTexts()).map((q) => q.trim());
   check('the first slot lists the 12 research questions', research.length === 12 && research.every((q) => q.endsWith('?')), String(research.length));
+  check('…under a line about the slot', (await dialog.locator('p').allInnerTexts()).join('|') === 'Something about your HCI research.');
   check('…none taken yet, no headings, no "remove"', (await dialog.locator('li button:disabled').count()) === 0 && (await dialog.locator('h3').count()) === 0 && (await dialog.getByRole('button', { name: /remove this question/i }).count()) === 0);
   const fits = () => dialog.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
   check('…and fits the screen', await fits());
@@ -63,7 +69,7 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await slot(2).locator('button').click(); await dialog.waitFor();
   const ice = (await dialog.locator('li button').allInnerTexts()).map((q) => q.trim());
   check('the second slot lists the owner’s 8 icebreakers, in the owner’s order', JSON.stringify(ice) === JSON.stringify(ICEBREAKERS), ice.join(' | '));
-  check('…and fits the screen', await fits());
+  check('…under a line about the slot, and fits the screen', (await dialog.locator('p').allInnerTexts()).join('|') === 'Finish the sentence: your answer goes after it.' && (await fits()));
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/3-icebreaker-list.png` });
   await page.mouse.click(8, 8); await dialog.waitFor({ state: 'detached' });
@@ -85,11 +91,11 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await pickQuestion(page, 1, SAMPLE[0][0]);
   check('picking a question puts the cursor in its answer', (await focused()) === 'Answer 1');
   await page.keyboard.type(SAMPLE[0][1]);
-  check('one answer is not enough', (await create.isDisabled()) && (await needTwo.isVisible()));
+  check('one answer is not enough', await create.isDisabled());
   await pickQuestion(page, 2, SAMPLE[1][0]);
   check('an icebreaker picked and not answered is not enough either', (await focused()) === 'Answer 2' && (await create.isDisabled()));
   await page.keyboard.type(SAMPLE[1][1]);
-  check('a research answer and an icebreaker: the card can be made, the line is gone', !(await create.isDisabled()) && (await needTwo.count()) === 0 && (await needThird.count()) === 0);
+  check('a research answer and an icebreaker: the card can be made', !(await create.isDisabled()));
   await slot(1).locator('button').click(); await dialog.waitFor();
   check("a filled slot's list marks its own question; the two a card needs cannot be removed", (await dialog.locator('li button[aria-current="true"]').innerText()).includes('GOAT') && (await dialog.getByRole('button', { name: /remove this question/i }).count()) === 0 && (await page.getByRole('button', { name: 'Remove this question' }).count()) === 0);
   await page.mouse.click(8, 8); await dialog.waitFor({ state: 'detached' });
@@ -101,6 +107,7 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await add.click(); await dialog.waitFor();
   const both = await dialog.evaluate((el) => ({ headings: [...el.querySelectorAll('h3')].map((h) => h.textContent.trim().toLowerCase()), questions: el.querySelectorAll('li button').length, taken: [...el.querySelectorAll('li button:disabled')].map((b) => b.textContent.trim()) }));
   check('"add one more question" lists both lists under their names', both.headings.join('|') === 'hci research|icebreaker' && both.questions === 20, JSON.stringify(both.headings));
+  check('…and no line under the title (the owner took "One more, from either list." out)', (await dialog.locator('p').count()) === 0 && !/from either list/i.test(await dialog.innerText()));
   check('…without the two questions already used', both.taken.length === 2 && /GOAT/.test(both.taken[0]) && both.taken[1] === 'Together we could', both.taken.join(' | '));
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/5-one-more-list.png` });
@@ -108,11 +115,11 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   check('closing the list adds nothing', (await add.count()) === 1 && (await pageHeight()) === short && !(await create.isDisabled()));
   await pickQuestion(page, 3, SAMPLE[2][0]);
   check('a third question: its slot appears with the cursor in the answer, the page 85 taller', (await focused()) === 'Answer 3' && (await add.count()) === 0 && (await page.locator('[data-prompt-slot] input').count()) === 3 && (await pageHeight()) === short + 85, String(await pageHeight()));
-  check('…and it must be answered or removed', (await create.isDisabled()) && (await needThird.isVisible()));
+  check('…and it must be answered or removed', (await create.isDisabled()) && (await noLine()) && (await endsUnderButton()) === 40);
   await blur(); await page.evaluate(() => scrollTo(0, 620)); await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/6-third-unanswered.png` });
   await page.getByLabel(/^Answer 3/).fill(SAMPLE[2][1]);
-  check('three answers: the card can be made', !(await create.isDisabled()) && (await needThird.count()) === 0);
+  check('three answers: the card can be made', !(await create.isDisabled()));
   await pickQuestion(page, 3, 'Biggest risk I’ve taken');
   check('the third can be an icebreaker too (changing the question keeps the answer)', (await slot(3).innerText()).includes('Biggest risk') && (await page.getByLabel(/^Answer 3/).inputValue()) === SAMPLE[2][1] && !(await create.isDisabled()));
   await slot(3).locator('button').click(); await dialog.waitFor();
@@ -125,8 +132,44 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   check('"remove" on its line does the same', (await add.count()) === 1 && (await page.locator('[data-prompt-slot] input').count()) === 2);
   await pickQuestion(page, 3, SAMPLE[2][0]); await page.getByLabel(/^Answer 3/).fill(SAMPLE[2][1]);
 
-  // 6. the paper title: one line, 200 characters at most
+  // 6. typed in English: the answers…
   const paper = page.getByLabel('Paper title');
+  const a1 = page.getByLabel(/^Answer 1/), a3 = page.getByLabel(/^Answer 3/);
+  /** The note sits on the line over a slot (the 20px that names its list), beside the label and clear of "remove". */
+  const onLine = (n) => page.evaluate((n) => {
+    const note = [...document.querySelectorAll('[role=status]')].find((el) => el.textContent.trim() === 'Please type in English.')?.getBoundingClientRect();
+    const slot = document.querySelector(`[data-prompt-slot="${n}"]`).getBoundingClientRect();
+    const remove = document.querySelector('button[aria-label="Remove this question"]');
+    const text = remove && document.createRange(); if (text) text.selectNodeContents(remove);
+    const r = text ? text.getBoundingClientRect() : null;
+    return !!note && note.bottom <= slot.top + 1 && note.top >= slot.top - 26 && note.left >= slot.left && note.right <= slot.right && (n !== 3 || note.right < r.left);
+  }, n);
+  await a1.click(); await page.keyboard.press('End'); await page.keyboard.insertText('한글');
+  check('Korean is not taken in an answer, and the line over it says why', (await a1.inputValue()) === SAMPLE[0][1] && (await english.count()) === 1 && (await onLine(1)), await a1.inputValue());
+  await page.evaluate(() => scrollTo(0, 620)); await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/6-english-only.png` });
+  await page.keyboard.type('!');
+  check('English is taken, the note goes', (await a1.inputValue()) === SAMPLE[0][1] + '!' && (await english.count()) === 0);
+  await page.keyboard.insertText('ㅎ'); const noted = await english.count(); await blur();
+  check('…and it goes when the field is left', noted === 1 && (await english.count()) === 0);
+  await a1.fill('Eun채 Lee 日本語é😀: 100% "ok"?');
+  check('mixed or pasted text keeps only the English part', (await a1.inputValue()) === 'Eun Lee : 100% "ok"?', await a1.inputValue());
+  await a1.fill('I’m “sure” – really… ok — yes');
+  check('the punctuation a phone types by itself (’ “ ” – — …) stays', (await a1.inputValue()) === 'I’m “sure” – really… ok — yes' && (await english.count()) === 0, await a1.inputValue());
+  await a1.fill(SAMPLE[0][1]);
+  await a3.click(); await page.keyboard.insertText('세번째');
+  check('the third answer too, its note clear of "remove"', (await a3.inputValue()) === SAMPLE[2][1] && (await english.count()) === 1 && (await onLine(3)), await a3.inputValue());
+  await blur();
+  // …and the paper title: one line, 200 characters at most
+  const hint = page.getByText('Presenting? Add your paper’s title');
+  await paper.click(); await page.keyboard.insertText('제목');
+  const where = await page.evaluate(() => { const note = [...document.querySelectorAll('[role=status]')].find((el) => el.textContent.trim() === 'Please type in English.')?.getBoundingClientRect(); const box = document.querySelector('textarea').getBoundingClientRect(); return !!note && note.bottom <= box.top && note.top >= box.top - 64 && note.left >= box.left; });
+  check('Korean is not taken in the paper title; the line over the box says why instead of the hint', (await paper.inputValue()) === '' && (await english.count()) === 1 && (await hint.count()) === 0 && where);
+  await page.screenshot({ path: `${OUT}/6-english-only-paper.png` });
+  await page.keyboard.type('S');
+  check('English is taken, the hint is back', (await paper.inputValue()) === 'S' && (await english.count()) === 0 && (await hint.count()) === 1);
+  await paper.fill('');
+  check('the fields say they are English', (await a1.getAttribute('lang')) === 'en' && (await paper.getAttribute('lang')) === 'en');
   await paper.click(); await page.keyboard.type('Squishy Bits:'); await page.keyboard.press('Enter');
   check('Enter in the title leaves the field instead of breaking the line', (await paper.inputValue()) === 'Squishy Bits:' && (await focused()) !== 'Paper title');
   await paper.fill('  Squishy   Bits:\nTangible Controls\n\nCast from Kitchen Silicone  '); await paper.blur();
@@ -169,7 +212,7 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   await page.goto(base + '/card', { waitUntil: 'networkidle' }); await page.waitForTimeout(800);
   t = await page.locator('body').innerText();
   check('a save from 2 truths and a lie: the two truths are the research answer and the "one more"', (await page.getByLabel(/^Answer 1/).inputValue()) === 'My advisor' && (await page.getByLabel(/^Answer 3/).inputValue()) === 'Night-shift nurses' && (await slot(3).innerText()).includes('hardest to recruit') && (await paper.inputValue()) === 'Kept Title');
-  check('…the made-up answer is gone, and the icebreaker is still to do', !(await page.content()).includes('A made-up answer') && (await slot(2).innerText()).includes('pick an icebreaker') && (await create.isDisabled()) && (await needTwo.isVisible()));
+  check('…the made-up answer is gone, and the icebreaker is still to do', !(await page.content()).includes('A made-up answer') && (await slot(2).innerText()).includes('pick an icebreaker') && (await create.isDisabled()));
 
   // 10. the shared helper the other scripts use
   await save({ name: 'Helper', affiliation: '', contact: '', about: '', prompts: [], paper: '' });

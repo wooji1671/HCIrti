@@ -281,8 +281,8 @@ export const AXIS_EMPTY = "#d9d9d9";
  * laid out in code (the owner asked for it without a design).
  */
 export const CARD = {
-  /** The page's height with a third question added; without it everything from the paper title down is `prompts.addShift` higher. */
-  h: 1492,
+  /** The page's height with a third question added (the create button and PAGE_END under it); without it everything from the paper title down is `prompts.addShift` higher. */
+  h: 1484,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -314,8 +314,6 @@ export const CARD = {
     box: { x: 25, y: 1258, w: 352, h: 86 },
   },
   button: { x: 66, y: 1379, w: 270, h: 65 },
-  /** Why the button is inactive (two 20px lines), in the room under it. */
-  note: { x: 31, y: 1449, w: 340 },
 } as const;
 
 /**

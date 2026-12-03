@@ -105,6 +105,25 @@ describe("the card's questions", () => {
   });
 });
 
+import { englishOnly } from "./card";
+
+describe("typing in English", () => {
+  it("keeps letters, digits, spaces and punctuation", () => {
+    const text = "Why do 9/10 HCI studies (still!) use N<20? It's \"fine\" - #sigh @chi & co: 50% ~ [x] {y} a+b=c; a_b|c\\d ^ $1 `ok`, *really*.";
+    expect(englishOnly(text)).toBe(text);
+  });
+  it("keeps what a phone's keyboard turns typed punctuation into", () => {
+    expect(englishOnly("I’m ‘sure’ “this” works – or not — maybe…")).toBe("I’m ‘sure’ “this” works – or not — maybe…");
+    expect(englishOnly("no\u00A0break")).toBe("no break");
+  });
+  it("drops other alphabets, accents and emoji, and nothing else", () => {
+    expect(englishOnly("안녕 hello 世界 world")).toBe(" hello  world");
+    expect(englishOnly("ㅎㅏㄴ")).toBe("");
+    expect(englishOnly("café naïve 😀 ok")).toBe("caf nave  ok");
+    expect(englishOnly("tab\there\nline")).toBe("tabhereline");
+  });
+});
+
 import { cardLink, decodeCard, encodeCard, parseCard, toPublicCard } from "./card";
 
 describe("card links", () => {

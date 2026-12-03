@@ -8,10 +8,8 @@ import { TYPES, isTypeCode } from "@/content/types";
 import { cardImage } from "@/lib/share";
 
 const HINT_GREY = "#8e8e8e";
-/** The back's header band, and the space between a band and the text. */
-const BAND = { h: 56, gap: 9 } as const;
-/** The footer band, as tall as the front's. */
-const FOOT = { h: 38 } as const;
+/** The back's header band (one line; two on a back with only a paper title), and the space around the text under it. */
+const BAND = { h: 40, tall: 56, gap: 12 } as const;
 
 /**
  * The card as an object with two sides: <MyCard> in front, and on its back
@@ -134,11 +132,14 @@ export function FlipCard({
 
 /**
  * The back of the card, the same 369×431 pixel frame: a band in the type's
- * colour with what this side is, each answer under its question (a research
- * question, an icebreaker to finish, perhaps one more; the order of the
- * settings screen), the paper title as an invitation, and whose card it is in
- * the footer band. With only a paper title that is all the back shows. Like
- * the front it is also exported as an image, so plain CSS only.
+ * colour with what this side is ("get to know me"), then each answer under its
+ * question (a research question, an icebreaker to finish, perhaps one more;
+ * the order of the settings screen) and the paper title as an invitation. The
+ * rest of the card is theirs: no line under the band's title and no footer
+ * with the name and the type (the owner asked for the room, 2026-12-03). With
+ * only a paper title that is all the back shows, under a band that still says
+ * "Come to my session!". Like the front it is also exported as an image, so
+ * plain CSS only.
  *
  * The text block is laid out in em and shrinks as a whole until it fits
  * (three two-line answers and a 200-character title still do).
@@ -147,6 +148,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
   const answers = card.prompts.length > 0;
+  const band = answers ? BAND.h : BAND.tall;
 
   return (
     <div ref={ref} className="relative" style={{ width: CARD_SIZE.w, height: CARD_SIZE.h }}>
@@ -154,12 +156,12 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
       <div className="absolute inset-[4px]" style={{ background: CREAM, clipPath: stepped(6, 2) }} />
 
       {/* header band: joins the frame, so the top of this side is one block of the type's colour */}
-      <div className="absolute flex flex-col items-center justify-center gap-[5px]" style={{ left: 4, right: 4, top: 4, height: BAND.h, background: deep, color: CREAM }}>
+      <div className="absolute flex flex-col items-center justify-center gap-[5px]" style={{ left: 4, right: 4, top: 4, height: band, background: deep, color: CREAM }}>
         <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "my CHI’27 paper"}</span>
-        <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">{answers ? "Ask me about these!" : "Come to my session!"}</span>
+        {!answers && <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">Come to my session!</span>}
       </div>
 
-      <Fit mode="height" center max={answers ? 20 : 26} min={8} className="absolute" style={{ left: 22, top: 4 + BAND.h + BAND.gap, width: 325, height: CARD_SIZE.h - 4 - BAND.h - BAND.gap - FOOT.h - 4 - BAND.gap, color: INK }}>
+      <Fit mode="height" center max={answers ? 20 : 26} min={8} className="absolute" style={{ left: 22, top: 4 + band + BAND.gap, width: 325, height: CARD_SIZE.h - 4 - band - BAND.gap - BAND.gap - 4, color: INK }}>
         {answers && (
           <div className="flex flex-col" style={{ gap: "0.75em" }}>
             {card.prompts.map((p) => (
@@ -190,17 +192,6 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
             </div>
           ))}
       </Fit>
-
-      {/* footer band: whose card this is, as a saved image of this side has no front to say so */}
-      <div className="absolute flex items-center justify-center gap-[8px] px-[16px]" style={{ left: 4, right: 4, bottom: 4, height: FOOT.h, background: soft, clipPath: stepped(6, 2, "bottom") }}>
-        <Fit mode="width" max={14} min={9} className="font-silk min-w-0 leading-none font-bold tracking-[-0.1px] whitespace-nowrap uppercase" style={{ color: INK, maxWidth: 250 }}>
-          {card.name}
-        </Fit>
-        <span className="shrink-0" style={{ width: 4, height: 4, background: deep }} />
-        <span className="font-press shrink-0 text-[12px] leading-none tracking-[-0.01em]" style={{ color: deep }}>
-          {type.code}
-        </span>
-      </div>
     </div>
   );
 }
