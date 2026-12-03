@@ -273,16 +273,16 @@ export const AXIS_EMPTY = "#d9d9d9";
 
 /**
  * Frame "3-card setting" (402 wide; it scrolls): the result header, a bigger
- * avatar, four pill inputs, "get to know me" (a research question, an
- * icebreaker and an optional third, each with its answer), the paper title
+ * avatar, four pill inputs, "get to know me" (a research question and one
+ * from "beyond conference", each with its answer), the paper title
  * and the create button. The header, avatar and pills are the
  * frame's; the text labels in the frame (name 392, contact 445, about 505)
  * are the vertical centres of the 49px pills. Everything under the pills was
  * laid out in code (the owner asked for it without a design).
  */
 export const CARD = {
-  /** The page's height with a third question added (the create button and PAGE_END under it); without it everything from the paper title down is `prompts.addShift` higher. */
-  h: 1484,
+  /** The page's height: the create button and PAGE_END under it. */
+  h: 1338,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -296,24 +296,21 @@ export const CARD = {
   prompts: {
     label: { x: 31, y: 623 },
     hint: { x: 31, y: 652, w: 340 },
-    /** The 20px line over each slot that names its list ("HCI research", "icebreaker", "one more"). */
+    /** The 20px line over each slot that names its list ("HCI research", "beyond conference"). */
     kind: { x: 31, w: 340, h: 20 },
-    /** Three slots as wide as the pills, each 12px under the one before with its line: the question row (two lines of text fit) over the answer field. */
-    slot: { x: 25, w: 352, h: 114, ys: [728, 874, 1020] },
+    /** Two slots as wide as the pills, the second 12px under the first with its line: the question row (two lines of text fit) over the answer field. */
+    slot: { x: 25, w: 352, h: 114, ys: [728, 874] },
     question: { h: 62 },
     answer: { x: 10, y: 62, w: 332, h: 42 },
-    /** Until a third question is added its place holds this button ("+ add one more question"), a pill high... */
-    add: { x: 25, y: 1000, w: 352, h: 49 },
-    /** ...and the page is this much shorter (a slot and its line, less the button). */
-    addShift: 85,
   },
+  /** 35px under the second slot, like "get to know me" under the pills. */
   paper: {
-    label: { x: 31, y: 1169 },
-    hint: { x: 31, y: 1198, w: 340 },
+    label: { x: 31, y: 1023 },
+    hint: { x: 31, y: 1052, w: 340 },
     /** Three 22px lines of the title; a longer one scrolls inside the box. */
-    box: { x: 25, y: 1258, w: 352, h: 86 },
+    box: { x: 25, y: 1112, w: 352, h: 86 },
   },
-  button: { x: 66, y: 1379, w: 270, h: 65 },
+  button: { x: 66, y: 1233, w: 270, h: 65 },
 } as const;
 
 /**

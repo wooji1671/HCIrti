@@ -35,8 +35,8 @@ const CASES = [
     if (k.aff) await page.getByLabel('affiliation').fill(k.aff);
     if (k.contact) await page.getByLabel('contact').fill(k.contact);
     await page.getByLabel('a little about me').fill(k.about.slice(0, 60));
-    if (k.prompts) await fillPrompts(page); // two with three answers and a paper...
-    else await fillPrompts(page, SAMPLE_MIN, ''); // ...two with the two a card needs
+    if (k.prompts) await fillPrompts(page); // two with the answers and a paper...
+    else await fillPrompts(page, SAMPLE_MIN, ''); // ...two with the answers only
     if (i === 0) await page.screenshot({ path: 'scripts/e2e/out/card/settings.png', fullPage: true });
     await page.getByRole('button', { name: /create my card/i }).click();
     await page.waitForURL('**/card/mine', { timeout: 15000 }); await page.waitForTimeout(1500);

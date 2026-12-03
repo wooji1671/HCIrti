@@ -17,12 +17,14 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
 const enc = (c) => Buffer.from(JSON.stringify([c.name, c.contact, c.about, '', '', c.type, c.affiliation, (c.prompts || []).map((p) => [p.q, p.a]), c.paper || '']), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fill = (text, n) => (text + ' ').repeat(20).slice(0, n).trim().padEnd(n, 'm');
 const person = { name: 'Minji Park', contact: 'minji@example.org', about: 'I prototype with whatever is in the kitchen. Say hi!', type: 'TSVX', affiliation: 'Seoul National University' };
-// As a card is published: a research question, an icebreaker, one more.
-const BOTH = { ...person, prompts: [{ q: 'place', a: 'In a moving subway car' }, { q: 'together', a: 'build a synth out of tofu' }, { q: 'food', a: 'Tteokbokki, extra spicy' }], paper: 'Squishy Bits: Tangible Controls Cast from Kitchen Silicone' };
-const TWO = { ...person, name: 'Daniel Ortiz', type: 'PQIN', prompts: [{ q: 'longest', a: 'A diary study that ran for 14 months' }, { q: 'geek', a: 'mechanical keyboards and bad sci-fi' }] };
+// As a card is published: a research question, then one from "beyond conference".
+const BOTH = { ...person, prompts: [{ q: 'desperate', a: 'Handed out flyers in a moving subway car' }, { q: 'buddy', a: 'wants to build a synth out of tofu' }], paper: 'Squishy Bits: Tangible Controls Cast from Kitchen Silicone' };
+const TWO = { ...person, name: 'Daniel Ortiz', type: 'PQIN', prompts: [{ q: 'stuck', a: 'A long walk, then a diary study' }, { q: 'geek', a: 'mechanical keyboards and bad sci-fi' }] };
+// A card made with the first lists, when there could be three answers: its questions are still shown, the first two of them.
+const OLD = { ...person, name: 'Hannah Weber', type: 'TQIX', prompts: [{ q: 'place', a: 'In a moving subway car' }, { q: 'together', a: 'build a synth out of tofu' }, { q: 'food', a: 'Tteokbokki, extra spicy' }] };
 const PAPER = { ...person, name: 'Sora Lee', type: 'PSIN', paper: 'Who Waters the Plants? Shared Care Routines in Hybrid Research Labs' };
 const PLAIN = { ...person, name: 'Yuki Tanaka', type: 'TQVN' };
-const FULL = { ...person, name: 'Maximilian von Hohenzollern-Si', type: 'TQIN', prompts: [{ q: 'recruit', a: fill('A year-long diary study with long-haul truck drivers who had no phones', 80) }, { q: 'pittsburgh', a: fill('WWWW MMMM', 80) }, { q: 'after-chi', a: fill('I slept for two days, then opened the reviews of last year and cried', 80) }], paper: fill('A Very Long Paper Title That Keeps Going: Understanding How Researchers in Human-Computer Interaction Write Extremely Long Titles for Their Conference Papers, and Why Reviewers Read Them Anyway', 200) };
+const FULL = { ...person, name: 'Maximilian von Hohenzollern-Si', type: 'TQIN', prompts: [{ q: 'rejected', a: fill('A year-long diary study with long-haul truck drivers who had no phones', 80) }, { q: 'app', a: fill('WWWW MMMM', 80) }], paper: fill('A Very Long Paper Title That Keeps Going: Understanding How Researchers in Human-Computer Interaction Write Extremely Long Titles for Their Conference Papers, and Why Reviewers Read Them Anyway', 200) };
 
 /** What the flip looks like right now: the side, each face's opacity, and the animations on the turning plane. */
 const flipState = (page) => page.evaluate(() => {
@@ -82,8 +84,8 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   check('…to the back', s.side === 'back' && s.front === 0 && s.back === 1, JSON.stringify(s));
   check('…and the peek is over for good', !s.peek && !s.animations.includes('flip-peek'), s.animations.join());
   const back = squash(await page.locator('.flip-back').innerText());
-  const order = ['unexpected place', 'In a moving subway car', 'Together we could', 'build a synth out of tofu', 'research isn’t going well', 'Tteokbokki, extra spicy', 'come to my session', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
-  check('the back: "get to know me", each answer under its question in the order of the settings screen, then the paper', /^get to know me where’s the most unexpected/i.test(back) && order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1])), back.slice(0, 110));
+  const order = ['done to recruit participants?', 'Handed out flyers in a moving subway car', 'research buddy who...', 'wants to build a synth out of tofu', 'come to my session', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
+  check('the back: "get to know me", each answer under its question in the order of the settings screen, then the paper', /^get to know me what’s the most desperate thing you’ve ever done/i.test(back) && order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1])), back.slice(0, 110));
   check('…and nothing else: no line under the title, no name or type at the bottom', !/ask me about these/i.test(back) && !/minji park|tsvx/i.test(back) && /Cast from Kitchen Silicone$/.test(back), back.slice(-40));
   check('…and nothing left of 2 truths and a lie', !/truth|\blie\b/i.test(back), back.slice(0, 60));
   const front = await page.evaluate(() => { const f = document.querySelector('.flip-front'); return { hidden: f.getAttribute('aria-hidden'), inert: f.inert, on: document.elementFromPoint(innerWidth / 2, document.querySelector('.flip').getBoundingClientRect().top + 200).closest('.flip-face').className }; });
@@ -105,8 +107,15 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   page = await visit(TWO);
   await page.locator('.flip-card').tap(); await settle(page);
   const two = squash(await page.locator('.flip-back').innerText());
-  check('a card with two answers and no paper: just the two', /longest-running research project\? A diary study that ran for 14 months I geek out on \/ I go crazy for mechanical keyboards and bad sci-fi$/i.test(two) && /^get to know me what’s my longest/i.test(two) && !/paper|daniel|pqin/i.test(two), two.slice(0, 120));
+  check('a card with two answers and no paper: just the two', /stuck on your research\? A long walk, then a diary study I geek out about \/ I go crazy for\.\.\. mechanical keyboards and bad sci-fi$/i.test(two) && /^get to know me what’s your go-to routine/i.test(two) && !/paper|daniel|pqin/i.test(two), two.slice(0, 120));
   await page.screenshot({ path: `${OUT}/shared-back-two.png`, fullPage: true });
+  await page.context().close();
+
+  // --- a card made with the first lists, with three answers ---------------------------------------
+  page = await visit(OLD);
+  await page.locator('.flip-card').tap(); await settle(page);
+  const old = squash(await page.locator('.flip-back').innerText());
+  check('a card from the first lists still shows its questions, the first two of three', /^get to know me where’s the most unexpected place i’ve done research\? In a moving subway car Together we could build a synth out of tofu$/i.test(old), old.slice(0, 140));
   await page.context().close();
 
   // --- only a paper title -------------------------------------------------------------------
@@ -191,7 +200,7 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   await page.locator('.flip-card').tap(); await settle(page);
   check('…and after a flip on the back', /the back$/.test(await top()), await top());
   const mine = squash(await page.locator('.flip-back').innerText());
-  check('…which has my three answers under their questions and my paper', SAMPLE.every(([, a]) => mine.includes(a)) && /GOAT HCI RESEARCHER\? Douglas.*TOGETHER WE COULD build.*WEIRDEST MATERIAL/i.test(mine) && mine.includes(SAMPLE_PAPER), mine.slice(0, 80));
+  check('…which has my two answers under their questions and my paper', SAMPLE.every(([, a]) => mine.includes(a)) && /FAVORITE HCI RESEARCHER\? Douglas.*RESEARCH BUDDY WHO\.\.\. builds/i.test(mine) && mine.includes(SAMPLE_PAPER), mine.slice(0, 80));
   await page.screenshot({ path: `${OUT}/mine-back.png` });
   await page.getByRole('button', { name: /my card collection/i }).click(); await page.waitForURL('**/cards'); await page.waitForTimeout(600);
   await page.goBack(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(600);

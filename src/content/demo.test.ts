@@ -21,11 +21,10 @@ describe("test shortcut data", () => {
     for (const c of cards) {
       expect(parseCard(c.card), c.card.name).toEqual(c.card);
       expect(isTypeCode(c.card.type)).toBe(true);
-      // answered as the settings screen has it: a research question, an icebreaker, then one more from either list
-      if (c.card.prompts.length) expect(c.card.prompts.slice(0, 2).map((p) => promptKind(p.q)), c.card.name).toEqual(["research", "icebreaker"]);
+      // answered as the settings screen has it: a research question, then one from "beyond conference"
+      if (c.card.prompts.length) expect(c.card.prompts.map((p) => promptKind(p.q)), c.card.name).toEqual(["research", "icebreaker"]);
     }
-    expect(cards.filter((c) => c.card.prompts.length === 2).length).toBeGreaterThanOrEqual(2);
-    expect(cards.filter((c) => c.card.prompts.length === 3).length).toBeGreaterThanOrEqual(2);
+    expect(cards.filter((c) => c.card.prompts.length === 2).length).toBeGreaterThanOrEqual(4);
     expect(cards.some((c) => c.card.prompts.length === 0 && !c.card.paper)).toBe(true);
     expect(cards.some((c) => c.card.prompts.length === 0 && c.card.paper)).toBe(true);
     expect(cards.some((c) => c.card.prompts.length > 0 && c.card.paper)).toBe(true);

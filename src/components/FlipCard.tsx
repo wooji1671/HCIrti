@@ -141,8 +141,8 @@ export function FlipCard({
 /**
  * The back of the card, the same 369×431 pixel frame: a band in the type's
  * colour with what this side is ("get to know me"), then each answer under its
- * question (a research question, an icebreaker to finish, perhaps one more;
- * the order of the settings screen) and the paper title as an invitation. The
+ * question (a research question, then a sentence of "beyond conference" to
+ * finish; the order of the settings screen) and the paper title as an invitation. The
  * rest of the card is theirs: no line under the band's title and no footer
  * with the name and the type (the owner asked for the room, 2026-12-03). With
  * only a paper title that is all the back shows, under a band that still says
@@ -150,7 +150,8 @@ export function FlipCard({
  * plain CSS only.
  *
  * The text block is laid out in em and shrinks as a whole until it fits
- * (three two-line answers and a 200-character title still do).
+ * (two three-line questions with 80-character answers and a 200-character
+ * title still do).
  */
 export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTMLDivElement> }) {
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
@@ -175,7 +176,8 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
             {card.prompts.map((p) => (
               <div key={p.q}>
                 <div className="font-silk text-bubble-text font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38 }}>
-                  {promptText(p.q)}
+                  {/* Silkscreen draws "…" as a low dash: three full stops read as what they are. */}
+                  {promptText(p.q)?.replace(/…/g, "...")}
                 </div>
                 <div className="font-jersey25 tracking-[-0.2px] break-words" style={{ marginTop: "0.3em", padding: "0.22em 0.6em 0.26em", fontSize: "1.15em", lineHeight: 1.18, background: soft, clipPath: stepped(4, 2) }}>
                   {p.a}

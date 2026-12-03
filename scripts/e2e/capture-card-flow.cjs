@@ -23,8 +23,8 @@ const MY_SLUG = 'k7m2x9qa';
 // Three of the sample collection's people (src/content/demo.ts), under the short ids a server would give them.
 const DANIEL = 'dn4k2m8q';
 const FRIENDS = {
-  [DANIEL]: { name: 'Daniel Ortiz', affiliation: 'Carnegie Mellon HCII', contact: 'daniel@example.org', about: 'Speculative design, coffee, repeat.', prompts: [{ q: 'longest', a: 'A diary study that ran for 14 months' }, { q: 'geek', a: 'mechanical keyboards and bad sci-fi' }], paper: '', type: 'PQIN' },
-  hw7x3p5t: { name: 'Hannah Weber', affiliation: 'TU Berlin', contact: 'hannah@example.org', about: 'I build odd tools for odd jobs.', prompts: [{ q: 'material', a: 'Bicycle inner tubes' }, { q: 'teach-me', a: 'sourdough. Mine keeps dying.' }, { q: 'method', a: 'Wizard of Oz, every single time' }], paper: '', type: 'TSIX' },
+  [DANIEL]: { name: 'Daniel Ortiz', affiliation: 'Carnegie Mellon HCII', contact: 'daniel@example.org', about: 'Speculative design, coffee, repeat.', prompts: [{ q: 'rejected', a: 'The diary study: four tries in 14 months' }, { q: 'geek', a: 'mechanical keyboards and bad sci-fi' }], paper: '', type: 'PQIN' },
+  hw7x3p5t: { name: 'Hannah Weber', affiliation: 'TU Berlin', contact: 'hannah@example.org', about: 'I build odd tools for odd jobs.', prompts: [{ q: 'stuck', a: 'Rebuild the prototype out of bicycle inner tubes' }, { q: 'teach-me', a: 'sourdough. Mine keeps dying.' }], paper: '', type: 'TSIX' },
   yt9c6r2v: { name: 'Yuki Tanaka', affiliation: 'University of Tokyo', contact: 'yuki@example.org', about: 'Fieldwork is my happy place.', prompts: [], paper: '', type: 'PSIX' },
 };
 // Made-up numbers for "CHI 2027 HCIrti stats" (140 players).
@@ -126,15 +126,13 @@ desk.filter(ImageFilter.GaussianBlur(0.9)).save('${OUT}/camera.png')
   await page.getByLabel('a little about me').fill(ME.about);
   await settle(page); await page.waitForTimeout(400);
   await shot(page, '3-card-setting-empty');
-  // The list of "add one more question" has both lists; on a screen tall enough it shows all 20 questions.
-  await page.setViewportSize({ width: 402, height: 1600 }); await page.waitForTimeout(300);
-  await page.getByRole('button', { name: /add one more question/i }).click();
-  const dialog = page.getByRole('dialog', { name: 'Pick a question' }); await dialog.waitFor(); await page.waitForTimeout(700);
-  const listHeight = Math.ceil((await dialog.boundingBox()).height);
-  await page.setViewportSize({ width: 402, height: listHeight + 96 }); await page.waitForTimeout(500);
-  await shot(page, '3-card-setting-question-list', {});
-  await page.keyboard.press('Escape'); await dialog.waitFor({ state: 'detached' });
-  await page.setViewportSize(VIEW.viewport); await page.waitForTimeout(300);
+  // The two question lists, each over the part of the page its slot is on.
+  const dialog = page.getByRole('dialog', { name: 'Pick a question' });
+  for (const [n, name] of [[1, '3-card-setting-question-list'], [2, '3-card-setting-question-list-2']]) {
+    await page.locator(`[data-prompt-slot="${n}"] button`).click(); await dialog.waitFor(); await page.waitForTimeout(700);
+    await shot(page, name, {});
+    await page.keyboard.press('Escape'); await dialog.waitFor({ state: 'detached' });
+  }
   await fillPrompts(page);
   await settle(page); await page.waitForTimeout(400);
   await shot(page, '3-card-setting');

@@ -112,7 +112,7 @@ function server() {
   check('phone: …with its QR (the same link as on the PC)', qr && (await state(phone)).cardLink === made.cardLink);
   await phone.screenshot({ path: `${OUT}/phone-my-card.png` });
   await phone.getByRole('button', { name: /edit my card/i }).click(); await phone.waitForURL('**/card'); await phone.waitForTimeout(600);
-  check('phone: "edit my card" has the settings of the PC', (await phone.getByLabel('name', { exact: true }).inputValue()) === 'Eunchae Lee' && (await phone.getByLabel(/^Answer 1/).inputValue()) === SAMPLE[0][1] && (await phone.getByLabel(/^Answer 2/).inputValue()) === SAMPLE[1][1] && (await phone.getByLabel(/^Answer 3/).inputValue()) === SAMPLE[2][1] && (await phone.getByLabel('Paper title').inputValue()) === SAMPLE_PAPER && !(await phone.getByRole('button', { name: /create my card/i }).isDisabled()));
+  check('phone: "edit my card" has the settings of the PC', (await phone.getByLabel('name', { exact: true }).inputValue()) === 'Eunchae Lee' && (await phone.getByLabel(/^Answer 1/).inputValue()) === SAMPLE[0][1] && (await phone.getByLabel(/^Answer 2/).inputValue()) === SAMPLE[1][1] && (await phone.getByLabel('Paper title').inputValue()) === SAMPLE_PAPER && !(await phone.getByRole('button', { name: /create my card/i }).isDisabled()));
 
   // --- edited on the phone: the PC gets it at its next login, even over a draft --------------------
   await phone.getByLabel('a little about me').fill('Edited on my phone'); await phone.getByRole('button', { name: /create my card/i }).click();
@@ -132,7 +132,7 @@ function server() {
   check('no card yet: the result asks to create one', (await createButton(tablet).count()) === 1 && (await shareButton(tablet).count()) === 0 && (await state(tablet)).cardLink === null);
   check('…and it has nothing of the other account', (await state(tablet)).card.name !== 'Eunchae Lee');
   // The card is made elsewhere meanwhile; this device shows the result again.
-  Object.assign(db.accounts[1], { card: { name: 'Late Card', affiliation: '', contact: '', about: 'made elsewhere', prompts: [{ q: 'goat', a: 'my advisor' }, { q: 'together', a: 'write a paper' }], paper: '', type: 'PQIN' }, slug: 'late9q2m' });
+  Object.assign(db.accounts[1], { card: { name: 'Late Card', affiliation: '', contact: '', about: 'made elsewhere', prompts: [{ q: 'favorite', a: 'my advisor' }, { q: 'buddy', a: 'writes papers with me' }], paper: '', type: 'PQIN' }, slug: 'late9q2m' });
   await tablet.reload({ waitUntil: 'networkidle' }); await tablet.waitForTimeout(1200);
   check('made on another device since: the result finds it and offers "share my card"', new URL(tablet.url()).pathname === '/result' && (await shareButton(tablet).count()) === 1 && /\/c\?id=late9q2m$/.test((await state(tablet)).cardLink), `${tablet.url()} ${(await state(tablet)).cardLink}`);
   // A card this device already shows is not fetched again on the result (its settings may be half-edited).

@@ -5,40 +5,30 @@
 
 /**
  * Questions for the card (the owner's idea, after Hinge's profile prompts): the
- * player picks one about their HCI research and one icebreaker and answers
- * them, and may add a third from either list. The answers are on the back of
- * the card. (For a day this was "2 truths and a lie", with three research
- * questions and one made-up answer; the owner dropped the lie.)
+ * player picks one about their HCI research and one from "beyond conference"
+ * and answers them. The answers are on the back of the card. Both lists are
+ * the owner's wording and order (2026-12-03; the first lists had twelve and
+ * eight, and for a few days a third answer could be added from either).
  *
- * The research questions are English versions of the owner's Korean list, the
- * icebreakers the owner's own wording, both in the owner's order.
- * Ids are persisted (device, server, card links): never rename them.
+ * Ids are persisted (device, server, card links): never rename them. A question
+ * that was reworded kept its id.
  */
 export const RESEARCH_PROMPTS = [
-  { id: "goat", text: "Who’s my GOAT HCI researcher?" },
-  { id: "fav-paper", text: "What’s my favorite HCI paper?" },
-  { id: "longest", text: "What’s my longest-running research project?" },
-  { id: "recruit", text: "Which study was the hardest to recruit participants for?" },
-  { id: "big-n", text: "What’s the largest N I’ve ever had in a study?" },
-  { id: "place", text: "Where’s the most unexpected place I’ve done research?" },
-  { id: "material", text: "What’s the weirdest material I’ve prototyped with?" },
-  { id: "session", text: "Which CHI’27 session am I most excited about?" },
-  { id: "title", text: "Which CHI’27 paper title has stuck with me?" },
-  { id: "food", text: "What do I eat when my research isn’t going well?" },
-  { id: "method", text: "Which HCI method fascinates me the most?" },
-  { id: "after-chi", text: "What did I do right after submitting my CHI’27 paper?" },
+  { id: "favorite", text: "What’s your favorite HCI paper / who’s your favorite HCI researcher?" },
+  { id: "rejected", text: "Which of your papers got rejected the most times before it finally got accepted?" },
+  { id: "desperate", text: "What’s the most desperate thing you’ve ever done to recruit participants?" },
+  { id: "session", text: "Which CHI ’27 session are you most excited about?" },
+  { id: "stuck", text: "What’s your go-to routine when you’re stuck on your research?" },
+  { id: "after-chi", text: "What was the first thing you did after submitting to CHI ’27?" },
 ] as const;
 
-/** Sentence starters: the answer finishes the sentence. */
+/** Sentence starters: the answer finishes the sentence. In the code this list is still the "icebreaker" kind, its first name. */
 export const ICEBREAKER_PROMPTS = [
-  { id: "geek", text: "I geek out on / I go crazy for" },
-  { id: "pleasures", text: "My simple pleasures are" },
-  { id: "together", text: "Together we could" },
-  { id: "this-year", text: "This year, I really want to" },
-  { id: "pittsburgh", text: "What I’m looking forward to in Pittsburgh is" },
-  { id: "teach-me", text: "Teach me something about" },
-  { id: "get-along", text: "We’ll get along if" },
-  { id: "risk", text: "Biggest risk I’ve taken" },
+  { id: "geek", text: "I geek out about / I go crazy for…" },
+  { id: "pittsburgh", text: "The thing I’m most excited to do in Pittsburgh is…" },
+  { id: "teach-me", text: "Teach me something about…" },
+  { id: "buddy", text: "I’d love to find a research buddy who…" },
+  { id: "app", text: "The app or service I’m having the most fun with lately is…" },
 ] as const;
 
 export type PromptKind = "research" | "icebreaker";
@@ -46,32 +36,55 @@ export type PromptKind = "research" | "icebreaker";
 /** The two lists, with the name each has on the settings screen. */
 export const PROMPT_LISTS: readonly { kind: PromptKind; label: string; prompts: readonly { id: string; text: string }[] }[] = [
   { kind: "research", label: "HCI research", prompts: RESEARCH_PROMPTS },
-  { kind: "icebreaker", label: "icebreaker", prompts: ICEBREAKER_PROMPTS },
+  { kind: "icebreaker", label: "beyond conference", prompts: ICEBREAKER_PROMPTS },
 ];
 
 export type PromptId = (typeof RESEARCH_PROMPTS)[number]["id"] | (typeof ICEBREAKER_PROMPTS)[number]["id"];
 
-const PROMPT_INFO: ReadonlyMap<string, { text: string; kind: PromptKind }> = new Map(PROMPT_LISTS.flatMap((l) => l.prompts.map((p) => [p.id, { text: p.text, kind: l.kind }] as const)));
+/**
+ * Questions of the first lists that are not offered any more. A card or a save
+ * that answered one still shows it, in the words it was answered in; it cannot
+ * be picked again.
+ */
+export const RETIRED_PROMPTS: readonly { id: string; kind: PromptKind; text: string }[] = [
+  { id: "goat", kind: "research", text: "Who’s my GOAT HCI researcher?" },
+  { id: "fav-paper", kind: "research", text: "What’s my favorite HCI paper?" },
+  { id: "longest", kind: "research", text: "What’s my longest-running research project?" },
+  { id: "recruit", kind: "research", text: "Which study was the hardest to recruit participants for?" },
+  { id: "big-n", kind: "research", text: "What’s the largest N I’ve ever had in a study?" },
+  { id: "place", kind: "research", text: "Where’s the most unexpected place I’ve done research?" },
+  { id: "material", kind: "research", text: "What’s the weirdest material I’ve prototyped with?" },
+  { id: "title", kind: "research", text: "Which CHI’27 paper title has stuck with me?" },
+  { id: "food", kind: "research", text: "What do I eat when my research isn’t going well?" },
+  { id: "method", kind: "research", text: "Which HCI method fascinates me the most?" },
+  { id: "pleasures", kind: "icebreaker", text: "My simple pleasures are" },
+  { id: "together", kind: "icebreaker", text: "Together we could" },
+  { id: "this-year", kind: "icebreaker", text: "This year, I really want to" },
+  { id: "get-along", kind: "icebreaker", text: "We’ll get along if" },
+  { id: "risk", kind: "icebreaker", text: "Biggest risk I’ve taken" },
+];
 
-/** The question behind a prompt id; undefined for an id that is not (or no longer) in the lists. */
+const PROMPT_INFO: ReadonlyMap<string, { text: string; kind: PromptKind }> = new Map([
+  ...RETIRED_PROMPTS.map((p) => [p.id, { text: p.text, kind: p.kind }] as const),
+  ...PROMPT_LISTS.flatMap((l) => l.prompts.map((p) => [p.id, { text: p.text, kind: l.kind }] as const)),
+]);
+
+/** The question behind a prompt id (one of the lists, or a retired one); undefined for an id that never was one. */
 export function promptText(id: string): string | undefined {
   return PROMPT_INFO.get(id)?.text;
 }
 
-/** Which list a prompt id is from. */
+/** Which list a prompt id is (or was) from. */
 export function promptKind(id: string): PromptKind | undefined {
   return PROMPT_INFO.get(id)?.kind;
 }
 
 /**
- * The slots of the settings screen, in order: a research question, an
- * icebreaker, and one more from either list. The first two are the card's
- * minimum; the third is the player's choice.
+ * The slots of the settings screen, in order: a research question, then one
+ * from "beyond conference". A card has both answered, or neither.
  */
-export const SLOT_KINDS: readonly (readonly PromptKind[])[] = [["research"], ["icebreaker"], ["research", "icebreaker"]];
+export const SLOT_KINDS: readonly (readonly PromptKind[])[] = [["research"], ["icebreaker"]];
 export const PROMPT_SLOTS = SLOT_KINDS.length;
-/** How many of the slots (from the first) a card needs answered. */
-export const REQUIRED_SLOTS = 2;
 
 export const LIMITS = { name: 30, affiliation: 40, contact: 60, about: 60, answer: 80, paper: 200 } as const;
 
@@ -114,44 +127,33 @@ export const EMPTY_CARD: CardSettings = { name: "", affiliation: "", contact: ""
 
 /**
  * Saved settings → exactly PROMPT_SLOTS slots, each empty or holding a question
- * its slot allows, no question twice (saves from before the questions existed
- * have none).
- *
- * A save from the day of "2 truths and a lie" has research questions in all
- * three slots, the third being the made-up answer. It is told by the research
- * question in the icebreaker's slot: its two truths become the research answer
- * and the "one more", and the lie is dropped rather than shown as an answer.
+ * of its slot's list (saves from before the questions existed have none).
+ * What an older save has beyond that is left out: a third answer, or, from the
+ * day of "2 truths and a lie", a research question in the second slot.
  */
 export function promptSlots(value: unknown): PromptAnswer[] {
   const saved = (Array.isArray(value) ? value : []) as (Partial<PromptAnswer> | null | undefined)[];
-  const withLie = typeof saved[1]?.q === "string" && promptKind(saved[1].q) === "research";
-  const source = withLie ? [saved[0], null, saved[1]] : saved;
-  const seen = new Set<string>();
   return emptyPrompts().map((empty, i) => {
-    const s = source[i];
+    const s = saved[i];
     const kind = typeof s?.q === "string" ? promptKind(s.q) : undefined;
-    if (!s || typeof s.q !== "string" || !kind || !SLOT_KINDS[i].includes(kind) || seen.has(s.q)) return empty;
-    seen.add(s.q);
+    if (!s || typeof s.q !== "string" || !kind || !SLOT_KINDS[i].includes(kind)) return empty;
     return { q: s.q, a: typeof s.a === "string" ? s.a.slice(0, LIMITS.answer) : "" };
   });
 }
 
 /**
- * How far the questions are filled in. "complete": the first REQUIRED_SLOTS
- * slots are answered, and the third is either answered too or left alone (a
- * question picked there and not answered is unfinished). "empty": nothing
- * picked yet. Only "complete" can be published.
+ * How far the questions are filled in. "complete": every slot has its question
+ * answered. "empty": nothing picked yet. Only "complete" can be published.
  */
 export function promptsProgress(prompts: readonly PromptAnswer[]): "empty" | "partial" | "complete" {
   const slots = promptSlots(prompts);
   if (slots.every((p) => !p.q)) return "empty";
-  const answered = (p: PromptAnswer) => !!p.q && !!p.a.trim();
-  return slots.every((p, i) => (i < REQUIRED_SLOTS ? answered(p) : !p.q || answered(p))) ? "complete" : "partial";
+  return slots.every((p) => !!p.q && !!p.a.trim()) ? "complete" : "partial";
 }
 
 /** One answered question as a card shows it. */
 export interface CardPrompt {
-  /** Question id (RESEARCH_PROMPTS, ICEBREAKER_PROMPTS). */
+  /** Question id (RESEARCH_PROMPTS, ICEBREAKER_PROMPTS, or a retired one). */
   q: string;
   a: string;
 }
@@ -162,7 +164,7 @@ export interface PublicCard {
   affiliation: string;
   contact: string;
   about: string;
-  /** The answered questions, in the order of the settings screen: none (a card from before them), or up to PROMPT_SLOTS. */
+  /** The answered questions, in the order of the settings screen: PROMPT_SLOTS of them, or none (a card from before them). */
   prompts: CardPrompt[];
   /** Title of the paper the owner presents ("" = none). */
   paper: string;
@@ -177,7 +179,7 @@ export function toPublicCard(card: CardSettings, type: string): PublicCard {
     affiliation: (card.affiliation ?? "").trim().slice(0, LIMITS.affiliation),
     contact: card.contact.trim().slice(0, LIMITS.contact),
     about: card.about.trim().slice(0, LIMITS.about),
-    prompts: promptsProgress(slots) === "complete" ? slots.filter((p) => p.q).map((p) => ({ q: p.q, a: p.a.trim().slice(0, LIMITS.answer) })) : [],
+    prompts: promptsProgress(slots) === "complete" ? slots.map((p) => ({ q: p.q, a: p.a.trim().slice(0, LIMITS.answer) })) : [],
     paper: oneLine(card.paper ?? "").slice(0, LIMITS.paper),
     type,
   };
@@ -204,9 +206,10 @@ export function oneLine(text: string): string {
 
 /**
  * Untrusted prompts (a link or the server) → the known, distinct, answered
- * questions among them, PROMPT_SLOTS at most. An entry that is not one is left
- * out, and so is one marked `lie`: a card made on the day of "2 truths and a
- * lie" keeps its two truths.
+ * questions among them, PROMPT_SLOTS at most: a card made while there could be
+ * three shows its first two. An entry that is not one is left out, and so is
+ * one marked `lie`: a card made on the day of "2 truths and a lie" keeps its
+ * two truths.
  */
 function parsePrompts(value: unknown): CardPrompt[] {
   if (!Array.isArray(value)) return [];

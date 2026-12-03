@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -97,10 +97,9 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.
-  The migrations up to `20261130000000_card_collections.sql` are applied on
-  the owner's project; **`20261203000000_my_card.sql` (§14) was written on
-  2026-12-03 and is theirs to apply** (the app works without it, the card
-  just does not follow the account). New schema goes in a new migration file;
+  All seven migrations are applied on the owner's project, the last one,
+  `20261203000000_my_card.sql` (§14), by the owner on 2026-12-03 ("share my
+  card" then showed after a login). New schema goes in a new migration file;
   the owner runs it by hand in the SQL editor — tell them exactly which file. `get_type_stats` feeds the result stats;
   `save_result` writes `accounts.type_code`.
 - **Vercel**: every branch gets a preview deploy, e.g.
@@ -993,14 +992,81 @@ an unknown token, another account under the same name and an account without
 a card get no row; `anon` still cannot read `accounts`; running the file
 twice is harmless.
 
-**Not checked**: the owner's Supabase project (whether the file was run
-there; if "Create Shareable Card" still shows after a login, look for
-`[supabase] get_my_card failed` in the console: the function is missing), and
-real phones.
+**On the owner's project**: the owner ran the file the same day and reported
+that "share my card" now shows after a login. (Should "Create Shareable Card"
+show there again, look for `[supabase] get_my_card failed` in the console:
+the function is missing.) Real phones: not checked by us.
 
 The owner reported it again the same day as "made the card, switched the PC
 off, opened the link, logged in: the result is there but it says Create
 Shareable Card". Same cause, also on the same computer when the address
 differs: the card was in localStorage, which is per browser **and per
 address**, and every branch has its own Vercel preview address.
+
+## 15. New question lists; two answers, no third (2026-12-03)
+
+The owner confirmed §14 on the real server ("share my card" shows after a
+login; `20261203000000_my_card.sql` **is applied**), then replaced the
+questions of "get to know me" and took out "add one more question".
+
+**The lists** (`content/card.ts`), the owner's wording word for word:
+
+- HCI research (6): favorite paper / researcher, the paper rejected most
+  often, the most desperate recruiting, the CHI ’27 session, the routine when
+  stuck, the first thing after submitting.
+- Beyond conference (5), sentences to finish: "I geek out about / I go crazy
+  for…", "The thing I’m most excited to do in Pittsburgh is…", "Teach me
+  something about…", "I’d love to find a research buddy who…", "The app or
+  service I’m having the most fun with lately is…".
+
+The second list was "icebreaker"; its name on the screen is now "beyond
+conference" (the owner's heading). In the code the kind is still
+`"icebreaker"` and the list `ICEBREAKER_PROMPTS`: renaming them changes
+nothing a player sees. The empty second slot says "pick a question".
+
+Decisions that were mine, tell the owner if they come up:
+
+- **Ids.** A question that is the same one reworded kept its id (`session`,
+  `after-chi`, `geek`, `pittsburgh`, `teach-me`): its answers still fit. The
+  others are new (`favorite`, `rejected`, `desperate`, `stuck`, `buddy`,
+  `app`).
+- **The 15 questions that left the lists are in `RETIRED_PROMPTS`.** A card or
+  a save that answered one still shows it, in the words it was answered in;
+  the lists do not offer it, and picking a new question replaces it (the
+  answer stays in the field). Dropping them instead would have emptied the
+  back of every card made so far.
+- **The voice.** The first research questions were written in the first
+  person for the card ("Who’s my GOAT HCI researcher?"). The new ones are the
+  owner's text and say "your"; the back shows them as they are, so it reads as
+  a question put to the card's owner.
+- **"…" on the back.** Silkscreen draws U+2026 as a low dash, so the back
+  shows the sentences with three full stops (`CardBack`). The settings screen
+  and the lists (Jersey 25) show the real character.
+
+**Two answers.** `SLOT_KINDS` has two slots and `REQUIRED_SLOTS` is gone: a
+card has both answered or none. Gone with the third: the "+ add one more
+question" button, "remove", the list with both lists under headings, "You can
+add one more." in the hint, and the page's two heights. `CARD.h` is 1338;
+the paper title and the button are 146 higher (35 under the second slot, as
+"get to know me" is under the pills). The hint is one sentence that still
+wraps, so its two lines are balanced (`text-wrap: balance`) rather than
+leaving "it." alone on the second.
+
+- A save with three answers opens with its first two; a card that was
+  published with three shows its first two (`parsePrompts` stops at
+  `PROMPT_SLOTS`). Nothing on the server was changed: the third answer is
+  still in the stored card until its owner makes the card again.
+- The back has more room: the worst case (the two longest questions, two
+  80-character answers of wide letters, a 200-character title) now fits at
+  15px with answers at 16.7px on the phone; it was tighter with three.
+
+**Checked**: unit tests (66), `card-prompts.cjs` (48: both lists word for word
+and in order, two slots and no way to a third, every question in two lines of
+its slot, older saves), `card-flip.cjs` (37, with a card of the first lists
+and three answers), `my-card`, `shared-card`, `nav-arrows`, `result-buttons`,
+`demo-shortcut`, `collection-type-info`, `start-input`, `back-button`,
+`devices.cjs --pages=card,my-card,shared-card,collection` (620), and with the
+mock server `card-restore.cjs` (15) and `capture-card-flow.cjs`.
+`edit-rescan.cjs` needs the real server (`.env.local`), which this
+environment does not have: not run.
 

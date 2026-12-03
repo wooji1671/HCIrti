@@ -28,7 +28,7 @@ export function answersFor(code: TypeCode): Record<string, string> {
 }
 
 /**
- * Made-up people for the test collection. Most answered a research question and an icebreaker (some a third), some have a paper;
+ * Made-up people for the test collection. Most answered a research question and one from "beyond conference", some have a paper;
  * two are cards from before the questions: one with only a paper title, one with nothing on its back.
  */
 const DEMO_CARDS: readonly PublicCard[] = [
@@ -38,9 +38,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "minji@example.org",
     about: "Let's talk about tangible interfaces!",
     prompts: [
-      { q: "place", a: "A fish market at 5 a.m." },
-      { q: "together", a: "build a synth out of tofu" },
-      { q: "food", a: "Tteokbokki, extra spicy" },
+      { q: "desperate", a: "Handed out flyers at a fish market at 5 a.m." },
+      { q: "buddy", a: "wants to build a synth out of tofu" },
     ],
     paper: "Squishy Bits: Tangible Controls Cast from Kitchen Silicone",
     type: "TSVX",
@@ -51,7 +50,7 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "daniel@example.org",
     about: "Speculative design, coffee, repeat.",
     prompts: [
-      { q: "longest", a: "A diary study that ran for 14 months" },
+      { q: "rejected", a: "The diary study: four tries in 14 months" },
       { q: "geek", a: "mechanical keyboards and bad sci-fi" },
     ],
     paper: "",
@@ -64,9 +63,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "hannah@example.org",
     about: "I build odd tools for odd jobs.",
     prompts: [
-      { q: "material", a: "Bicycle inner tubes" },
+      { q: "stuck", a: "Rebuild the prototype out of bicycle inner tubes" },
       { q: "teach-me", a: "sourdough. Mine keeps dying." },
-      { q: "method", a: "Wizard of Oz, every single time" },
     ],
     paper: "",
     type: "TSIX",
@@ -78,8 +76,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "amara@example.org",
     about: "Usability tests all day.",
     prompts: [
-      { q: "big-n", a: "N = 12,480 (thank you, app store)" },
-      { q: "pittsburgh", a: "pierogies, and counting the bridges" },
+      { q: "session", a: "Anything with an N over 10,000" },
+      { q: "pittsburgh", a: "eat pierogies and count the bridges" },
     ],
     paper: "Five Users Are Not Enough for This: Remote Usability Testing at Scale",
     type: "PSVN",
@@ -90,8 +88,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "lucas@example.org",
     about: "Theory first, then experiments.",
     prompts: [
-      { q: "fav-paper", a: "Fitts, 1954. Still." },
-      { q: "get-along", a: "you read the related work section first" },
+      { q: "favorite", a: "Fitts, 1954. Still." },
+      { q: "app", a: "one that names the bird I am hearing" },
     ],
     paper: "",
     type: "TQVN",
@@ -102,9 +100,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "priya@example.org",
     about: "Here for the interview stories.",
     prompts: [
-      { q: "recruit", a: "Night-shift nurses, in flu season" },
-      { q: "this-year", a: "say no to one more side project" },
-      { q: "risk", a: "Quitting my job to start a PhD" },
+      { q: "after-chi", a: "Slept for 14 hours, then said no to a side project" },
+      { q: "buddy", a: "reads the related work section first" },
     ],
     paper: "",
     type: "PSIN",
