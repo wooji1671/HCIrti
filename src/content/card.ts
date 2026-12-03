@@ -183,6 +183,15 @@ export function toPublicCard(card: CardSettings, type: string): PublicCard {
   };
 }
 
+/**
+ * A published card back as the settings that make it: what a device that did
+ * not make the card (the same account, logged in elsewhere) puts in its
+ * settings screen. toPublicCard() of the result is the card again.
+ */
+export function settingsFromCard(card: PublicCard): CardSettings {
+  return { name: card.name, affiliation: card.affiliation, contact: card.contact, about: card.about, prompts: promptSlots(card.prompts), paper: card.paper };
+}
+
 /** Whether a card has anything on its back: the answered questions and the paper title live there. */
 export function hasBack(card: Pick<PublicCard, "prompts" | "paper">): boolean {
   return card.prompts.length > 0 || !!card.paper;

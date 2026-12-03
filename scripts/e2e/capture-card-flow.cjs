@@ -45,6 +45,7 @@ function mockServer(ctx, db) {
       save_result: () => null,
       get_type_stats: () => Object.entries(STATS).map(([type_code, player_count]) => ({ type_code, player_count, share: player_count / TOTAL })),
       save_card: () => { db.cards[MY_SLUG] = p.p_card; return MY_SLUG; },
+      get_my_card: () => (db.cards[MY_SLUG] && !FRIENDS[MY_SLUG] ? [{ card: db.cards[MY_SLUG], card_slug: MY_SLUG }] : []),
       get_card: () => db.cards[p.p_slug] ?? null,
       collect_card: () => {
         const card = db.cards[p.p_slug] ?? null;

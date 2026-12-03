@@ -8,6 +8,12 @@ export interface LoginRow {
   is_new: boolean;
 }
 
+/** get_my_card: the account's own card (as save_card stored it) and its short id. */
+export interface MyCardRow {
+  card: unknown;
+  card_slug: string;
+}
+
 export interface TypeStatRow {
   type_code: string;
   player_count: number;

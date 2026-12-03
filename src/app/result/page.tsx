@@ -12,6 +12,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { computeResult, isComplete, type AxisScore } from "@/lib/scoring";
 import type { TypeStatRow } from "@/lib/supabase/database.types";
 import { markEntered } from "@/lib/session";
+import { findMyCard } from "@/lib/collect";
 import { fetchTypeStats } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
@@ -57,6 +58,8 @@ export default function ResultPage() {
   useEffect(() => {
     if (!result) return;
     void fetchTypeStats().then(setRows);
+    // A card made on another device since this one logged in: "create" becomes "share my card".
+    void findMyCard();
   }, [result]);
 
   // Once the result is on screen, "where the player is" in the story becomes the

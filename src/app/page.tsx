@@ -10,7 +10,8 @@ import { lastChoiceId } from "@/content/story";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
 import { markEntered } from "@/lib/session";
-import { login } from "@/lib/sync";
+import { adoptServerCard } from "@/lib/collect";
+import { fetchMyCard, login } from "@/lib/sync";
 import { useGame } from "@/store/game";
 
 const MIN_PASSWORD = 4;
@@ -74,7 +75,12 @@ export default function StartPage() {
     setBusy(true);
     setError(null);
     const trimmed = name.trim();
-    const [result] = await Promise.all([login(trimmed, password), preloadGame()]);
+    // With the account comes its card, if it has made one (on this device or another).
+    const signIn = async () => {
+      const result = await login(trimmed, password);
+      return { result, mine: result.status === "ok" ? await fetchMyCard(result.account.token) : null };
+    };
+    const [{ result, mine }] = await Promise.all([signIn(), preloadGame()]);
     if (result.status === "error") {
       setBusy(false);
       setError("Couldn't reach the server. Please try again.");
@@ -85,6 +91,8 @@ export default function StartPage() {
       const a = result.account;
       g.setAccount({ name: a.name, accountId: a.account_id, token: a.token });
       g.start({ currentSceneId: a.current_scene_id, answers: a.answers ?? {} });
+      // The server's card is the published one: at login it replaces what this device has.
+      if (mine) adoptServerCard(mine);
     } else {
       // No server configured: play locally.
       g.setAccount({ name: trimmed, accountId: null, token: null });

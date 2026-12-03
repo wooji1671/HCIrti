@@ -11,11 +11,12 @@ node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each typ
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
 node scripts/e2e/card-prompts.cjs [dir]  # /card: a research question and an icebreaker (lists of 12 and 8), the optional third, two answers required, answers and paper title typed in English only, what the card publishes, older saves; offline
-node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, both faces as PNGs; offline
+node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, the saved image (one PNG, the front above the back); offline
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → long-press PNG
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
+node scripts/e2e/card-restore.cjs [dir]  # my card follows the account: made in one browser, shown in another after login; plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/capture-card-flow.cjs [dir]  # one screenshot per screen of the result scenario for Figma (TSVX sample); plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/nav-arrows.cjs       # "<<" arrows and the result's "view my card" button
 node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: 11 questions, one pick each, pole tags, "<<" back

@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -97,9 +97,11 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
 - **Route guards wait for store hydration** (`useHydrated()` in
   `src/store/game.ts`). Without it a reload of `/play` bounced to `/`.
 - **Supabase**: no Auth; `login(name, password)` RPC returns a bearer token.
-  All four migrations are applied on the owner's project. New schema goes in
-  a new migration file; the owner runs it by hand in the SQL editor — tell
-  them exactly which file. `get_type_stats` feeds the result stats;
+  The migrations up to `20261130000000_card_collections.sql` are applied on
+  the owner's project; **`20261203000000_my_card.sql` (§14) was written on
+  2026-12-03 and is theirs to apply** (the app works without it, the card
+  just does not follow the account). New schema goes in a new migration file;
+  the owner runs it by hand in the SQL editor — tell them exactly which file. `get_type_stats` feeds the result stats;
   `save_result` writes `accounts.type_code`.
 - **Vercel**: every branch gets a preview deploy, e.g.
   `https://hcirti-git-claude-focused-brown-nnkqft-eunchae-s-projects.vercel.app`
@@ -915,4 +917,74 @@ extremes. The rule in `CLAUDE.md` changed with it: after a layout change run
 it for the changed pages; the whole matrix is for changes to `<Stage>`,
 `.stage` or `viewport.ts`, and once before a hand-over. The e2e README has
 the commands. Nothing about what is checked changed.
+
+## 14. Both sides in one saved image; my card follows the account (2026-12-03)
+
+**A long-press on my card saves both sides.** On `/card/mine` the image laid
+over the card (what the phone's "Save image" takes) used to be the face being
+looked at. It is now one PNG with the front above the back, 16 card px apart,
+nothing behind them (1107×2634 at 3×): `stackImages()` in `lib/share.ts` puts
+the two `cardImage()` renders on a canvas. Both faces carry that same image
+and show their own end of it (`object-fit: cover`, `object-position` top /
+bottom), so the page looks as it did. The front alone is shown first (it is
+ready sooner) and is all a card without a back has. The hint under the card
+still says "Long-press to save".
+
+- Stacked, not side by side, because the game is played on phones and a tall
+  image shows both cards large there; the owner did not say which. A
+  transparent gap, like the card's own corners: a gallery shows it white or
+  black.
+- Not checked on a real phone: that the long-press menu of iOS / Android
+  saves the whole file of an image that is shown cropped. Desktop Chromium
+  does, and the file is the `src`, so it should.
+
+**"Played, but no card" on a second device.** The owner made a card on a PC,
+logged in on a phone with the same name and password, and the phone showed
+the game as played but the card as not made. The cause was neither a stale
+page nor a conflict: **the card was never downloaded**. `save_card` puts the
+card on the account, but `login()` only returns the progress (scene and
+answers), and `get_card` needs the short id, which only the device that
+pressed "create my card" had (`cardLink` in localStorage). So every device
+except the one that made the card showed "Create Shareable Card". (Making it
+again there re-published it under the same id, overwriting the first one.)
+It looked intermittent because a device that had made the card for that
+account earlier still had its own copy.
+
+The fix:
+
+- Migration **`supabase/migrations/20261203000000_my_card.sql`**:
+  `get_my_card(p_token)` returns the account's own card and short id (bearer
+  token, `security definer`, like `save_card`). **The owner has to run it in
+  the SQL editor.** Until then the call fails, `fetchMyCard()` returns null
+  and everything is as before.
+- `lib/sync.ts` `fetchMyCard()`; `lib/collect.ts` `adoptServerCard()` (the
+  server's card becomes this device's settings, `settingsFromCard()` in
+  `content/card.ts`, and its link) and `findMyCard()`.
+- **At login** (`/`, START) the card is fetched right after `login()`, while
+  the art preloads, and replaces what the device has: the server's card is
+  the published one, so a login always shows it, also after an edit made
+  elsewhere. A draft typed on this device and never published is lost at the
+  next login (only if the account has a published card).
+- **On the result**, a device that shows no card asks once more
+  (`findMyCard()`): the card may have been made elsewhere since it logged in.
+  A device that already shows a card is not touched there, its settings may
+  be half-edited.
+- The collection was already on the server (§4); it is still only fetched on
+  `/cards`, so the count on "my card collection (n)" can lag until that page
+  is opened. Not changed.
+
+**Checked**: unit tests (65; `settingsFromCard` round trips), `card-flip.cjs`
+(36: the saved image's size, that both faces use it, what is in each half),
+`my-card`, `card-prompts`, `shared-card`, `result-buttons`, `start-input`,
+`demo-shortcut`, `back-button`, `devices.cjs --pages=start,result,my-card,shared-card`.
+New: **`card-restore.cjs`** (15 checks) plays the server for two browsers: a
+card made on the "PC" shows on the "phone" after login (result button, both
+faces, QR link, settings), an edit on the phone reaches the PC at its next
+login over a draft, a device finds a card made since it logged in, another
+account gets nothing, and a server without `get_my_card` behaves as before.
+It needs the build with a placeholder Supabase URL, like
+`capture-card-flow.cjs`.
+
+**Not checked**: the real server (the SQL was not run anywhere; it is nine
+lines in the style of `get_card`), and real phones.
 

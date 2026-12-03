@@ -22,9 +22,9 @@ interface GameState {
   /** Final type code once the loading screen computed it. */
   typeCode: string | null;
   startedAt: number | null;
-  /** Shareable-card settings (frame "3-card setting"), kept per device until the card is made. */
+  /** Shareable-card settings (frame "3-card setting"): this device's copy; the published card is on the account and comes with it at login (lib/collect.ts). */
   card: CardSettings;
-  /** Link the card's QR code opens, set when "create my card" is pressed. */
+  /** Link the card's QR code opens, set when "create my card" is pressed, or when the account's card arrives from the server. */
   cardLink: string | null;
   /** Cards collected by scanning other players' QR codes, newest first (this device; merged with the server's copy). */
   collected: CollectedCard[];

@@ -165,10 +165,25 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click(); await page.waitForURL('**/card/mine', { timeout: 15000 });
   await page.locator('.flip-back img').waitFor({ timeout: 20000 }).catch(() => {});
-  const pngs = await page.evaluate(() => [...document.querySelectorAll('.flip-face img[alt*="HCIrti card"]')].map((img) => ({ alt: img.alt, face: img.closest('.flip-face').className.replace('flip-face ', ''), src: img.src })));
-  for (const p of pngs) if (p.src.startsWith('data:image/png;base64,')) fs.writeFileSync(`${OUT}/saved-${p.face.replace('flip-', '')}.png`, Buffer.from(p.src.split(',')[1], 'base64'));
-  const size = (face) => (fs.existsSync(`${OUT}/saved-${face}.png`) ? fs.statSync(`${OUT}/saved-${face}.png`).size : 0);
-  check('my card: both faces are real PNGs', pngs.length === 2 && size('front') > 20000 && size('back') > 20000, pngs.map((p) => `${p.face} ${Math.round(p.src.length / 1024)} KB`).join(', '));
+  // One long-press saves both sides: the image over each face is the same PNG, the front above the back
+  // (369×431 each at 3×, 16 card px apart), and each face shows its own end of it.
+  const pngs = await page.evaluate(() => Promise.all([...document.querySelectorAll('.flip-face img[alt*="HCIrti card"]')].map(async (img) => { await img.decode().catch(() => {}); const cs = getComputedStyle(img); return { alt: img.alt, face: img.closest('.flip-face').className.replace('flip-face flip-', ''), src: img.src, w: img.naturalWidth, h: img.naturalHeight, fit: cs.objectFit, at: cs.objectPosition, box: img.getBoundingClientRect().width / img.getBoundingClientRect().height }; })));
+  const saved = pngs[0] && pngs[0].src.startsWith('data:image/png;base64,') ? Buffer.from(pngs[0].src.split(',')[1], 'base64') : null;
+  if (saved) fs.writeFileSync(`${OUT}/saved-both.png`, saved);
+  for (const old of ['saved-front.png', 'saved-back.png']) fs.rmSync(`${OUT}/${old}`, { force: true });
+  check('my card: the image a long-press saves holds both sides, the front above the back', pngs.length === 2 && !!saved && saved.length > 40000 && pngs[0].src === pngs[1].src && pngs[0].w === 369 * 3 && pngs[0].h === (431 * 2 + 16) * 3, pngs.map((p) => `${p.face} ${p.w}×${p.h} ${Math.round(p.src.length / 1024)} KB`).join(', '));
+  const part = Object.fromEntries(pngs.map((p) => [p.face, p]));
+  check('…and each face shows its own side of it, at the card\'s size', !!part.front && !!part.back && part.front.fit === 'cover' && part.back.fit === 'cover' && part.front.at === '50% 0%' && part.back.at === '50% 100%' && Math.abs(part.front.box - 369 / 431) < 0.002, pngs.map((p) => `${p.face} ${p.fit} ${p.at}`).join(', '));
+  // What is drawn there is the face itself: the top of the image is the front (its QR), the bottom the back (its band).
+  const halves = await page.evaluate(async (src) => {
+    const img = new Image(); img.src = src; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const px = (x, y) => [...g.getImageData(x, y, 1, 1).data];
+    const dark = (x0, y0, w, h) => { const d = g.getImageData(x0, y0, w, h).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] < 200) n++; return n; };
+    const H = 431 * 3, GAP = 16 * 3;
+    return { gap: px(550, H + GAP / 2)[3], frontQr: dark(710, 780, 300, 290), backQr: dark(710, H + GAP + 780, 300, 290), backBand: px(550, H + GAP + 36), frontTop: px(550, 36) };
+  }, pngs[0] ? pngs[0].src : '');
+  check('…the front with its QR on top, nothing in the gap, the back with its band below', halves.gap === 0 && halves.frontQr > 20000 && halves.backQr < halves.frontQr / 4 && halves.backBand[3] === 255 && halves.backBand.join() !== halves.frontTop.join(), JSON.stringify(halves));
   check('…the line: "Tap to flip · Long-press to save"', squash(await page.locator('[data-card-hint]').innerText()) === 'Tap to flip · Long-press to save', squash(await page.locator('[data-card-hint]').innerText()));
   const top = () => page.evaluate(() => { const r = document.querySelector('.flip').getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el.tagName === 'IMG' ? el.alt : el.tagName; });
   check('…a long-press lands on the front', /HCIrti card$/.test(await top()), await top());

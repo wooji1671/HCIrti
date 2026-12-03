@@ -5,9 +5,11 @@ import { CARD_SIZE, CREAM, Fit, INK, MyCard, stepped } from "@/components/MyCard
 import { hasBack, promptText, type PublicCard } from "@/content/card";
 import { MYCARD } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
-import { cardImage } from "@/lib/share";
+import { cardImage, stackImages } from "@/lib/share";
 
 const HINT_GREY = "#8e8e8e";
+/** The saved image of a card with a back: the front, this far under it the back (card px). */
+const SAVED_GAP = 16;
 /** The back's header band (one line; two on a back with only a paper title), and the space around the text under it. */
 const BAND = { h: 40, tall: 56, gap: 12 } as const;
 
@@ -23,8 +25,10 @@ const BAND = { h: 40, tall: 56, gap: 12 } as const;
  *
  * The turn is one plane rotating edge-on, swapping faces, and rotating back
  * (no preserve-3d or backface-visibility, which phones' browsers disagree on).
- * Both faces stay laid out all the time: `savable` shows each as a real PNG
- * over the live one, so a long-press saves the side being looked at.
+ * Both faces stay laid out all the time: `savable` lays a real PNG over them,
+ * so a long-press saves the card. That PNG holds both sides, the front above
+ * the back (the owner asked for one save to keep both); each face shows its
+ * own part of it. A card without a back saves its front.
  *
  * The line under the card sits where `MYCARD.hint` is for a card at `MYCARD.card`.
  */
@@ -49,7 +53,8 @@ export function FlipCard({
   const [turned, setTurned] = useState(false);
   const front = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLDivElement>(null);
-  const [images, setImages] = useState<{ for: string; front: string | null; back: string | null }>({ for: "", front: null, back: null });
+  /** The saved images for the card as it is now: the front alone (ready first, and all a card without a back has) and both sides in one. */
+  const [images, setImages] = useState<{ for: string; front: string | null; both: string | null }>({ for: "", front: null, both: null });
   const shown = savable ? JSON.stringify([card, link, qr]) : "";
   const deep = (isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX).accent.deep;
 
@@ -62,16 +67,18 @@ export function FlipCard({
     [],
   );
 
-  // Each face as a real image on top of the live one, so a long-press saves it. The front first: it is the one in view.
+  // The card as a real image on top of the live one, so a long-press saves it. The front first, by itself: it is the
+  // one in view. Then both sides in one image, which replaces it.
   useEffect(() => {
     if (!shown) return;
     let alive = true;
     void (async () => {
       const f = front.current ? await cardImage(front.current) : null;
       if (!alive) return;
-      setImages({ for: shown, front: f, back: null });
-      const b = back.current ? await cardImage(back.current) : null;
-      if (alive && b) setImages({ for: shown, front: f, back: b });
+      setImages({ for: shown, front: f, both: null });
+      const b = f && back.current ? await cardImage(back.current) : null;
+      const both = f && b ? await stackImages(f, b, SAVED_GAP) : null;
+      if (alive && both) setImages({ for: shown, front: f, both });
     })();
     return () => {
       alive = false;
@@ -82,11 +89,12 @@ export function FlipCard({
     setTurned(true);
     setSide((s) => (s === "front" ? "back" : "front"));
   };
-  const image = (src: string | null, alt: string) =>
+  /** The saved image over a face. The one with both sides is twice as tall as the face: `part` is the end of it this face shows. */
+  const image = (src: string | null, alt: string, part: "top" | "bottom") =>
     src &&
     images.for === shown && (
       // eslint-disable-next-line @next/next/no-img-element -- a data-URL snapshot, so long-press offers "Save image"
-      <img src={src} alt={alt} className="absolute inset-0 h-full w-full select-auto" style={{ WebkitTouchCallout: "default" } as React.CSSProperties} draggable />
+      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover select-auto" style={{ objectPosition: part, WebkitTouchCallout: "default" } as React.CSSProperties} draggable />
     );
 
   return (
@@ -94,12 +102,12 @@ export function FlipCard({
       <div className={`flip-card absolute inset-0 ${backed ? "cursor-pointer" : ""}`} onClick={backed ? flip : undefined}>
         <div className="flip-face flip-front" aria-hidden={side !== "front"} inert={side !== "front"}>
           <MyCard ref={front} card={card} link={link} qr={qr} />
-          {image(images.front, `${card.name}'s HCIrti card`)}
+          {image(images.both ?? images.front, `${card.name}'s HCIrti card`, "top")}
         </div>
         {backed && (
           <div className="flip-face flip-back" aria-hidden={side !== "back"} inert={side !== "back"}>
             <CardBack ref={back} card={card} />
-            {image(images.back, `${card.name}'s HCIrti card, the back`)}
+            {image(images.both, `${card.name}'s HCIrti card, the back`, "bottom")}
           </div>
         )}
       </div>

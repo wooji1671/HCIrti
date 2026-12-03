@@ -192,6 +192,32 @@ describe("card links", () => {
   });
 });
 
+import { settingsFromCard } from "./card";
+
+describe("a card that comes back from the server", () => {
+  const settings = { ...EMPTY_CARD, name: "Eunchae Lee", affiliation: "KAIST DxD Lab", contact: "eunchae@example.org", about: "nice to meet you!", paper: "Squishy Bits" };
+  it("becomes the settings that make the same card again: two answers", () => {
+    const card = toPublicCard({ ...settings, prompts: [{ q: "goat", a: "Douglas Engelbart" }, { q: "together", a: "build a synth" }, { q: "", a: "" }] }, "TSVX");
+    expect(card.prompts).toHaveLength(2);
+    expect(toPublicCard(settingsFromCard(card), card.type)).toEqual(card);
+    expect(settingsFromCard(card).prompts).toHaveLength(PROMPT_SLOTS);
+  });
+  it("…three answers, the third from either list", () => {
+    for (const third of ["material", "risk"]) {
+      const card = toPublicCard({ ...settings, prompts: [{ q: "goat", a: "Douglas Engelbart" }, { q: "together", a: "build a synth" }, { q: third, a: "tofu" }] }, "PQIN");
+      expect(card.prompts.map((p) => p.q)).toEqual(["goat", "together", third]);
+      expect(toPublicCard(settingsFromCard(card), card.type)).toEqual(card);
+    }
+  });
+  it("…and a card from before the questions: nothing to answer yet, the rest as it was", () => {
+    const old = parseCard({ name: "Old", contact: "", about: "hi", type: "TSVX" });
+    expect(old).not.toBeNull();
+    const back = settingsFromCard(old!);
+    expect(back.name).toBe("Old");
+    expect(back.prompts.every((p) => !p.q && !p.a)).toBe(true);
+  });
+});
+
 import { hasBack } from "./card";
 
 describe("the back of a card", () => {

@@ -6,7 +6,7 @@
  */
 import { getSupabase } from "@/lib/supabase/client";
 import { parseCard, type PublicCard } from "@/content/card";
-import type { LoginRow, TypeStatRow } from "@/lib/supabase/database.types";
+import type { LoginRow, MyCardRow, TypeStatRow } from "@/lib/supabase/database.types";
 import type { Answers } from "@/store/game";
 
 export type LoginResult =
@@ -85,6 +85,24 @@ export async function saveCard(token: string | null, card: PublicCard): Promise<
     return null;
   }
   return typeof data === "string" ? data : null;
+}
+
+/**
+ * The account's own published card and its short id, for a device that did
+ * not make it. Null when the account has no card, offline, or when the server
+ * lacks the my-card migration (20261203000000_my_card.sql).
+ */
+export async function fetchMyCard(token: string | null): Promise<{ slug: string; card: PublicCard } | null> {
+  const supabase = getSupabase();
+  if (!supabase || !token) return null;
+  const { data, error } = await supabase.rpc("get_my_card", { p_token: token });
+  if (error) {
+    console.warn("[supabase] get_my_card failed", error.message);
+    return null;
+  }
+  const row = (Array.isArray(data) ? data[0] : data) as Partial<MyCardRow> | null | undefined;
+  const card = parseCard(row?.card);
+  return card && typeof row?.card_slug === "string" && row.card_slug ? { slug: row.card_slug, card } : null;
 }
 
 /** A published card by its short id (anyone may read it). Null if missing or offline. */
