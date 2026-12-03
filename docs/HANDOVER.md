@@ -112,14 +112,14 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
 - **Vercel**: every branch gets a preview deploy
   (`hcirti-git-<branch>-<team>.vercel.app`; one more address per deployment,
   with a hash, that never changes with later pushes). The address to give to
-  players is the production one (Vercel → the project → Settings → Domains;
-  the owner changed it on 2026-12-03 so that it has no name in it): it shows
-  `main`. A card's QR code carries the address the card was made on, and the
+  players is the production one, **https://hcirti.vercel.app** (Vercel → the
+  project → Settings → Domains; the owner set it on 2026-12-03 so that it has
+  no name in it): it shows `main`. A card's QR code carries the address the card was made on, and the
   login is kept per address, so everybody has to use that one address.
   Env vars are per environment: **Production needs the two Supabase variables
   too** (the start screen says "offline mode" when they are missing), and
-  `NEXT_PUBLIC_SITE_URL`, if set, has to be the production address (it is what
-  "share test link" sends). Not checked from here: Vercel is not reachable.
+  `NEXT_PUBLIC_SITE_URL`, if set, has to be `https://hcirti.vercel.app` (it is
+  what "share test link" sends). Not checked from here: Vercel is not reachable.
 - **Git**: commit on `claude/friendly-knuth-inptgb`, push there; identity
   `wooji1671 <wooji1671@users.noreply.github.com>`. Run
   `pnpm typecheck && pnpm lint && pnpm test` first. Never put a model name in
