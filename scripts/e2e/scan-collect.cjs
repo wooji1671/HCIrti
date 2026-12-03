@@ -3,6 +3,7 @@
 // own-card scan, and "what's my type?" for a player and a visitor.
 // Usage: set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs   (server on :3100, Python 3 + Pillow)
 const { chromium, devices } = require('playwright');
+const { fillPrompts, SAMPLE_MIN } = require('./prompts.cjs');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const base = 'http://localhost:3100';
@@ -28,6 +29,7 @@ async function makeCard(browser, who, code, name, contextOpts = {}) {
   await page.getByLabel('name').fill(name);
   await page.getByLabel('contact').fill(`${who.toLowerCase()}@chi2027.org`);
   await page.getByLabel('a little about me').fill(`Hi, I'm ${name}!`);
+  await fillPrompts(page, SAMPLE_MIN, ''); // a card needs its two answers
   await page.getByRole('button', { name: /create my card/i }).click(); await page.waitForURL('**/card/mine', { timeout: 15000 }); await page.waitForTimeout(1200);
   const link = await page.evaluate(() => JSON.parse(localStorage.getItem('hcirti.game.v4')).state.cardLink);
   return { ctx, page, link };

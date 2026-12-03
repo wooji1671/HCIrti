@@ -1,61 +1,103 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_CARD, LIE_SLOT, LIMITS, PROMPTS, PROMPT_SLOTS, promptSlots, promptText, promptsProgress, type CardSettings } from "./card";
+import { EMPTY_CARD, ICEBREAKER_PROMPTS, LIMITS, PROMPT_LISTS, PROMPT_SLOTS, REQUIRED_SLOTS, RESEARCH_PROMPTS, SLOT_KINDS, promptKind, promptSlots, promptText, promptsProgress, type CardSettings } from "./card";
 
 /** Card settings for the tests: the given fields over an empty card. */
 const settings = (patch: Partial<CardSettings>): CardSettings => ({ ...EMPTY_CARD, ...patch });
-/** Three answered questions; the last slot is the lie. */
-const THREE = [
-  { q: "food", a: " Tteokbokki " },
-  { q: "goat", a: "My advisor" },
-  { q: "big-n", a: "N = 4" },
-];
+const NONE = { q: "", a: "" };
+/** The card's minimum: a research question and an icebreaker, answered; no third. */
+const TWO = [{ q: "food", a: " Tteokbokki " }, { q: "together", a: "build a tofu synth" }, NONE];
+/** With the optional third question, here another research one. */
+const THREE = [TWO[0], TWO[1], { q: "big-n", a: "N = 4" }];
 
-describe("2 truths and a lie (the question list)", () => {
-  it("has the owner's 12 questions, each with a distinct, link-safe id", () => {
-    expect(PROMPTS).toHaveLength(12);
-    expect(new Set(PROMPTS.map((p) => p.id)).size).toBe(12);
-    expect(new Set(PROMPTS.map((p) => p.text)).size).toBe(12);
-    for (const p of PROMPTS) {
+describe("the card's questions", () => {
+  it("has the owner's 12 research questions and 8 icebreakers, each with a distinct, link-safe id", () => {
+    expect(RESEARCH_PROMPTS).toHaveLength(12);
+    expect(ICEBREAKER_PROMPTS).toHaveLength(8);
+    const all = [...RESEARCH_PROMPTS, ...ICEBREAKER_PROMPTS];
+    expect(new Set(all.map((p) => p.id)).size).toBe(20);
+    expect(new Set(all.map((p) => p.text)).size).toBe(20);
+    for (const p of all) {
       expect(p.id).toMatch(/^[a-z][a-z-]*$/);
-      expect(p.text).toMatch(/^[A-Z].*\?$/);
       expect(promptText(p.id)).toBe(p.text);
     }
+    // research questions are questions, icebreakers sentences to finish
+    for (const p of RESEARCH_PROMPTS) expect(p.text, p.id).toMatch(/^[A-Z].*\?$/);
+    for (const p of ICEBREAKER_PROMPTS) expect(p.text, p.id).toMatch(/^[A-Z].*[a-z]$/);
+    expect(RESEARCH_PROMPTS.every((p) => promptKind(p.id) === "research")).toBe(true);
+    expect(ICEBREAKER_PROMPTS.every((p) => promptKind(p.id) === "icebreaker")).toBe(true);
     expect(promptText("nope")).toBeUndefined();
-    expect(LIE_SLOT).toBeLessThan(PROMPT_SLOTS);
+    expect(promptKind("nope")).toBeUndefined();
+    // ids that cards were made with must stay
+    expect(RESEARCH_PROMPTS.map((p) => p.id)).toEqual(["goat", "fav-paper", "longest", "recruit", "big-n", "place", "material", "session", "title", "food", "method", "after-chi"]);
+    expect(ICEBREAKER_PROMPTS.map((p) => p.id)).toEqual(["geek", "pleasures", "together", "this-year", "pittsburgh", "teach-me", "get-along", "risk"]);
   });
 
-  it("always has three slots, whatever was saved", () => {
-    expect(promptSlots(undefined)).toEqual([{ q: "", a: "" }, { q: "", a: "" }, { q: "", a: "" }]);
-    expect(promptSlots([{ q: "goat", a: "x" }])).toEqual([{ q: "goat", a: "x" }, { q: "", a: "" }, { q: "", a: "" }]);
-    // an unknown question id is an empty slot; extra slots are dropped
-    expect(promptSlots([{ q: "retired", a: "x" }, null, { q: "food", a: 3 }, { q: "goat", a: "y" }])).toEqual([{ q: "", a: "" }, { q: "", a: "" }, { q: "food", a: "" }]);
+  it("has three slots: a research question, an icebreaker, and one more from either list; two are the minimum", () => {
+    expect(SLOT_KINDS).toEqual([["research"], ["icebreaker"], ["research", "icebreaker"]]);
+    expect(PROMPT_SLOTS).toBe(3);
+    expect(REQUIRED_SLOTS).toBe(2);
+    expect(PROMPT_LISTS.map((l) => [l.kind, l.prompts.length])).toEqual([
+      ["research", 12],
+      ["icebreaker", 8],
+    ]);
     expect(EMPTY_CARD.prompts).toHaveLength(PROMPT_SLOTS);
   });
 
-  it("is all or nothing: three answered, distinct questions or none", () => {
-    expect(promptsProgress(promptSlots([]))).toBe("empty");
-    expect(promptsProgress(THREE)).toBe("complete");
-    expect(promptsProgress([THREE[0], THREE[1], { q: "", a: "" }])).toBe("partial");
-    expect(promptsProgress([THREE[0], THREE[1], { q: "big-n", a: "   " }])).toBe("partial");
-    expect(promptsProgress([THREE[0], THREE[1], { q: "food", a: "again" }])).toBe("partial");
+  it("always has three slots, each empty or holding a question its slot allows, none twice", () => {
+    expect(promptSlots(undefined)).toEqual([NONE, NONE, NONE]);
+    expect(promptSlots([{ q: "goat", a: "x" }])).toEqual([{ q: "goat", a: "x" }, NONE, NONE]);
+    expect(promptSlots(THREE)).toEqual(THREE);
+    expect(promptSlots([TWO[0], TWO[1], { q: "risk", a: "moved abroad" }])[2]).toEqual({ q: "risk", a: "moved abroad" });
+    // an icebreaker cannot be the research question; an unknown id is an empty slot; extra slots are dropped
+    expect(promptSlots([{ q: "together", a: "x" }, { q: "retired", a: "x" }, { q: "food", a: 3 }, { q: "goat", a: "y" }])).toEqual([NONE, NONE, { q: "food", a: "" }]);
+    // the same question again is dropped
+    expect(promptSlots([TWO[0], TWO[1], { q: "food", a: "again" }])).toEqual(TWO);
+    expect(promptSlots([TWO[0], TWO[1], { q: "big-n", a: "x".repeat(500) }])[2].a).toHaveLength(LIMITS.answer);
   });
 
-  it("publishes the three answers in the question list's order with the last slot marked as the lie", () => {
+  it("reads a save from the day of 2 truths and a lie: the two truths stay, the lie goes", () => {
+    const old = [
+      { q: "food", a: "Tteokbokki" },
+      { q: "goat", a: "My advisor" },
+      { q: "big-n", a: "N = 40,000 (made up)" },
+    ];
+    expect(promptSlots(old)).toEqual([old[0], NONE, old[1]]);
+    expect(promptsProgress(old)).toBe("partial");
+    // normalising twice changes nothing
+    expect(promptSlots(promptSlots(old))).toEqual(promptSlots(old));
+  });
+
+  it("needs the research question and the icebreaker answered; the third only once it is added", () => {
+    expect(promptsProgress(promptSlots([]))).toBe("empty");
+    expect(promptsProgress(TWO)).toBe("complete");
+    expect(promptsProgress(THREE)).toBe("complete");
+    expect(promptsProgress([TWO[0], NONE, NONE])).toBe("partial");
+    expect(promptsProgress([NONE, TWO[1], NONE])).toBe("partial");
+    expect(promptsProgress([TWO[0], { q: "together", a: "   " }, NONE])).toBe("partial");
+    // a third question picked and not answered is unfinished
+    expect(promptsProgress([TWO[0], TWO[1], { q: "big-n", a: " " }])).toBe("partial");
+    // two questions from the same list are not the minimum
+    expect(promptsProgress([TWO[0], NONE, { q: "big-n", a: "N = 4" }])).toBe("partial");
+  });
+
+  it("publishes the answers in the order of the screen, trimmed", () => {
     const card = toPublicCard(settings({ name: "Kim", prompts: THREE, paper: "  A Very\n Long   Title " }), "TSVX");
     expect(card.prompts).toEqual([
-      { q: "goat", a: "My advisor", lie: false },
-      { q: "big-n", a: "N = 4", lie: true },
-      { q: "food", a: "Tteokbokki", lie: false },
+      { q: "food", a: "Tteokbokki" },
+      { q: "together", a: "build a tofu synth" },
+      { q: "big-n", a: "N = 4" },
     ]);
     expect(card.paper).toBe("A Very Long Title");
+    expect(toPublicCard(settings({ name: "Kim", prompts: TWO }), "TSVX").prompts.map((p) => p.q)).toEqual(["food", "together"]);
     // not finished: nothing is published
     expect(toPublicCard(settings({ name: "Kim", prompts: [THREE[0], THREE[1], { q: "big-n", a: "" }] }), "TSVX").prompts).toEqual([]);
+    expect(toPublicCard(settings({ name: "Kim", prompts: [THREE[0], NONE, NONE] }), "TSVX").prompts).toEqual([]);
     expect(toPublicCard(settings({ name: "Kim" }), "TSVX")).toMatchObject({ prompts: [], paper: "" });
   });
 
   it("the fullest card still fits what the server accepts (save_card: 2000 characters)", () => {
     const fill = (n: number) => '"'.repeat(n); // a quote doubles in JSON: the worst case
-    const prompts = ["recruit", "material", "after-chi"].map((q) => ({ q, a: fill(LIMITS.answer) }));
+    const prompts = ["recruit", "pittsburgh", "after-chi"].map((q) => ({ q, a: fill(LIMITS.answer) }));
     const card = toPublicCard(settings({ name: fill(LIMITS.name), affiliation: fill(LIMITS.affiliation), contact: fill(LIMITS.contact), about: fill(LIMITS.about), prompts, paper: fill(LIMITS.paper) }), "TSVX");
     expect(card.prompts).toHaveLength(3);
     // Postgres prints jsonb with a space after every ":" and ",": allow for it.
@@ -77,9 +119,11 @@ describe("card links", () => {
     expect(encodeCard(card).length).toBeLessThan(300);
   });
 
-  it("carries 2 truths and a lie and the paper title in the link too", () => {
+  it("carries the answers and the paper title in the link too", () => {
     expect(full.prompts).toHaveLength(3);
     expect(decodeCard(encodeCard(full))).toEqual(full);
+    const two = toPublicCard(settings({ name: "Eunchae Lee", prompts: TWO }), "TSVX");
+    expect(decodeCard(encodeCard(two))).toEqual(two);
   });
 
   it("uses the short server id when there is one", () => {
@@ -93,24 +137,39 @@ describe("card links", () => {
     expect(parseCard({ name: "A".repeat(500), type: "PQIN" })?.name).toHaveLength(30);
   });
 
-  it("keeps a card's prompts only when they are three known questions with exactly one lie", () => {
+  it("keeps the known, distinct, answered questions of a card, three at most", () => {
     const ok = [
-      { q: "food", a: "ramen", lie: false },
-      { q: "goat", a: "my advisor", lie: true },
-      { q: "place", a: "a ferry", lie: false },
+      { q: "food", a: "ramen" },
+      { q: "risk", a: "moved abroad" },
+      { q: "place", a: "a ferry" },
     ];
     const read = (prompts: unknown) => parseCard({ name: "A", type: "PQIN", prompts })?.prompts;
-    expect(read(ok)?.map((p) => p.q)).toEqual(["goat", "place", "food"]);
-    expect(read(ok.slice(0, 2))).toEqual([]);
-    expect(read(ok.map((p) => ({ ...p, lie: false })))).toEqual([]);
-    expect(read(ok.map((p) => ({ ...p, lie: true })))).toEqual([]);
-    expect(read([ok[0], ok[1], { q: "food", a: "twice", lie: false }])).toEqual([]);
-    expect(read([ok[0], ok[1], { q: "made-up-id", a: "x", lie: false }])).toEqual([]);
-    expect(read([ok[0], ok[1], { q: "place", a: " ", lie: false }])).toEqual([]);
+    // in the order given: the order of the owner's screen
+    expect(read(ok)).toEqual(ok);
+    expect(read(ok.slice(0, 2))).toEqual(ok.slice(0, 2));
+    expect(read([ok[0], ok[1], { q: "food", a: "twice" }])).toEqual(ok.slice(0, 2));
+    expect(read([ok[0], { q: "made-up-id", a: "x" }, ok[1], null, "text"])).toEqual(ok.slice(0, 2));
+    expect(read([ok[0], ok[1], { q: "place", a: " " }])).toEqual(ok.slice(0, 2));
+    expect(read([...ok, { q: "goat", a: "a fourth" }])).toEqual(ok);
     expect(read("goat")).toEqual([]);
-    expect(read([ok[0], ok[1], { ...ok[2], a: "x".repeat(500) }])?.[1].a).toHaveLength(LIMITS.answer);
-    // a card saved before the prompts existed
+    expect(read([ok[0], ok[1], { ...ok[2], a: "x".repeat(500) }])?.[2].a).toHaveLength(LIMITS.answer);
+    // a card saved before the questions existed
     expect(parseCard({ name: "A", type: "PQIN", personality: "Calm", collaboration: "Warm but frank" })).toEqual({ name: "A", affiliation: "", contact: "", about: "", prompts: [], paper: "", type: "PQIN" });
+  });
+
+  it("drops the made-up answer of a card from the day of 2 truths and a lie", () => {
+    const old = [
+      { q: "goat", a: "my advisor", lie: false },
+      { q: "place", a: "the moon", lie: true },
+      { q: "food", a: "ramen", lie: false },
+    ];
+    expect(parseCard({ name: "A", type: "PQIN", prompts: old })?.prompts).toEqual([
+      { q: "goat", a: "my advisor" },
+      { q: "food", a: "ramen" },
+    ]);
+    // and of its self-contained link: [id, answer, 1 if the lie]
+    const link = Buffer.from(JSON.stringify(["A", "", "", "", "", "PQIN", "", old.map((p) => [p.q, p.a, p.lie ? 1 : 0]), ""])).toString("base64url");
+    expect(decodeCard(link)?.prompts.map((p) => p.q)).toEqual(["goat", "food"]);
   });
 });
 

@@ -27,7 +27,10 @@ export function answersFor(code: TypeCode): Record<string, string> {
   return answers;
 }
 
-/** Made-up people for the test collection: some with "2 truths and a lie" (in the question list's order), some with a paper. */
+/**
+ * Made-up people for the test collection. Most answered a research question and an icebreaker (some a third), some have a paper;
+ * two are cards from before the questions: one with only a paper title, one with nothing on its back.
+ */
 const DEMO_CARDS: readonly PublicCard[] = [
   {
     name: "Minji Park",
@@ -35,9 +38,9 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "minji@example.org",
     about: "Let's talk about tangible interfaces!",
     prompts: [
-      { q: "place", a: "A fish market at 5 a.m.", lie: false },
-      { q: "material", a: "Tofu. It did not survive the demo.", lie: true },
-      { q: "food", a: "Tteokbokki, extra spicy", lie: false },
+      { q: "place", a: "A fish market at 5 a.m." },
+      { q: "together", a: "build a synth out of tofu" },
+      { q: "food", a: "Tteokbokki, extra spicy" },
     ],
     paper: "Squishy Bits: Tangible Controls Cast from Kitchen Silicone",
     type: "TSVX",
@@ -48,9 +51,8 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "daniel@example.org",
     about: "Speculative design, coffee, repeat.",
     prompts: [
-      { q: "longest", a: "A diary study that ran for 14 months", lie: false },
-      { q: "big-n", a: "N = 3. They were all my labmates.", lie: false },
-      { q: "after-chi", a: "Slept for 16 hours straight", lie: true },
+      { q: "longest", a: "A diary study that ran for 14 months" },
+      { q: "geek", a: "mechanical keyboards and bad sci-fi" },
     ],
     paper: "",
     type: "PQIN",
@@ -62,9 +64,9 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "hannah@example.org",
     about: "I build odd tools for odd jobs.",
     prompts: [
-      { q: "recruit", a: "Left-handed accordion players", lie: true },
-      { q: "material", a: "Bicycle inner tubes", lie: false },
-      { q: "method", a: "Wizard of Oz, every single time", lie: false },
+      { q: "material", a: "Bicycle inner tubes" },
+      { q: "teach-me", a: "sourdough. Mine keeps dying." },
+      { q: "method", a: "Wizard of Oz, every single time" },
     ],
     paper: "",
     type: "TSIX",
@@ -76,23 +78,33 @@ const DEMO_CARDS: readonly PublicCard[] = [
     contact: "amara@example.org",
     about: "Usability tests all day.",
     prompts: [
-      { q: "big-n", a: "N = 12,480 (thank you, app store)", lie: false },
-      { q: "place", a: "The back of a moving bus", lie: true },
-      { q: "food", a: "Jollof rice, no debate", lie: false },
+      { q: "big-n", a: "N = 12,480 (thank you, app store)" },
+      { q: "pittsburgh", a: "pierogies, and counting the bridges" },
     ],
     paper: "Five Users Are Not Enough for This: Remote Usability Testing at Scale",
     type: "PSVN",
   },
-  { name: "Lucas Martin", affiliation: "Inria Paris-Saclay", contact: "lucas@example.org", about: "Theory first, then experiments.", prompts: [], paper: "", type: "TQVN" },
+  {
+    name: "Lucas Martin",
+    affiliation: "Inria Paris-Saclay",
+    contact: "lucas@example.org",
+    about: "Theory first, then experiments.",
+    prompts: [
+      { q: "fav-paper", a: "Fitts, 1954. Still." },
+      { q: "get-along", a: "you read the related work section first" },
+    ],
+    paper: "",
+    type: "TQVN",
+  },
   {
     name: "Priya Nair",
     affiliation: "Georgia Tech",
     contact: "priya@example.org",
     about: "Here for the interview stories.",
     prompts: [
-      { q: "longest", a: "Two years with one family, on and off", lie: false },
-      { q: "recruit", a: "Night-shift nurses, in flu season", lie: false },
-      { q: "food", a: "Instant noodles at 2 a.m.", lie: true },
+      { q: "recruit", a: "Night-shift nurses, in flu season" },
+      { q: "this-year", a: "say no to one more side project" },
+      { q: "risk", a: "Quitting my job to start a PhD" },
     ],
     paper: "",
     type: "PSIN",

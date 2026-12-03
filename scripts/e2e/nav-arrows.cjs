@@ -1,6 +1,7 @@
 // "<<" arrows: my card → result, scanner → my card, collection → my card; the
 // result's card button reads "share my card" once a card exists (plus a "my card collection" button under it).
 const { chromium, devices } = require('playwright');
+const { fillPrompts, SAMPLE_MIN } = require('./prompts.cjs');
 const base = 'http://localhost:3100';
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
 (async () => {
@@ -15,6 +16,7 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   await page.goto(base + '/play?direct=1', { waitUntil: 'networkidle' }); await page.waitForURL('**/result', { timeout: 20000 }); await page.waitForTimeout(800);
   check('result before a card: "Create Shareable Card"', (await page.getByRole('button', { name: /create shareable card/i }).count()) === 1);
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card');
+  await fillPrompts(page, SAMPLE_MIN, ''); // a card needs its two answers
   await page.locator('button:not(.pixel-chip)', { hasText: /create my card/i }).click(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(1200);
   check('my card has no save-image button', (await page.getByRole('button', { name: /save image/i }).count()) === 0);
   await page.getByRole('button', { name: 'Back to my result' }).click(); await page.waitForTimeout(1200);

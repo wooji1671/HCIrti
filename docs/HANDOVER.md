@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-02 (card settings: 2 truths and a lie + paper title, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -25,7 +25,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/`       | 시작화면 (account: name + password → START) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
-| `/card`   | 3-card setting (was "16-card setting") | done; since §8 it asks for 2 truths and a lie and a paper title, which are on the back of the card (§9) |
+| `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, an icebreaker (and an optional third) and a paper title (§8, §10), which are on the back of the card (§9) |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
@@ -341,25 +341,35 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 ## 6. Open questions for the owner
 
-From §8 (2026-12-02), told to the owner, no answer yet:
+From §10 (2026-12-03), told to the owner, no answer yet:
 
-- ~~Where the card shows 2 truths and a lie and the paper title.~~ Answered
-  2026-12-03: the back of the card, with an animation that shows there is a
-  back (§9).
-- **The English wording of the 12 questions** (`PROMPTS` in
-  `src/content/card.ts`) is our translation of the owner's Korean list.
-- **All or nothing**: a card has three answers or none; the owner did not say
-  whether the section should be required.
+- **Two answers are required to make a card** (one research question, one
+  icebreaker). The owner wrote "minimum two, maximum three"; we read the
+  minimum as a rule, not as a default. If a card without answers should be
+  allowed again, it is the `ready` line in `src/app/card/page.tsx` (and
+  `promptsProgress`).
+- **The third question can come from either list.**
+- **"I geek out on / I go crazy for" is one prompt**, as the owner wrote it;
+  it could be two, or one of the two.
+- **The words around the questions are ours**: "get to know me", "Pick a
+  question from each list and answer it. You can add one more.", the lines
+  "HCI research" / "icebreaker" / "one more", "+ add one more question", the
+  two notes under the button, and the back's "get to know me / Ask me about
+  these!".
+- **The English wording of the 12 research questions** (`RESEARCH_PROMPTS`)
+  is still our translation of the owner's Korean list (§8). The icebreakers
+  are the owner's own English, verbatim.
 
 From §9 (2026-12-03), told to the owner, no answer yet:
 
-- **The back's look and words are ours**: there is no Figma frame for it.
-  "2 truths and a lie / Can you spot the lie?", "my CHI’27 paper: come to my
-  session!", the numbered answers, the name and type code in the footer.
-- **The lie is never revealed in the app.** The back only asks; people find
-  out by talking. A "tap the one you think is the lie" game was not built.
+- **The back's look is ours**: there is no Figma frame for it. The band, the
+  answers in chips under their questions, "my CHI’27 paper: come to my
+  session!", the name and type code in the footer.
 - **The collection's thumbnails show fronts only**; a card is flipped after
   opening it.
+
+Answered: ~~where the card shows the answers and the paper title~~ (the back,
+§9); ~~2 truths and a lie, all or nothing~~ (dropped for §10).
 
 From §7 (2026-12-01), told to the owner, no answer yet:
 
@@ -478,6 +488,13 @@ preview on the phones that showed the problem: type on the start screen and on
 
 ## 8. Card settings: 2 truths and a lie, paper title (2026-12-02)
 
+> **The lie was dropped the next day (§10).** What still holds from this
+> section: the paper title, the picker popup, the answer and title limits,
+> where the data lives (no migration, the 2000-character limit, the
+> self-contained link). What does not: three research questions, TRUTH / LIE
+> tags, `PROMPTS`, `LIE_SLOT`, "all or nothing", the question list's order,
+> the page height.
+
 The owner's request: on "3-card setting", instead of choosing "my personality"
 and "my collaboration style", pick 3 of 12 questions and answer them the way
 Hinge's profile prompts work, as two truths and a lie; and, last, write the
@@ -548,6 +565,9 @@ before this change; the owner has not been given a new one to paste yet.
 
 ## 9. The card's back: flip, and the "tries to turn" hint (2026-12-03)
 
+> The flip is unchanged; what the back **shows** changed in §10 (no lie, no
+> numbers, two or three answers in the order of the settings screen).
+
 The owner's answer to §8's open question: put the answers and the paper on
 the **back of the card**, provided an animation makes it obvious that there
 is a back ("the front slightly tries to flip"); a toggle panel under the card
@@ -609,3 +629,81 @@ was already out of date before this change: it still waits for the line
 
 **Figma**: nothing was written. There is no frame for the back; the screenshots
 in `scripts/e2e/out/card-flip/` are what to paste if the owner wants one.
+
+## 10. Card questions: a research question and an icebreaker, no lie (2026-12-03)
+
+The owner, after seeing §8 and §9: keep it, but drop "2 truths and a lie";
+just pick a question and write the answer. Question 1 is about HCI research
+(the 12 that were there), question 2 is an icebreaker (a list of 8 the owner
+wrote in English). One of each by default, and one more can be added: two
+answers at least, three at most.
+
+**The screen** (`src/app/card/page.tsx`, numbers in `CARD.prompts` in
+`layout.ts`). The section is titled "get to know me":
+
+- Slot 1, under the line "HCI research": a question from `RESEARCH_PROMPTS`.
+  Slot 2, under "icebreaker": one from `ICEBREAKER_PROMPTS` (sentence
+  openers, so the answer finishes the sentence). Both are always there.
+- Under them the button "+ add one more question" (`CARD.prompts.add`). It
+  opens the picker with **both lists under their headings**; picking one
+  opens slot 3 ("one more") with the cursor in its answer. Slot 3 goes away
+  again with "remove" on its line or "remove this question" in its picker.
+  Slots 1 and 2 cannot be removed, only changed.
+- The page is 1407 tall without the third slot and 1492 with it: everything
+  from the paper title down moves by `CARD.prompts.addShift` (85). The
+  `<Stage>` height follows.
+- **Two answers are required**: "create my card" is inactive until slots 1
+  and 2 have a question and an answer (and the name is there, as before); the
+  line under it says "Answer one HCI research question and one icebreaker to
+  create your card." A third question that is picked but not answered also
+  blocks it: "Answer your third question, or remove it." (`promptsProgress`:
+  `empty` / `partial` / `complete`.)
+- Unchanged from §8: the picker popup, the cursor jumping into the answer,
+  a question usable once, 80 characters per answer, the paper title.
+
+**Data** (`src/content/card.ts`):
+
+- `RESEARCH_PROMPTS` (12, ids as before) and `ICEBREAKER_PROMPTS` (8: `geek`,
+  `pleasures`, `together`, `this-year`, `pittsburgh`, `teach-me`,
+  `get-along`, `risk`). **All 20 ids are persisted: never rename them**, and
+  keep them unique across the two lists. `PROMPT_LISTS` is what the picker
+  shows; `SLOT_KINDS` says which lists a slot takes
+  (`[research] [icebreaker] [research, icebreaker]`); `REQUIRED_SLOTS` = 2.
+- Settings: still three `{ q, a }` slots (`promptSlots()`), now by position.
+  A question in a slot that does not take its kind is dropped on load.
+- Published card: `prompts` is the answered slots **in the order of the
+  screen**, two or three `{ q, a }`. No `lie` field any more. `hasBack` is
+  "any answer or a paper title".
+- **What is left of the day of the lie.** Saved settings from then have
+  research questions in all three slots: the two truths become slot 1 and
+  slot 3, the made-up answer is dropped, and the icebreaker is still to do
+  (so "create my card" is inactive until it is answered). Published cards and
+  self-contained links from then are read without the answer marked as the
+  lie (`parsePrompts` skips `lie: true`; a link's third element `1` means the
+  same), so nobody's made-up answer is shown as a fact. `parsePrompts` is
+  lenient on purpose: it keeps what it can read, up to three.
+- Self-contained links now carry `[id, answer]` pairs. No migration; the
+  fullest card (three 80-character answers, a 200-character title) is still
+  under `save_card`'s 2000 characters (unit test).
+- `demo.ts`: the eight sample cards use the new lists (five have a back).
+
+**The back** (`CardBack` in `FlipCard.tsx`): the band reads "get to know me /
+Ask me about these!"; each answer sits in a soft chip under its question, no
+numbers; with only a paper title the band is "my CHI’27 paper / Come to my
+session!" as before.
+
+**Checked** (offline): unit tests (59), `card-prompts.cjs` (43 checks: the
+two lists and their order, every question in two lines, the two required
+answers, the third from both lists, add / remove, both notes, the heights,
+what is published, saves from before the questions and from the day of the
+lie), `card-flip.cjs` (33), `devices.cjs`, `result-buttons`, `shared-card`,
+`nav-arrows`, `demo-shortcut`, `collection-type-info`, `my-card`. The scripts
+that only need a card call `fillPrompts(page, SAMPLE_MIN, '')` before "create
+my card" now, since a card needs its two answers.
+
+**Not checked**: the server and a real phone, as in §8 and §9.
+`scan-collect`, `edit-rescan`, `capture-card-flow` and `collection-search`
+were edited where they make a card but need the server.
+
+**Figma**: nothing was written; "3-card setting" (`124:270`) is still the
+screenshot from before §8.

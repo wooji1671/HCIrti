@@ -2,6 +2,7 @@
 // second card after a first shows the second (pages kept alive by Next 16
 // must not show stale state).
 const { chromium, devices } = require('playwright');
+const { fillPrompts, SAMPLE_MIN } = require('./prompts.cjs');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const base = 'http://localhost:3100';
@@ -24,6 +25,7 @@ async function player(browser, who, about) {
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(600);
   await page.getByLabel('name').fill(who);
   await page.getByLabel('a little about me').fill(about);
+  await fillPrompts(page, SAMPLE_MIN, ''); // a card needs its two answers
   await createBtn(page).click(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(1200);
   return page;
 }

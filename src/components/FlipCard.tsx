@@ -15,8 +15,8 @@ const FOOT = { h: 38 } as const;
 
 /**
  * The card as an object with two sides: <MyCard> in front, and on its back
- * (<CardBack>) the owner's "2 truths and a lie" and paper title. A card with
- * neither has no back and does not turn.
+ * (<CardBack>) the questions its owner answered and their paper title. A card
+ * with neither (one made before the questions) has no back and does not turn.
  *
  * Tapping the card (or the line under it) flips it. So that people know there
  * is a back before they try, the front "tries to turn" by itself a few times
@@ -134,11 +134,11 @@ export function FlipCard({
 
 /**
  * The back of the card, the same 369×431 pixel frame: a band in the type's
- * colour with what this side is, the three answers under their questions
- * (numbered, in the question list's order: nothing says which one is the lie),
- * the paper title as an invitation, and whose card it is in the footer band.
- * With only a paper title that is all the back shows. Like the front it is
- * also exported as an image, so plain CSS only.
+ * colour with what this side is, each answer under its question (a research
+ * question, an icebreaker to finish, perhaps one more; the order of the
+ * settings screen), the paper title as an invitation, and whose card it is in
+ * the footer band. With only a paper title that is all the back shows. Like
+ * the front it is also exported as an image, so plain CSS only.
  *
  * The text block is laid out in em and shrinks as a whole until it fits
  * (three two-line answers and a 200-character title still do).
@@ -146,7 +146,7 @@ export function FlipCard({
 export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTMLDivElement> }) {
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
-  const game = card.prompts.length > 0;
+  const answers = card.prompts.length > 0;
 
   return (
     <div ref={ref} className="relative" style={{ width: CARD_SIZE.w, height: CARD_SIZE.h }}>
@@ -155,22 +155,17 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
 
       {/* header band: joins the frame, so the top of this side is one block of the type's colour */}
       <div className="absolute flex flex-col items-center justify-center gap-[5px]" style={{ left: 4, right: 4, top: 4, height: BAND.h, background: deep, color: CREAM }}>
-        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{game ? "2 truths and a lie" : "my CHI’27 paper"}</span>
-        <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">{game ? "Can you spot the lie?" : "Come to my session!"}</span>
+        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "my CHI’27 paper"}</span>
+        <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">{answers ? "Ask me about these!" : "Come to my session!"}</span>
       </div>
 
-      <Fit mode="height" center max={game ? 20 : 26} min={8} className="absolute" style={{ left: 22, top: 4 + BAND.h + BAND.gap, width: 325, height: CARD_SIZE.h - 4 - BAND.h - BAND.gap - FOOT.h - 4 - BAND.gap, color: INK }}>
-        {game && (
-          <div className="flex flex-col" style={{ gap: "0.7em" }}>
-            {card.prompts.map((p, i) => (
+      <Fit mode="height" center max={answers ? 20 : 26} min={8} className="absolute" style={{ left: 22, top: 4 + BAND.h + BAND.gap, width: 325, height: CARD_SIZE.h - 4 - BAND.h - BAND.gap - FOOT.h - 4 - BAND.gap, color: INK }}>
+        {answers && (
+          <div className="flex flex-col" style={{ gap: "0.75em" }}>
+            {card.prompts.map((p) => (
               <div key={p.q}>
-                <div className="flex items-start" style={{ gap: "0.45em" }}>
-                  <span className="font-press flex shrink-0 items-center justify-center" style={{ width: "1.9em", height: "1.9em", fontSize: "0.5em", lineHeight: 1, background: deep, color: CREAM }}>
-                    {i + 1}
-                  </span>
-                  <span className="font-silk text-bubble-text min-w-0 flex-1 font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38 }}>
-                    {promptText(p.q)}
-                  </span>
+                <div className="font-silk text-bubble-text font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38 }}>
+                  {promptText(p.q)}
                 </div>
                 <div className="font-jersey25 tracking-[-0.2px] break-words" style={{ marginTop: "0.3em", padding: "0.22em 0.6em 0.26em", fontSize: "1.15em", lineHeight: 1.18, background: soft, clipPath: stepped(4, 2) }}>
                   {p.a}
@@ -180,7 +175,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
           </div>
         )}
         {card.paper &&
-          (game ? (
+          (answers ? (
             <div style={{ marginTop: "0.8em", paddingTop: "0.65em", borderTop: `2px solid ${soft}` }}>
               <div className="font-silk font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38, color: deep }}>
                 my CHI’27 paper: come to my session!

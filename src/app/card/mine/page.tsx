@@ -15,7 +15,7 @@ const M = MYCARD;
 /**
  * My card, its own page after "create my card": the card with my QR for
  * others to scan (long-press it to save it as an image; tap it to see its
- * back, where my "2 truths and a lie" and paper title are), then scanning
+ * back, where my answers and paper title are), then scanning
  * someone else's QR, my card collection, and editing. "<<" returns to the
  * result.
  */

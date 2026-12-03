@@ -1,16 +1,20 @@
 /**
  * Shareable-card settings (Figma Flow page → "3-card setting" and the "명함"
- * section): who I am, "2 truths and a lie", and my paper at the conference.
+ * section): who I am, a few questions I answer, and my paper at the conference.
  */
 
 /**
- * "2 truths and a lie" (the owner's idea, after Hinge's profile prompts): the
- * player picks three of these questions, answers two truthfully and makes the
- * third answer up; whoever gets the card guesses which one is the lie.
- * English versions of the owner's Korean list, in the owner's order.
+ * Questions for the card (the owner's idea, after Hinge's profile prompts): the
+ * player picks one about their HCI research and one icebreaker and answers
+ * them, and may add a third from either list. The answers are on the back of
+ * the card. (For a day this was "2 truths and a lie", with three research
+ * questions and one made-up answer; the owner dropped the lie.)
+ *
+ * The research questions are English versions of the owner's Korean list, the
+ * icebreakers the owner's own wording, both in the owner's order.
  * Ids are persisted (device, server, card links): never rename them.
  */
-export const PROMPTS = [
+export const RESEARCH_PROMPTS = [
   { id: "goat", text: "Who’s my GOAT HCI researcher?" },
   { id: "fav-paper", text: "What’s my favorite HCI paper?" },
   { id: "longest", text: "What’s my longest-running research project?" },
@@ -25,23 +29,53 @@ export const PROMPTS = [
   { id: "after-chi", text: "What did I do right after submitting my CHI’27 paper?" },
 ] as const;
 
-export type PromptId = (typeof PROMPTS)[number]["id"];
+/** Sentence starters: the answer finishes the sentence. */
+export const ICEBREAKER_PROMPTS = [
+  { id: "geek", text: "I geek out on / I go crazy for" },
+  { id: "pleasures", text: "My simple pleasures are" },
+  { id: "together", text: "Together we could" },
+  { id: "this-year", text: "This year, I really want to" },
+  { id: "pittsburgh", text: "What I’m looking forward to in Pittsburgh is" },
+  { id: "teach-me", text: "Teach me something about" },
+  { id: "get-along", text: "We’ll get along if" },
+  { id: "risk", text: "Biggest risk I’ve taken" },
+] as const;
 
-const PROMPT_ORDER: ReadonlyMap<string, number> = new Map(PROMPTS.map((p, i) => [p.id, i]));
+export type PromptKind = "research" | "icebreaker";
 
-/** The question behind a prompt id; undefined for an id that is not (or no longer) in the list. */
+/** The two lists, with the name each has on the settings screen. */
+export const PROMPT_LISTS: readonly { kind: PromptKind; label: string; prompts: readonly { id: string; text: string }[] }[] = [
+  { kind: "research", label: "HCI research", prompts: RESEARCH_PROMPTS },
+  { kind: "icebreaker", label: "icebreaker", prompts: ICEBREAKER_PROMPTS },
+];
+
+export type PromptId = (typeof RESEARCH_PROMPTS)[number]["id"] | (typeof ICEBREAKER_PROMPTS)[number]["id"];
+
+const PROMPT_INFO: ReadonlyMap<string, { text: string; kind: PromptKind }> = new Map(PROMPT_LISTS.flatMap((l) => l.prompts.map((p) => [p.id, { text: p.text, kind: l.kind }] as const)));
+
+/** The question behind a prompt id; undefined for an id that is not (or no longer) in the lists. */
 export function promptText(id: string): string | undefined {
-  const i = PROMPT_ORDER.get(id);
-  return i === undefined ? undefined : PROMPTS[i].text;
+  return PROMPT_INFO.get(id)?.text;
 }
 
-/** Three questions per card: the first two slots are answered truthfully, the last one is the lie. */
-export const PROMPT_SLOTS = 3;
-export const LIE_SLOT = 2;
+/** Which list a prompt id is from. */
+export function promptKind(id: string): PromptKind | undefined {
+  return PROMPT_INFO.get(id)?.kind;
+}
+
+/**
+ * The slots of the settings screen, in order: a research question, an
+ * icebreaker, and one more from either list. The first two are the card's
+ * minimum; the third is the player's choice.
+ */
+export const SLOT_KINDS: readonly (readonly PromptKind[])[] = [["research"], ["icebreaker"], ["research", "icebreaker"]];
+export const PROMPT_SLOTS = SLOT_KINDS.length;
+/** How many of the slots (from the first) a card needs answered. */
+export const REQUIRED_SLOTS = 2;
 
 export const LIMITS = { name: 30, affiliation: 40, contact: 60, about: 60, answer: 80, paper: 200 } as const;
 
-/** One slot of "2 truths and a lie" while the player fills it in: a question id ("" = none picked) and the answer. */
+/** One slot while the player fills it in: a question id ("" = none picked) and the answer. */
 export interface PromptAnswer {
   q: string;
   a: string;
@@ -56,7 +90,7 @@ export interface CardSettings {
   contact: string;
   /** One-line greeting. */
   about: string;
-  /** "2 truths and a lie": always PROMPT_SLOTS slots; slot LIE_SLOT holds the made-up answer. */
+  /** The questions I answer: always PROMPT_SLOTS slots, each from the lists in SLOT_KINDS. */
   prompts: PromptAnswer[];
   /** Title of the paper I present at the conference, so people can come to the session ("" = none). */
   paper: string;
@@ -66,34 +100,48 @@ const emptyPrompts = (): PromptAnswer[] => Array.from({ length: PROMPT_SLOTS }, 
 
 export const EMPTY_CARD: CardSettings = { name: "", affiliation: "", contact: "", about: "", prompts: emptyPrompts(), paper: "" };
 
-/** Saved settings → exactly PROMPT_SLOTS slots (saves from before the prompts existed have none). */
+/**
+ * Saved settings → exactly PROMPT_SLOTS slots, each empty or holding a question
+ * its slot allows, no question twice (saves from before the questions existed
+ * have none).
+ *
+ * A save from the day of "2 truths and a lie" has research questions in all
+ * three slots, the third being the made-up answer. It is told by the research
+ * question in the icebreaker's slot: its two truths become the research answer
+ * and the "one more", and the lie is dropped rather than shown as an answer.
+ */
 export function promptSlots(value: unknown): PromptAnswer[] {
-  const saved = Array.isArray(value) ? value : [];
+  const saved = (Array.isArray(value) ? value : []) as (Partial<PromptAnswer> | null | undefined)[];
+  const withLie = typeof saved[1]?.q === "string" && promptKind(saved[1].q) === "research";
+  const source = withLie ? [saved[0], null, saved[1]] : saved;
+  const seen = new Set<string>();
   return emptyPrompts().map((empty, i) => {
-    const s = saved[i] as Partial<PromptAnswer> | null | undefined;
-    const q = typeof s?.q === "string" && PROMPT_ORDER.has(s.q) ? s.q : "";
-    return q ? { q, a: typeof s?.a === "string" ? s.a.slice(0, LIMITS.answer) : "" } : empty;
+    const s = source[i];
+    const kind = typeof s?.q === "string" ? promptKind(s.q) : undefined;
+    if (!s || typeof s.q !== "string" || !kind || !SLOT_KINDS[i].includes(kind) || seen.has(s.q)) return empty;
+    seen.add(s.q);
+    return { q: s.q, a: typeof s.a === "string" ? s.a.slice(0, LIMITS.answer) : "" };
   });
 }
 
 /**
- * How far "2 truths and a lie" is filled in. It is all or nothing: a card either
- * carries three answered questions or none, so "partial" cannot be published.
+ * How far the questions are filled in. "complete": the first REQUIRED_SLOTS
+ * slots are answered, and the third is either answered too or left alone (a
+ * question picked there and not answered is unfinished). "empty": nothing
+ * picked yet. Only "complete" can be published.
  */
 export function promptsProgress(prompts: readonly PromptAnswer[]): "empty" | "partial" | "complete" {
-  const picked = prompts.filter((p) => p.q);
-  if (picked.length === 0) return "empty";
-  const done = picked.length === PROMPT_SLOTS && new Set(picked.map((p) => p.q)).size === PROMPT_SLOTS && picked.every((p) => p.a.trim());
-  return done ? "complete" : "partial";
+  const slots = promptSlots(prompts);
+  if (slots.every((p) => !p.q)) return "empty";
+  const answered = (p: PromptAnswer) => !!p.q && !!p.a.trim();
+  return slots.every((p, i) => (i < REQUIRED_SLOTS ? answered(p) : !p.q || answered(p))) ? "complete" : "partial";
 }
 
 /** One answered question as a card shows it. */
 export interface CardPrompt {
-  /** Question id (PROMPTS). */
+  /** Question id (RESEARCH_PROMPTS, ICEBREAKER_PROMPTS). */
   q: string;
   a: string;
-  /** The made-up answer: exactly one of a card's three. */
-  lie: boolean;
 }
 
 /** What a card shows (and what its QR link carries or the server stores). */
@@ -102,15 +150,13 @@ export interface PublicCard {
   affiliation: string;
   contact: string;
   about: string;
-  /** "2 truths and a lie": none, or three with exactly one lie, in the order of the question list (not the order typed, which would give the lie away). */
+  /** The answered questions, in the order of the settings screen: none (a card from before them), or up to PROMPT_SLOTS. */
   prompts: CardPrompt[];
   /** Title of the paper the owner presents ("" = none). */
   paper: string;
   /** HCIrti type code, e.g. "TSVX". */
   type: string;
 }
-
-const byQuestionOrder = (a: CardPrompt, b: CardPrompt) => (PROMPT_ORDER.get(a.q) ?? 0) - (PROMPT_ORDER.get(b.q) ?? 0);
 
 export function toPublicCard(card: CardSettings, type: string): PublicCard {
   const slots = promptSlots(card.prompts);
@@ -119,13 +165,13 @@ export function toPublicCard(card: CardSettings, type: string): PublicCard {
     affiliation: (card.affiliation ?? "").trim().slice(0, LIMITS.affiliation),
     contact: card.contact.trim().slice(0, LIMITS.contact),
     about: card.about.trim().slice(0, LIMITS.about),
-    prompts: promptsProgress(slots) === "complete" ? slots.map((p, i) => ({ q: p.q, a: p.a.trim().slice(0, LIMITS.answer), lie: i === LIE_SLOT })).sort(byQuestionOrder) : [],
+    prompts: promptsProgress(slots) === "complete" ? slots.filter((p) => p.q).map((p) => ({ q: p.q, a: p.a.trim().slice(0, LIMITS.answer) })) : [],
     paper: oneLine(card.paper ?? "").slice(0, LIMITS.paper),
     type,
   };
 }
 
-/** Whether a card has anything on its back: the "2 truths and a lie" answers and the paper title live there. */
+/** Whether a card has anything on its back: the answered questions and the paper title live there. */
 export function hasBack(card: Pick<PublicCard, "prompts" | "paper">): boolean {
   return card.prompts.length > 0 || !!card.paper;
 }
@@ -135,18 +181,23 @@ export function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-/** Untrusted prompts (a link or the server) → three known, distinct, answered questions with one lie, or none. */
+/**
+ * Untrusted prompts (a link or the server) → the known, distinct, answered
+ * questions among them, PROMPT_SLOTS at most. An entry that is not one is left
+ * out, and so is one marked `lie`: a card made on the day of "2 truths and a
+ * lie" keeps its two truths.
+ */
 function parsePrompts(value: unknown): CardPrompt[] {
   if (!Array.isArray(value)) return [];
   const prompts: CardPrompt[] = [];
   for (const v of value) {
-    if (!v || typeof v !== "object") return [];
+    if (!v || typeof v !== "object") continue;
     const { q, a, lie } = v as Record<string, unknown>;
-    if (typeof q !== "string" || !PROMPT_ORDER.has(q) || typeof a !== "string" || !a.trim()) return [];
-    if (prompts.some((p) => p.q === q)) return [];
-    prompts.push({ q, a: a.slice(0, LIMITS.answer), lie: lie === true });
+    if (typeof q !== "string" || !PROMPT_INFO.has(q) || typeof a !== "string" || !a.trim() || lie === true) continue;
+    if (prompts.some((p) => p.q === q)) continue;
+    if (prompts.length < PROMPT_SLOTS) prompts.push({ q, a: a.slice(0, LIMITS.answer) });
   }
-  return prompts.length === PROMPT_SLOTS && prompts.filter((p) => p.lie).length === 1 ? prompts.sort(byQuestionOrder) : [];
+  return prompts;
 }
 
 /** Untrusted input (a link or the server) → a card, or null if it is not one. */
@@ -169,12 +220,13 @@ export function parseCard(value: unknown): PublicCard | null {
 /**
  * Card → URL-safe text, for QR links that carry the card themselves (no server).
  * A positional array, to keep the QR small. New fields go at the end so older
- * links still decode: affiliation (6), then prompts as [id, answer, 1 if the
- * lie] (7) and the paper title (8). Slots 3 and 4 held the personality word
- * and collaboration style of the first cards; they stay, empty.
+ * links still decode: affiliation (6), then the answered questions as
+ * [id, answer] (7) and the paper title (8). Slots 3 and 4 held the personality
+ * word and collaboration style of the first cards; they stay, empty. (A link
+ * from the day of "2 truths and a lie" has [id, answer, 1 if the lie].)
  */
 export function encodeCard(card: PublicCard): string {
-  const prompts = card.prompts.map((p) => [p.q, p.a, p.lie ? 1 : 0]);
+  const prompts = card.prompts.map((p) => [p.q, p.a]);
   const bytes = new TextEncoder().encode(JSON.stringify([card.name, card.contact, card.about, "", "", card.type, card.affiliation, prompts, card.paper]));
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);

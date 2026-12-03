@@ -9,7 +9,7 @@ import { TYPES, isTypeCode } from "@/content/types";
  * The shareable card (Figma Flow → 명함 → "명함 이미지", 369×431): name and
  * affiliation on top; the character with its type code and type name; the
  * greeting beside a "Tag me" QR code; and the contact line in the footer band.
- * The card's "2 truths and a lie" answers and paper title (`card.prompts`,
+ * The card's answers ("get to know me") and paper title (`card.prompts`,
  * `card.paper`) are on its back (<CardBack>; <FlipCard> turns the two). The
  * space under the type name held the personality and collaboration chips
  * they replaced. Tinted with the type's colours like screens 15 and 16. The

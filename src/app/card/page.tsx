@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { At, Stage } from "@/components/Stage";
-import { LIE_SLOT, LIMITS, PROMPTS, cardLink, cardRefFromLink, oneLine, promptSlots, promptText, promptsProgress, toPublicCard, type PromptAnswer } from "@/content/card";
+import { LIMITS, PROMPT_LISTS, REQUIRED_SLOTS, SLOT_KINDS, cardLink, cardRefFromLink, oneLine, promptSlots, promptText, promptsProgress, toPublicCard, type PromptAnswer } from "@/content/card";
 import { CARD } from "@/content/layout";
 import type { Accent } from "@/content/palette";
 import { Tinted } from "@/components/pixel-ui";
@@ -18,10 +18,17 @@ const C = CARD;
 /** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
 const CREAM = "#fffdfa";
 
+/** The line over each slot, and what its question row says before a question is picked. */
+const SLOTS = [
+  { label: "HCI research", pick: "pick a research question", about: "Something about your HCI research." },
+  { label: "icebreaker", pick: "pick an icebreaker", about: "Finish the sentence: your answer goes after it." },
+  { label: "one more", pick: "pick a question", about: "One more, from either list." },
+] as const;
+
 /**
  * Figma frame "3-card setting": fill in the shareable card. Who I am (four
- * pills), then "2 truths and a lie" (three questions picked from PROMPTS: two
- * answered truthfully, the last one made up) and the title of my paper.
+ * pills), then the questions I answer (one about my HCI research, one
+ * icebreaker, and one more if I add it; SLOT_KINDS) and the title of my paper.
  */
 export default function CardSettingsPage() {
   const router = useRouter();
@@ -82,9 +89,13 @@ export default function CardSettingsPage() {
   if (!hydrated || !type) return null;
   const card = g.card;
   const prompts = promptSlots(card.prompts);
-  // "2 truths and a lie" is all or nothing: three answers, or none at all.
-  const unfinished = promptsProgress(prompts) === "partial";
-  const ready = card.name.trim().length > 0 && !unfinished;
+  // A card needs its research question and its icebreaker answered; a third question, once added, too.
+  const answered = promptsProgress(prompts) === "complete";
+  const ready = card.name.trim().length > 0 && answered;
+  const missing = prompts.slice(0, REQUIRED_SLOTS).every((p) => p.q && p.a.trim()) ? "Answer your third question, or remove it." : "Answer one HCI research question and one icebreaker to create your card.";
+  /** The third slot is there once it has a question; until then a button stands in its place and the rest of the page is higher. */
+  const more = prompts[2].q !== "";
+  const up = more ? 0 : -C.prompts.addShift;
 
   function setPrompt(slot: number, patch: Partial<PromptAnswer>) {
     g.setCard({ prompts: prompts.map((p, i) => (i === slot ? { ...p, ...patch } : p)) });
@@ -111,7 +122,7 @@ export default function CardSettingsPage() {
   }
 
   return (
-    <Stage fit="page" height={C.h} background={CREAM} compactMute>
+    <Stage fit="page" height={C.h + up} background={CREAM} compactMute>
       <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         {g.name}&apos;s HCIrti type is...
       </At>
@@ -128,50 +139,66 @@ export default function CardSettingsPage() {
       <PillInput y={C.pills.ys[2]} tint={type.accent.soft} label="contact" placeholder="jane@university.edu" value={card.contact} maxLength={LIMITS.contact} autoComplete="email" inputMode="email" onChange={(contact) => g.setCard({ contact })} />
       <PillInput y={C.pills.ys[3]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
 
-      <SectionTitle {...C.prompts.label}>2 truths and a lie</SectionTitle>
-      <Hint {...C.prompts.hint}>Pick 3 questions. Answer two honestly and make one up. Can people spot the lie?</Hint>
-      {prompts.map((p, i) => (
-        <PromptSlot
-          key={i}
-          y={C.prompts.slot.ys[i]}
-          n={i + 1}
-          lie={i === LIE_SLOT}
-          prompt={p}
-          accent={type.accent}
-          onOpen={() => openPicker(i)}
-          onAnswer={(a) => setPrompt(i, { a })}
-          inputRef={(el) => {
-            answerInputs.current[i] = el;
-          }}
-        />
-      ))}
+      <SectionTitle {...C.prompts.label}>get to know me</SectionTitle>
+      <Hint {...C.prompts.hint}>Pick a question from each list and answer it. You can add one more.</Hint>
+      {prompts.map((p, i) =>
+        i < REQUIRED_SLOTS || more ? (
+          <PromptSlot
+            key={i}
+            y={C.prompts.slot.ys[i]}
+            n={i + 1}
+            label={SLOTS[i].label}
+            pick={SLOTS[i].pick}
+            prompt={p}
+            accent={type.accent}
+            onOpen={() => openPicker(i)}
+            onAnswer={(a) => setPrompt(i, { a })}
+            onRemove={i < REQUIRED_SLOTS ? undefined : () => removePrompt(i)}
+            inputRef={(el) => {
+              answerInputs.current[i] = el;
+            }}
+          />
+        ) : (
+          <At key={i} {...C.prompts.add} data-prompt-slot={i + 1}>
+            <button type="button" onClick={() => openPicker(i)} className="pixel-chip font-silk absolute inset-0 flex cursor-pointer items-center justify-center gap-[8px] text-[12px] leading-none tracking-[-0.1px] uppercase active:translate-y-[1px]" style={{ background: type.accent.pale, color: type.accent.deep, boxShadow: `inset 0 0 0 2px ${type.accent.soft}` }}>
+              <Plus />
+              add one more question
+            </button>
+          </At>
+        ),
+      )}
 
-      <SectionTitle {...C.paper.label}>my CHI’27 paper</SectionTitle>
-      <Hint {...C.paper.hint}>Presenting? Add your paper’s title and invite people to your session.</Hint>
-      <PaperInput tint={type.accent.soft} value={card.paper ?? ""} onChange={(paper) => g.setCard({ paper })} />
+      <SectionTitle x={C.paper.label.x} y={C.paper.label.y + up}>
+        my CHI’27 paper
+      </SectionTitle>
+      <Hint {...C.paper.hint} y={C.paper.hint.y + up}>
+        Presenting? Add your paper’s title and invite people to your session.
+      </Hint>
+      <PaperInput y={C.paper.box.y + up} tint={type.accent.soft} value={card.paper ?? ""} onChange={(paper) => g.setCard({ paper })} />
 
       <button
         type="button"
         disabled={!ready || making}
         onClick={() => void createCard(type.code)}
         className="absolute cursor-pointer transition-opacity active:translate-y-[2px] disabled:cursor-default disabled:opacity-40"
-        style={{ left: C.button.x, top: C.button.y, width: C.button.w, height: C.button.h }}
+        style={{ left: C.button.x, top: C.button.y + up, width: C.button.w, height: C.button.h }}
       >
         <Tinted asset="button_270x65" color={type.accent.deep} />
         <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{making ? "making..." : "create my card"}</span>
       </button>
-      <At {...C.note} className="font-jersey25 text-center text-[16px] leading-[20px] tracking-[-0.2px]" style={{ color: type.accent.deep }} aria-live="polite">
-        {unfinished && "2 truths and a lie needs all 3 answers: finish them, or remove the questions you picked."}
+      <At {...C.note} y={C.note.y + up} className="font-jersey25 text-center text-[16px] leading-[20px] tracking-[-0.2px]" style={{ color: type.accent.deep }} aria-live="polite">
+        {!answered && missing}
       </At>
 
       {picking !== null && (
         <PromptPicker
-          lie={picking === LIE_SLOT}
+          about={SLOTS[picking].about}
+          lists={PROMPT_LISTS.filter((l) => SLOT_KINDS[picking].includes(l.kind))}
           current={prompts[picking].q}
           taken={prompts.filter((_, i) => i !== picking).map((p) => p.q)}
           accent={type.accent}
           onPick={(q) => pick(picking, q)}
-          onRemove={() => removePrompt(picking)}
+          onRemove={picking < REQUIRED_SLOTS ? undefined : () => removePrompt(picking)}
           onClose={() => setPicking(null)}
         />
       )}
@@ -228,68 +255,90 @@ function Hint({ x, y, w, children }: { x: number; y: number; w: number; children
   );
 }
 
-/** Dark chip for the made-up answer, so the lie's slot reads differently from the two truths (which use the type colour). */
-const LIE_INK = "#393638";
-
 /**
- * One slot of "2 truths and a lie": a TRUTH / LIE tag and the question (tap to
- * pick or change it) over the answer field. Until a question is picked the
- * whole slot is the button and the field is only a hint.
+ * One question of the card: a line naming its list, then the slot, which is
+ * the question (tap to pick or change it) over the answer field. Until a
+ * question is picked the whole slot is the button and the field is only a
+ * hint. The third slot's line also has "remove".
  */
 function PromptSlot({
   y,
   n,
-  lie,
+  label,
+  pick,
   prompt,
   accent,
   onOpen,
   onAnswer,
+  onRemove,
   inputRef,
 }: {
   y: number;
   /** 1 … 3, for the accessible names. */
   n: number;
-  lie: boolean;
+  /** The list this slot's question comes from, as the line over it says. */
+  label: string;
+  /** The question row's words before a question is picked. */
+  pick: string;
   prompt: PromptAnswer;
   accent: Accent;
   onOpen: () => void;
   onAnswer: (a: string) => void;
+  /** The optional slot can be taken away again. */
+  onRemove?: () => void;
   inputRef: React.Ref<HTMLInputElement>;
 }) {
   const P = C.prompts;
   const question = promptText(prompt.q);
   return (
-    <At x={P.slot.x} y={y} w={P.slot.w} h={P.slot.h} className="pixel-chip" style={{ background: accent.soft }} data-prompt-slot={n}>
-      <div className="pixel-chip absolute" style={{ left: P.answer.x, top: P.answer.y, width: P.answer.w, height: P.answer.h, background: CREAM, opacity: question ? 1 : 0.55 }}>
-        <input
-          ref={inputRef}
-          value={prompt.a}
-          onChange={(e) => onAnswer(e.target.value)}
-          // Enter ("done" on a phone keyboard) puts the keyboard away.
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          disabled={!question}
-          aria-label={`Answer ${n}${lie ? " (the lie)" : ""}`}
-          placeholder={lie ? "something I made up" : "my honest answer"}
-          maxLength={LIMITS.answer}
-          autoComplete="off"
-          enterKeyHint="done"
-          className="font-jersey25 text-ink-soft absolute inset-0 w-full bg-transparent px-[12px] text-[18px] leading-[1.5] tracking-[-0.2px] outline-none select-text placeholder:text-[#8e8e8e]"
-        />
-      </div>
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={question ? `${lie ? "Lie" : "Truth"}: ${question} Change the question` : `${lie ? "Lie" : "Truth"}: pick a question`}
-        className="absolute inset-x-0 top-0 flex cursor-pointer items-center gap-[8px] px-[12px] text-left active:translate-y-[1px]"
-        style={{ height: question ? P.question.h : P.slot.h, paddingBottom: question ? 0 : P.slot.h - P.question.h }}
-      >
-        <span className="font-silk w-[58px] shrink-0 py-[5px] text-center text-[12px] leading-none tracking-[-0.1px] text-white uppercase" style={{ background: lie ? LIE_INK : accent.deep }}>
-          {lie ? "lie" : "truth"}
-        </span>
-        <span className={`font-jersey25 min-w-0 flex-1 text-[18px] leading-[1.2] tracking-[-0.2px] ${question ? "text-ink-soft" : "text-[#545454]/70"}`}>{question ?? "pick a question"}</span>
-        <Caret color={accent.deep} />
-      </button>
-    </At>
+    <>
+      <At x={P.kind.x} y={y - P.kind.h} w={P.kind.w} h={P.kind.h} className="font-silk flex items-start justify-between text-[12px] leading-none tracking-[-0.1px] uppercase" style={{ color: accent.deep }}>
+        <span>{label}</span>
+        {onRemove && (
+          <button type="button" onClick={onRemove} aria-label="Remove this question" className="-mt-[10px] -mr-[6px] cursor-pointer px-[6px] pt-[10px] pb-[6px] text-[#545454] uppercase underline underline-offset-4">
+            remove
+          </button>
+        )}
+      </At>
+      <At x={P.slot.x} y={y} w={P.slot.w} h={P.slot.h} className="pixel-chip" style={{ background: accent.soft }} data-prompt-slot={n}>
+        <div className="pixel-chip absolute" style={{ left: P.answer.x, top: P.answer.y, width: P.answer.w, height: P.answer.h, background: CREAM, opacity: question ? 1 : 0.55 }}>
+          <input
+            ref={inputRef}
+            value={prompt.a}
+            onChange={(e) => onAnswer(e.target.value)}
+            // Enter ("done" on a phone keyboard) puts the keyboard away.
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            disabled={!question}
+            aria-label={`Answer ${n}`}
+            placeholder="my answer"
+            maxLength={LIMITS.answer}
+            autoComplete="off"
+            enterKeyHint="done"
+            className="font-jersey25 text-ink-soft absolute inset-0 w-full bg-transparent px-[12px] text-[18px] leading-[1.5] tracking-[-0.2px] outline-none select-text placeholder:text-[#8e8e8e]"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={question ? `${label}: ${question} Change the question` : `${label}: ${pick}`}
+          className="absolute inset-x-0 top-0 flex cursor-pointer items-center gap-[10px] px-[14px] text-left active:translate-y-[1px]"
+          style={{ height: question ? P.question.h : P.slot.h, paddingBottom: question ? 0 : P.slot.h - P.question.h }}
+        >
+          <span className={`font-jersey25 min-w-0 flex-1 text-[18px] leading-[1.2] tracking-[-0.2px] ${question ? "text-ink-soft" : "text-[#545454]/70"}`}>{question ?? pick}</span>
+          <Caret color={accent.deep} />
+        </button>
+      </At>
+    </>
+  );
+}
+
+/** A pixel plus (10×10) for "add one more question". */
+function Plus() {
+  return (
+    <svg aria-hidden width={10} height={10} viewBox="0 0 10 10" shapeRendering="crispEdges" className="shrink-0" fill="currentColor">
+      <rect x={4} y={0} width={2} height={10} />
+      <rect x={0} y={4} width={10} height={2} />
+    </svg>
   );
 }
 
@@ -306,9 +355,9 @@ function Caret({ color }: { color: string }) {
 }
 
 /** The title of the player's paper: a pixel box of three lines (titles are long), kept as one line of text. */
-function PaperInput({ tint, value, onChange }: { tint: string; value: string; onChange: (v: string) => void }) {
+function PaperInput({ y, tint, value, onChange }: { y: number; tint: string; value: string; onChange: (v: string) => void }) {
   return (
-    <At {...C.paper.box} className="pixel-chip" style={{ background: tint }}>
+    <At {...C.paper.box} y={y} className="pixel-chip" style={{ background: tint }}>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
@@ -332,13 +381,15 @@ function PaperInput({ tint, value, onChange }: { tint: string; value: string; on
 }
 
 /**
- * The question list for one slot. Rendered into <body> so it stays on screen
- * wherever the page is scrolled (like the axes popup of the Result
- * Explanation); tap outside, the x, or press Escape to close. Questions used
- * in the other slots cannot be picked twice.
+ * The question list for one slot: the research questions, the icebreakers, or
+ * (for the third slot) both under their names. Rendered into <body> so it
+ * stays on screen wherever the page is scrolled (like the axes popup of the
+ * Result Explanation); tap outside, the x, or press Escape to close.
+ * Questions used in the other slots cannot be picked twice.
  */
 function PromptPicker({
-  lie,
+  about,
+  lists,
   current,
   taken,
   accent,
@@ -346,14 +397,17 @@ function PromptPicker({
   onRemove,
   onClose,
 }: {
-  lie: boolean;
+  /** One line under the title about what this slot asks for. */
+  about: string;
+  lists: typeof PROMPT_LISTS;
   /** The slot's question id, "" if none yet. */
   current: string;
   /** Question ids used by the other slots. */
   taken: string[];
   accent: Accent;
   onPick: (q: string) => void;
-  onRemove: () => void;
+  /** Only the optional slot's question can be removed. */
+  onRemove?: () => void;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -378,28 +432,37 @@ function PromptPicker({
             x
           </button>
         </div>
-        <p className="font-vt323 mb-[10px] text-[20px] leading-[1.1] tracking-[-0.2px] text-[#8e8e8e]">{lie ? "This is your lie: make the answer up." : "Answer this one honestly."}</p>
-        <ul className="flex flex-col gap-[6px]">
-          {PROMPTS.map((p) => {
-            const mine = p.id === current;
-            const used = taken.includes(p.id);
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  disabled={used}
-                  aria-current={mine ? "true" : undefined}
-                  onClick={() => onPick(p.id)}
-                  className={`pixel-chip font-jersey25 block w-full cursor-pointer px-[12px] py-[8px] text-left text-[18px] leading-[1.2] tracking-[-0.2px] active:translate-y-[1px] disabled:cursor-default disabled:opacity-40 ${mine ? "text-white" : "text-ink-soft"}`}
-                  style={{ background: mine ? accent.deep : accent.soft }}
-                >
-                  {p.text}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {current && (
+        <p className="font-vt323 mb-[10px] text-[20px] leading-[1.1] tracking-[-0.2px] text-[#8e8e8e]">{about}</p>
+        {lists.map((list) => (
+          <section key={list.kind} aria-label={list.label} className="mb-[10px] last:mb-0">
+            {lists.length > 1 && (
+              <h3 className="font-silk mb-[6px] text-[12px] leading-[1.5] tracking-[-0.1px] uppercase" style={{ color: accent.deep }}>
+                {list.label}
+              </h3>
+            )}
+            <ul className="flex flex-col gap-[6px]">
+              {list.prompts.map((p) => {
+                const mine = p.id === current;
+                const used = taken.includes(p.id);
+                return (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      disabled={used}
+                      aria-current={mine ? "true" : undefined}
+                      onClick={() => onPick(p.id)}
+                      className={`pixel-chip font-jersey25 block w-full cursor-pointer px-[12px] py-[8px] text-left text-[18px] leading-[1.2] tracking-[-0.2px] active:translate-y-[1px] disabled:cursor-default disabled:opacity-40 ${mine ? "text-white" : "text-ink-soft"}`}
+                      style={{ background: mine ? accent.deep : accent.soft }}
+                    >
+                      {p.text}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        {current && onRemove && (
           <button type="button" onClick={onRemove} className="font-silk mt-[10px] cursor-pointer self-center px-[12px] py-[8px] text-[12px] leading-none tracking-[-0.1px] text-[#545454] uppercase underline underline-offset-4">
             remove this question
           </button>

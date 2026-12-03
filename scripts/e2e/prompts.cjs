@@ -1,14 +1,16 @@
-// Shared by the check scripts: fill in "2 truths and a lie" and the paper title on /card.
-// The page must be showing /card. Each entry is [text of the question to pick, the answer];
-// the third one goes into the LIE slot.
+// Shared by the check scripts: answer the card's questions and fill in the paper title on /card.
+// The page must be showing /card. Each entry is [text of the question to pick, the answer], one per
+// slot: a research question, an icebreaker, and one more (the optional third, from either list).
 const SAMPLE = [
   [/GOAT HCI researcher/, 'Douglas Engelbart, obviously'],
-  [/hardest to recruit/, 'Night-shift nurses, in flu season'],
+  [/Together we could/, 'build a synth out of tofu'],
   [/weirdest material/, 'Tofu. It did not survive the demo.'],
 ];
+/** What a card needs at least: the research question and the icebreaker. */
+const SAMPLE_MIN = SAMPLE.slice(0, 2);
 const SAMPLE_PAPER = 'Squishy Bits: Tangible Controls Cast from Kitchen Silicone';
 
-/** Opens slot `n` (1 … 3), picks the question matching `question`, and leaves the cursor in its answer. */
+/** Opens slot `n` (1 … 3; the third is the "add one more question" button until it has a question), picks the question matching `question`, and leaves the cursor in its answer. */
 async function pickQuestion(page, n, question) {
   await page.locator(`[data-prompt-slot="${n}"] button`).click();
   await page.getByRole('dialog', { name: 'Pick a question' }).getByRole('button', { name: question }).click();
@@ -29,7 +31,7 @@ async function fillPrompts(page, answers = SAMPLE, paper = SAMPLE_PAPER) {
 function decodeCardLink(link) {
   const hash = link.split('#')[1];
   const [name, contact, about, , , type, affiliation, prompts = [], paper = ''] = JSON.parse(Buffer.from(hash.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
-  return { name, contact, about, type, affiliation, prompts: prompts.map(([q, a, lie]) => ({ q, a, lie: lie === 1 })), paper };
+  return { name, contact, about, type, affiliation, prompts: prompts.map(([q, a]) => ({ q, a })), paper };
 }
 
-module.exports = { SAMPLE, SAMPLE_PAPER, pickQuestion, fillPrompts, decodeCardLink };
+module.exports = { SAMPLE, SAMPLE_MIN, SAMPLE_PAPER, pickQuestion, fillPrompts, decodeCardLink };

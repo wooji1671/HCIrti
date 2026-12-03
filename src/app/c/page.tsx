@@ -31,7 +31,7 @@ const LINE_Y = 38;
  * card. Buttons: my card collection, back to result; a visitor who has not
  * played gets "what's my HCIrti type?" instead.
  *
- * A card with "2 truths and a lie" or a paper title has them on its back: it
+ * A card with answers or a paper title has them on its back: it
  * turns over when tapped (<FlipCard>), and the buttons start lower, under the
  * line that says so (the places /card/mine has them).
  */

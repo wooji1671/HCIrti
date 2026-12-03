@@ -61,7 +61,7 @@ async function seed(browser) {
   await page.goto(base + '/card', { waitUntil: 'networkidle' }); await page.waitForTimeout(500);
   await page.getByPlaceholder('University HCI Lab').fill('Next Interface Lab');
   await page.getByPlaceholder('jane@university.edu').fill('tester@example.org');
-  // 2 truths and a lie and a paper: the card has a back, so /card/mine has the "tap to flip" line too.
+  // Three answers and a paper: the settings page at its tallest, and a full back for /card/mine.
   await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click();
   await page.waitForURL('**/card/mine', { timeout: 10000 }); await page.waitForTimeout(400);

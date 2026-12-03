@@ -273,14 +273,16 @@ export const AXIS_EMPTY = "#d9d9d9";
 
 /**
  * Frame "3-card setting" (402 wide; it scrolls): the result header, a bigger
- * avatar, four pill inputs, "2 truths and a lie" (three question slots), the
- * paper title and the create button. The header, avatar and pills are the
+ * avatar, four pill inputs, "get to know me" (a research question, an
+ * icebreaker and an optional third, each with its answer), the paper title
+ * and the create button. The header, avatar and pills are the
  * frame's; the text labels in the frame (name 392, contact 445, about 505)
  * are the vertical centres of the 49px pills. Everything under the pills was
  * laid out in code (the owner asked for it without a design).
  */
 export const CARD = {
-  h: 1432,
+  /** The page's height with a third question added; without it everything from the paper title down is `prompts.addShift` higher. */
+  h: 1492,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -294,20 +296,26 @@ export const CARD = {
   prompts: {
     label: { x: 31, y: 623 },
     hint: { x: 31, y: 652, w: 340 },
-    /** Three slots as wide as the pills, 10px apart: the question row (two lines of text fit) over the answer field. */
-    slot: { x: 25, w: 352, h: 114, ys: [712, 836, 960] },
+    /** The 20px line over each slot that names its list ("HCI research", "icebreaker", "one more"). */
+    kind: { x: 31, w: 340, h: 20 },
+    /** Three slots as wide as the pills, each 12px under the one before with its line: the question row (two lines of text fit) over the answer field. */
+    slot: { x: 25, w: 352, h: 114, ys: [728, 874, 1020] },
     question: { h: 62 },
     answer: { x: 10, y: 62, w: 332, h: 42 },
+    /** Until a third question is added its place holds this button ("+ add one more question"), a pill high... */
+    add: { x: 25, y: 1000, w: 352, h: 49 },
+    /** ...and the page is this much shorter (a slot and its line, less the button). */
+    addShift: 85,
   },
   paper: {
-    label: { x: 31, y: 1109 },
-    hint: { x: 31, y: 1138, w: 340 },
+    label: { x: 31, y: 1169 },
+    hint: { x: 31, y: 1198, w: 340 },
     /** Three 22px lines of the title; a longer one scrolls inside the box. */
-    box: { x: 25, y: 1198, w: 352, h: 86 },
+    box: { x: 25, y: 1258, w: 352, h: 86 },
   },
-  button: { x: 66, y: 1319, w: 270, h: 65 },
+  button: { x: 66, y: 1379, w: 270, h: 65 },
   /** Why the button is inactive (two 20px lines), in the room under it. */
-  note: { x: 31, y: 1389, w: 340 },
+  note: { x: 31, y: 1449, w: 340 },
 } as const;
 
 /**

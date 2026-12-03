@@ -1,8 +1,8 @@
-// The two-sided card (<FlipCard>): "2 truths and a lie" and the paper title are on the back.
+// The two-sided card (<FlipCard>): the answered questions and the paper title are on the back.
 //  - /c, a card with a back: the line "tap the card to flip it", the front "tries to turn" by itself
 //    (flip-peek) until the first flip, a tap turns it over and back, the line is a button too (keyboard)
-//  - the back: three answers in the question list's order, nothing that says which is the lie, the paper;
-//    only a paper; every field at its limit still fits
+//  - the back: each answer under its question in the order of the settings screen, then the paper;
+//    two answers; only a paper; every field at its limit still fits
 //  - a card without a back: no line, no peek, no flip, the buttons where they were
 //  - reduced motion: no animation, the faces just swap
 //  - /card/mine: both faces become long-pressable PNGs, the one in view is the one on top; a new visit starts on the front
@@ -14,14 +14,15 @@ const base = process.env.BASE || 'http://localhost:3100';
 const OUT = process.argv[2] || 'scripts/e2e/out/card-flip';
 fs.mkdirSync(OUT, { recursive: true });
 const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', label, detail); if (!ok) process.exitCode = 1; };
-const enc = (c) => Buffer.from(JSON.stringify([c.name, c.contact, c.about, '', '', c.type, c.affiliation, (c.prompts || []).map((p) => [p.q, p.a, p.lie ? 1 : 0]), c.paper || '']), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const enc = (c) => Buffer.from(JSON.stringify([c.name, c.contact, c.about, '', '', c.type, c.affiliation, (c.prompts || []).map((p) => [p.q, p.a]), c.paper || '']), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fill = (text, n) => (text + ' ').repeat(20).slice(0, n).trim().padEnd(n, 'm');
 const person = { name: 'Minji Park', contact: 'minji@example.org', about: 'I prototype with whatever is in the kitchen. Say hi!', type: 'TSVX', affiliation: 'Seoul National University' };
-// As a card is published: in the order of the question list (place, material, food), the lie in the middle.
-const BOTH = { ...person, prompts: [{ q: 'place', a: 'In a moving subway car', lie: false }, { q: 'material', a: 'Tofu. It did not survive the demo.', lie: true }, { q: 'food', a: 'Tteokbokki, extra spicy', lie: false }], paper: 'Squishy Bits: Tangible Controls Cast from Kitchen Silicone' };
+// As a card is published: a research question, an icebreaker, one more.
+const BOTH = { ...person, prompts: [{ q: 'place', a: 'In a moving subway car' }, { q: 'together', a: 'build a synth out of tofu' }, { q: 'food', a: 'Tteokbokki, extra spicy' }], paper: 'Squishy Bits: Tangible Controls Cast from Kitchen Silicone' };
+const TWO = { ...person, name: 'Daniel Ortiz', type: 'PQIN', prompts: [{ q: 'longest', a: 'A diary study that ran for 14 months' }, { q: 'geek', a: 'mechanical keyboards and bad sci-fi' }] };
 const PAPER = { ...person, name: 'Sora Lee', type: 'PSIN', paper: 'Who Waters the Plants? Shared Care Routines in Hybrid Research Labs' };
 const PLAIN = { ...person, name: 'Yuki Tanaka', type: 'TQVN' };
-const FULL = { ...person, name: 'Maximilian von Hohenzollern-Si', type: 'TQIN', prompts: [{ q: 'recruit', a: fill('A year-long diary study with long-haul truck drivers who had no phones', 80), lie: false }, { q: 'big-n', a: fill('WWWW MMMM', 80), lie: true }, { q: 'after-chi', a: fill('I slept for two days, then opened the reviews of last year and cried', 80), lie: false }], paper: fill('A Very Long Paper Title That Keeps Going: Understanding How Researchers in Human-Computer Interaction Write Extremely Long Titles for Their Conference Papers, and Why Reviewers Read Them Anyway', 200) };
+const FULL = { ...person, name: 'Maximilian von Hohenzollern-Si', type: 'TQIN', prompts: [{ q: 'recruit', a: fill('A year-long diary study with long-haul truck drivers who had no phones', 80) }, { q: 'pittsburgh', a: fill('WWWW MMMM', 80) }, { q: 'after-chi', a: fill('I slept for two days, then opened the reviews of last year and cried', 80) }], paper: fill('A Very Long Paper Title That Keeps Going: Understanding How Researchers in Human-Computer Interaction Write Extremely Long Titles for Their Conference Papers, and Why Reviewers Read Them Anyway', 200) };
 
 /** What the flip looks like right now: the side, each face's opacity, and the animations on the turning plane. */
 const flipState = (page) => page.evaluate(() => {
@@ -81,11 +82,10 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   check('…to the back', s.side === 'back' && s.front === 0 && s.back === 1, JSON.stringify(s));
   check('…and the peek is over for good', !s.peek && !s.animations.includes('flip-peek'), s.animations.join());
   const back = squash(await page.locator('.flip-back').innerText());
-  const order = ['unexpected place', 'In a moving subway car', 'weirdest material', 'Tofu. It did not survive the demo.', 'research isn’t going well', 'Tteokbokki, extra spicy', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
-  check('the back: 2 truths and a lie, each answer under its question, then the paper', /^2 truths and a lie can you spot the lie\?/i.test(back) && order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1])), back.slice(0, 110));
+  const order = ['unexpected place', 'In a moving subway car', 'Together we could', 'build a synth out of tofu', 'research isn’t going well', 'Tteokbokki, extra spicy', 'come to my session', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
+  check('the back: "get to know me", each answer under its question in the order of the settings screen, then the paper', /^get to know me ask me about these!/i.test(back) && order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1])), back.slice(0, 110));
   check('…with whose card it is', /minji park\s*tsvx$/i.test(back), back.slice(-30));
-  const tells = await page.evaluate(() => { const b = document.querySelector('.flip-back'); return { html: /lie|truth|fake/i.test(b.innerHTML.replace(/2 truths and a lie|Can you spot the lie\?/gi, '')), same: new Set([...b.querySelectorAll('.font-jersey25')].slice(0, 3).map((el) => el.getAttribute('style') + el.className)).size }; });
-  check('…and nothing that tells the lie from the truths', !tells.html && tells.same === 1, JSON.stringify(tells));
+  check('…and nothing left of 2 truths and a lie', !/truth|\blie\b/i.test(back), back.slice(0, 60));
   const front = await page.evaluate(() => { const f = document.querySelector('.flip-front'); return { hidden: f.getAttribute('aria-hidden'), inert: f.inert, on: document.elementFromPoint(innerWidth / 2, document.querySelector('.flip').getBoundingClientRect().top + 200).closest('.flip-face').className }; });
   check('the front is out of reach while the back is up', front.hidden === 'true' && front.inert && front.on.includes('flip-back'), JSON.stringify(front));
   await page.screenshot({ path: `${OUT}/shared-back.png`, fullPage: true });
@@ -101,11 +101,19 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   check('the line under the card is a button: Enter flips it', s.side === 'back' && (await page.getByRole('button', { name: 'Tap the card to flip it (shows the front)' }).count()) === 1, JSON.stringify(s));
   await page.context().close();
 
+  // --- the card's minimum: two answers, no paper --------------------------------------------
+  page = await visit(TWO);
+  await page.locator('.flip-card').tap(); await settle(page);
+  const two = squash(await page.locator('.flip-back').innerText());
+  check('a card with two answers and no paper: just the two', /longest-running research project\? A diary study that ran for 14 months I geek out on \/ I go crazy for mechanical keyboards and bad sci-fi DANIEL ORTIZ\s*PQIN$/i.test(two) && !/paper/i.test(two), two.slice(0, 120));
+  await page.screenshot({ path: `${OUT}/shared-back-two.png`, fullPage: true });
+  await page.context().close();
+
   // --- only a paper title -------------------------------------------------------------------
   page = await visit(PAPER);
   await page.locator('.flip-card').tap(); await settle(page);
   const paper = squash(await page.locator('.flip-back').innerText());
-  check('a card with only a paper title: the back is the invitation', /^my chi’27 paper come to my session! who waters the plants\?/i.test(paper) && !/truths/i.test(paper), paper.slice(0, 90));
+  check('a card with only a paper title (made before the questions): the back is the invitation', /^my chi’27 paper come to my session! who waters the plants\?/i.test(paper) && !/get to know me/i.test(paper), paper.slice(0, 90));
   await page.screenshot({ path: `${OUT}/shared-back-paper.png`, fullPage: true });
   await page.context().close();
 
@@ -167,7 +175,7 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   await page.locator('.flip-card').tap(); await settle(page);
   check('…and after a flip on the back', /the back$/.test(await top()), await top());
   const mine = squash(await page.locator('.flip-back').innerText());
-  check('…which has my three answers and my paper', SAMPLE.every(([, a]) => mine.includes(a)) && mine.includes(SAMPLE_PAPER), mine.slice(0, 80));
+  check('…which has my three answers under their questions and my paper', SAMPLE.every(([, a]) => mine.includes(a)) && /GOAT HCI RESEARCHER\? Douglas.*TOGETHER WE COULD build.*WEIRDEST MATERIAL/i.test(mine) && mine.includes(SAMPLE_PAPER), mine.slice(0, 80));
   await page.screenshot({ path: `${OUT}/mine-back.png` });
   await page.getByRole('button', { name: /my card collection/i }).click(); await page.waitForURL('**/cards'); await page.waitForTimeout(600);
   await page.goBack(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(600);
