@@ -1,4 +1,5 @@
-// "<<" arrows: my card → result, scanner → my card, collection → my card; the
+// "<<" arrows: my card → result, scanner → my card, collection → where it was opened from (my card's
+// button → my card, the result's button → the result, also after looking at a card of it); the
 // result's card button reads "share my card" once a card exists (plus a "my card collection" button under it).
 const { chromium, devices } = require('playwright');
 const { fillPrompts, SAMPLE_MIN } = require('./prompts.cjs');
@@ -33,5 +34,42 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   await page.getByRole('button', { name: 'Back to my card' }).click(); await page.waitForTimeout(1200);
   check('collection << → my card', path() === '/card/mine', path());
   await page.screenshot({ path: 'scripts/e2e/out/nav-mine.png' });
+
+  // The same collection opened from the result: its "<<" goes back to the result.
+  const arrows = async () => [await page.getByRole('button', { name: 'Back to my result', exact: true }).count(), await page.getByRole('button', { name: 'Back to my card', exact: true }).count()].join();
+  const collection = () => page.getByRole('button', { name: /^my card collection/i });
+  // A friend's card in the collection, to look at on the way.
+  const friend = Buffer.from(JSON.stringify(['Noor Haddad', 'noor@example.org', 'Hello!', '', '', 'TQIX', 'UCL Interaction Centre', [], ''])).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await page.evaluate((hash) => { const k = 'hcirti.game.v4'; const st = JSON.parse(localStorage.getItem(k)); st.state.collected.unshift({ key: 'hash:' + hash, ref: { kind: 'hash', hash }, at: Date.now(), card: { name: 'Noor Haddad', affiliation: 'UCL Interaction Centre', contact: 'noor@example.org', about: 'Hello!', type: 'TQIX' } }); localStorage.setItem(k, JSON.stringify(st)); }, friend);
+  await page.goto(base + '/result', { waitUntil: 'networkidle' }); await page.waitForTimeout(1000);
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  check('collection opened from the result: its arrow is "back to my result"', (await arrows()) === '1,0', await arrows());
+  await page.screenshot({ path: 'scripts/e2e/out/nav-collection-from-result.png' });
+  await page.getByRole('button', { name: 'Back to my result', exact: true }).click(); await page.waitForTimeout(1200);
+  check('result → collection << → result', path() === '/result', path());
+  // ...also after a card of it was opened and "my card collection" brought the player back
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  await page.getByRole('button', { name: "Noor Haddad's card" }).click(); await page.waitForURL('**/c**'); await page.waitForTimeout(1200);
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  check('result → collection → a card → collection: still "back to my result"', (await arrows()) === '1,0', await arrows());
+  await page.getByRole('button', { name: 'Back to my result', exact: true }).click(); await page.waitForTimeout(1200);
+  check('…and << → result', path() === '/result', path());
+  // ...and after a reload of the collection
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1000);
+  check('reloaded: still "back to my result"', (await arrows()) === '1,0', await arrows());
+  await page.getByRole('button', { name: 'Back to my result', exact: true }).click(); await page.waitForTimeout(1200);
+  check('…and << → result', path() === '/result', path());
+  // The last door decides: opened from my card again it goes back to my card, and so from the scanner.
+  await page.getByRole('button', { name: /share my card/i }).click(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(1000);
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  check('opened from my card again: "back to my card"', (await arrows()) === '0,1', await arrows());
+  await page.getByRole('button', { name: 'Back to my card', exact: true }).click(); await page.waitForTimeout(1200);
+  check('my card → collection << → my card', path() === '/card/mine', path());
+  await page.getByRole('button', { name: 'Back to my result' }).click(); await page.waitForTimeout(1200);
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  await page.getByRole('button', { name: /scan a friend's qr/i }).click(); await page.waitForURL('**/scan'); await page.waitForTimeout(800);
+  await collection().click(); await page.waitForURL('**/cards'); await page.waitForTimeout(800);
+  check('result → collection → scanner → collection: "back to my card", like the scanner\'s own arrow', (await arrows()) === '0,1', await arrows());
   await browser.close();
 })();

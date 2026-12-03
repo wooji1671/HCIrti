@@ -89,6 +89,8 @@ export default function ScanPage() {
         setStatus("That card doesn't exist anymore.");
         return;
       }
+      // The scanner is my card's: from the scanned card the collection's "<<" goes back to my card.
+      useGame.getState().setCollectionFrom("card");
       const path = cardRefPath(ref);
       router.push(path.includes("#") ? path.replace("/c#", "/c?from=scan#") : `${path}&from=scan`);
     },
@@ -155,6 +157,11 @@ export default function ScanPage() {
 
   if (!hydrated) return null;
   const V = SCAN.view;
+  /** The collection's "<<" goes back to my card, like the scanner's own. */
+  const openCollection = () => {
+    g.setCollectionFrom("card");
+    router.push("/cards");
+  };
   return (
     <Stage fit="page" height={SCAN.buttons.ys[1] + BUTTON_H + PAGE_END} background={type?.accent.pale ?? CREAM}>
       <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
@@ -195,7 +202,7 @@ export default function ScanPage() {
         }}
       />
       <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[0]} color={deep} label="choose a photo" onClick={() => file.current?.click()} />
-      <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[1]} color={deep} label="my card collection" onClick={() => router.push("/cards")} />
+      <PixelButton x={SCAN.buttons.x} y={SCAN.buttons.ys[1]} color={deep} label="my card collection" onClick={() => openCollection()} />
     </Stage>
   );
 }

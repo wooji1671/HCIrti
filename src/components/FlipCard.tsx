@@ -10,8 +10,8 @@ import { cardImage, stackImages } from "@/lib/share";
 const HINT_GREY = "#8e8e8e";
 /** The saved image of a card with a back: the front, this far under it the back (card px). */
 const SAVED_GAP = 16;
-/** The back's header band (one line; two on a back with only the submission's title), and the space around the text under it. */
-const BAND = { h: 40, tall: 56, gap: 12 } as const;
+/** The back's header band (one line), and the space around the text under it. */
+const BAND = { h: 40, gap: 12 } as const;
 
 /**
  * The card as an object with two sides: <MyCard> in front, and on its back
@@ -143,12 +143,13 @@ export function FlipCard({
  * colour with what this side is ("get to know me"), then each answer under its
  * question (a research question, then a sentence of "beyond conference" to
  * finish; the order of the settings screen) and the title of the submission
- * ("my CHI’27 submission": a paper, a poster, a workshop…; `card.paper`) as an
- * invitation. The rest of the card is theirs: no line under the band's title and
- * no footer with the name and the type (the owner asked for the room,
- * 2026-12-03). With only a title that is all the back shows, under a band that
- * still says "Come to my session!". Like the front it is also exported as an image, so
- * plain CSS only.
+ * (a paper, a poster, a workshop…; `card.paper`) as an invitation, under "come
+ * to my session!" and nothing more (the owner took "my CHI’27 submission:" out
+ * from before it, 2026-12-03). The rest of the card is theirs: no line under
+ * the band's title and no footer with the name and the type (the owner asked
+ * for the room, 2026-12-03). With only a title that is all the back shows, and
+ * the invitation is the band. Like the front it is also exported as an image,
+ * so plain CSS only.
  *
  * The text block is laid out in em and shrinks as a whole until it fits
  * (two three-line questions with 80-character answers and a 200-character
@@ -158,7 +159,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
   const answers = card.prompts.length > 0;
-  const band = answers ? BAND.h : BAND.tall;
+  const band = BAND.h;
 
   return (
     <div ref={ref} className="relative" style={{ width: CARD_SIZE.w, height: CARD_SIZE.h }}>
@@ -167,8 +168,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
 
       {/* header band: joins the frame, so the top of this side is one block of the type's colour */}
       <div className="absolute flex flex-col items-center justify-center gap-[5px]" style={{ left: 4, right: 4, top: 4, height: band, background: deep, color: CREAM }}>
-        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "my CHI’27 submission"}</span>
-        {!answers && <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">Come to my session!</span>}
+        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "come to my session!"}</span>
       </div>
 
       <Fit mode="height" center max={answers ? 20 : 26} min={8} className="absolute" style={{ left: 22, top: 4 + band + BAND.gap, width: 325, height: CARD_SIZE.h - 4 - band - BAND.gap - BAND.gap - 4, color: INK }}>
@@ -191,8 +191,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
           (answers ? (
             <div style={{ marginTop: "0.8em", paddingTop: "0.65em", borderTop: `2px solid ${soft}` }}>
               <div className="font-silk font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38, color: deep }}>
-                {/* Two halves that each stay whole: where the line is too long for the card it breaks after the colon. */}
-                <span className="inline-block whitespace-nowrap">my CHI’27 submission:</span> <span className="inline-block whitespace-nowrap">come to my session!</span>
+                come to my session!
               </div>
               <div className="font-jersey25 tracking-[-0.2px] break-words" style={{ marginTop: "0.2em", fontSize: "1.1em", lineHeight: 1.18 }}>
                 {card.paper}

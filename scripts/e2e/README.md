@@ -18,7 +18,7 @@ set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
 node scripts/e2e/card-restore.cjs [dir]  # my card follows the account: made in one browser, shown in another after login; plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/capture-card-flow.cjs [dir]  # one screenshot per screen of the result scenario for Figma (TSVX sample); plays the server itself, needs a build with any Supabase URL (see below)
-node scripts/e2e/nav-arrows.cjs       # "<<" arrows and the result's "view my card" button
+node scripts/e2e/nav-arrows.cjs       # "<<" arrows (the collection's goes back to where it was opened from: my card or the result) and the result's "share my card" button
 node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: a card per axis (swipe, dots, mouse drag, arrow keys), under it that axis's questions with one pick outlined and one tag per choice, the column's alignment, "<<" back; offline
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
 node scripts/e2e/collection-type-info.cjs  # 16-4: a type filter shows that type's description (≥ 20px); offline

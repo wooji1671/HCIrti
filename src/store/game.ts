@@ -28,6 +28,11 @@ interface GameState {
   cardLink: string | null;
   /** Cards collected by scanning other players' QR codes, newest first (this device; merged with the server's copy). */
   collected: CollectedCard[];
+  /**
+   * Where the collection (/cards) was opened from, which is where its "<<" goes back to: the result
+   * (its "my card collection" button) or my card (my card's button, the scanner).
+   */
+  collectionFrom: "result" | "card";
 
   setAccount: (a: { name: string; accountId: string | null; token: string | null }) => void;
   /** Start (or resume) a play-through. */
@@ -39,6 +44,7 @@ interface GameState {
   setCardLink: (link: string | null) => void;
   /** Add or refresh collected cards (by key), keeping newest first. */
   addCollected: (cards: CollectedCard[]) => void;
+  setCollectionFrom: (from: "result" | "card") => void;
   /** Test shortcut (content/demo.ts): a finished game on this device only, with a ready-made collection. */
   loadDemo: (demo: { name: string; currentSceneId: string; answers: Answers; typeCode: string; collected: CollectedCard[] }) => void;
   signOut: () => void;
@@ -58,6 +64,7 @@ const initial = {
   card: EMPTY_CARD,
   cardLink: null,
   collected: [],
+  collectionFrom: "card" as const,
 };
 
 export const useGame = create<GameState>()(
@@ -69,7 +76,7 @@ export const useGame = create<GameState>()(
         set((s) =>
           s.accountId === accountId && s.name === name
             ? { name, accountId, token }
-            : { name, accountId, token, card: EMPTY_CARD, cardLink: null, collected: [] },
+            : { name, accountId, token, card: EMPTY_CARD, cardLink: null, collected: [], collectionFrom: "card" },
         ),
       start: (resume) =>
         set({
@@ -90,6 +97,7 @@ export const useGame = create<GameState>()(
           for (const c of cards) byKey.set(c.key, { ...c, at: Math.max(c.at, byKey.get(c.key)?.at ?? 0) });
           return { collected: [...byKey.values()].sort((a, b) => b.at - a.at) };
         }),
+      setCollectionFrom: (collectionFrom) => set({ collectionFrom }),
       // No account and no token: nothing of the test player reaches the server.
       loadDemo: (demo) => set({ ...demo, accountId: null, token: null, startedAt: Date.now(), card: EMPTY_CARD, cardLink: null }),
       signOut: () => set({ ...initial }),
@@ -106,7 +114,7 @@ export const useGame = create<GameState>()(
           const card = parseCard(c?.card);
           return card ? [{ ...c, card }] : [];
         });
-        return { ...current, ...p, card: { ...EMPTY_CARD, ...(p.card ?? {}), prompts: promptSlots(p.card?.prompts) }, collected };
+        return { ...current, ...p, card: { ...EMPTY_CARD, ...(p.card ?? {}), prompts: promptSlots(p.card?.prompts) }, collected, collectionFrom: p.collectionFrom === "result" ? "result" : "card" };
       },
     },
   ),

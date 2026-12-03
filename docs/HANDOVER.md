@@ -175,8 +175,9 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   With a back the line reads "Tap to flip · Long-press to save" (§9); the line
   is drawn by `FlipCard`, not by the page.
 - Back navigation inside the card pages is a top-left "<<" (`BackArrow`,
-  Silkscreen like the story's NEXT>>): my card → result, scanner and
-  collection → my card. Test: `nav-arrows.cjs`.
+  Silkscreen like the story's NEXT>>): my card → result, scanner → my card,
+  collection → where it was opened from (my card, or the result: §18). Test:
+  `nav-arrows.cjs`.
 - Collection (`/cards`): search by name and affiliation only
   (`matchesSearch`), and a filter strip of the HCIrti types present, one at a
   time. Choosing a type filter shows that type's code, name and description
@@ -1361,3 +1362,56 @@ watch the list change, tap a dot.
 explanation)") is still the page of before; the owner did not ask for a new
 one and the screenshots went into the chat. The section "결과 설명" was only
 read.
+
+## 18. "Pick a question", "come to my session!", and the collection's "<<" (2026-12-03)
+
+Three small things the owner asked for in one message.
+
+**1. Both slots of "get to know me" say "pick a question"** before a question
+is picked (the first said "pick a research question"). The line over the slot
+("HCI research", "beyond conference") already says which list it is. One
+constant, `PICK` in `app/card/page.tsx`, which is also the title of the list
+that opens.
+
+**2. On the back of a card the submission's title is under "come to my
+session!" alone**: "my CHI’27 submission:" before it is gone (my card, a
+scanned card, the saved image: all `CardBack`). A back with only a title (a
+card made before the questions) had a two-line band, "my CHI’27 submission" /
+"Come to my session!"; it is one line now, "come to my session!", at the
+height of the "get to know me" band (`BAND.tall` is gone), which gives the
+title 16px more. The card settings still call the section "my CHI’27
+submission": only the back was asked about.
+
+**3. The collection's "<<" goes back to where the collection was opened
+from.** It always went to my card, also when "my card collection" had been
+pressed on the result, which is what the owner found odd. Now:
+
+- opened with the result's button → "<<" is "Back to my result" → `/result`;
+- opened with my card's button or the scanner's → "Back to my card" →
+  `/card/mine`, as before.
+
+The door is remembered in the store (`collectionFrom`: `"result"` | `"card"`,
+set by those buttons; `"card"` to begin with, for another account and after
+sign-out), so it holds while the collection is used: result → collection → a
+card → "my card collection" → "<<" still goes to the result, and so after a
+reload of the collection. The last door decides. A card scanned in the app
+sets `"card"` (the scanner is my card's: its own "<<" goes there), so from a
+scanned card the collection leads back to my card. A card opened by a link
+changes nothing: the collection then goes back to whichever of the two was
+last, and both are places the player knows. The phone's own Back is the
+browser's history, as before.
+
+Why the store and not `/cards?from=result` (the way the scanner tells `/c`):
+the address is lost at the first "my card collection" pressed on a card of the
+collection, which is the most common way back to it.
+
+**Checked**: unit tests (85), `nav-arrows.cjs` (17: the two doors, the round
+by a card, a reload, the last door, by the scanner), `card-flip.cjs` (38: the
+back with answers and with only a title, nothing left of "submission" on
+either), `card-prompts.cjs` (66), `shared-card`, `my-card`, `result-buttons`,
+`back-button`, `collection-type-info`, `demo-shortcut`,
+`devices.cjs --pages=card,my-card,shared-card,collection` (664).
+
+**Figma: not refreshed**, as in §16 and §17: the screenshots on the frames of
+§12 still show "pick a research question" and "my CHI’27 submission: come to
+my session!".

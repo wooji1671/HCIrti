@@ -142,7 +142,11 @@ export default function ResultPage() {
           box={{ ...R.cardButton, y: R.cardButton.y + R.buttonStep }}
           label={g.collected.length ? `my card collection (${g.collected.length})` : "my card collection"}
           color={type.accent.deep}
-          onClick={() => router.push("/cards")}
+          onClick={() => {
+            // The collection's "<<" comes back here.
+            g.setCollectionFrom("result");
+            router.push("/cards");
+          }}
         />
       )}
 

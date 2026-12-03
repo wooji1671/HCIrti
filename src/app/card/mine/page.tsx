@@ -35,6 +35,11 @@ export default function MyCardPage() {
   if (!hydrated || !type || !card || !g.cardLink) return null;
   const deep = type.accent.deep;
   const count = g.collected.length;
+  /** The collection's "<<" comes back here. */
+  const openCollection = () => {
+    g.setCollectionFrom("card");
+    router.push("/cards");
+  };
 
   return (
     <Stage fit="page" height={M.hubButtons.ys[2] + BUTTON_H + PAGE_END} background={type.accent.pale}>
@@ -48,7 +53,7 @@ export default function MyCardPage() {
       </At>
 
       <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[0]} color={deep} label="scan a friend's qr" onClick={() => router.push("/scan")} />
-      <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[1]} color={deep} label={count ? `my card collection (${count})` : "my card collection"} onClick={() => router.push("/cards")} />
+      <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[1]} color={deep} label={count ? `my card collection (${count})` : "my card collection"} onClick={() => openCollection()} />
       <PixelButton x={M.hubButtons.x} y={M.hubButtons.ys[2]} color={deep} label="edit my card" onClick={() => router.push("/card")} />
     </Stage>
   );

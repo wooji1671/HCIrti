@@ -62,7 +62,12 @@ export default function CollectionPage() {
 
   return (
     <Stage fit="page" height={height} background={type?.accent.pale ?? CREAM}>
-      <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
+      {/* Back to where the collection was opened from: the result's own button, or my card (its button, the scanner). */}
+      {g.collectionFrom === "result" ? (
+        <BackArrow label="Back to my result" onClick={() => router.push("/result")} />
+      ) : (
+        <BackArrow label="Back to my card" onClick={() => router.push(g.cardLink ? "/card/mine" : "/card")} />
+      )}
       <At {...MYCARD.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
         my card collection
       </At>

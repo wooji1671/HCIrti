@@ -20,11 +20,10 @@ const C = CARD;
 /** Frame 16 is white in Figma; a warm off-white keeps the character art from glaring. */
 const CREAM = "#fffdfa";
 
-/** The line over each slot, and what its question row says before a question is picked. */
-const SLOTS = [
-  { label: "HCI research", pick: "pick a research question" },
-  { label: "beyond conference", pick: "pick a question" },
-] as const;
+/** The line over each slot. */
+const SLOTS = [{ label: "HCI research" }, { label: "beyond conference" }] as const;
+/** What a slot's question row says before a question is picked: the same in both (the line over it says which list), and the title of the list it opens. */
+const PICK = "pick a question";
 
 /**
  * Figma frame "3-card setting": fill in the shareable card. Who I am (four
@@ -161,7 +160,7 @@ export default function CardSettingsPage() {
           y={C.prompts.slot.ys[i]}
           n={i + 1}
           label={SLOTS[i].label}
-          pick={SLOTS[i].pick}
+          pick={PICK}
           prompt={p}
           accent={type.accent}
           onOpen={() => openPicker(i)}
@@ -420,7 +419,7 @@ function PromptPicker({
         style={{ background: accent.pale }}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">pick a question</h2>
+          <h2 className="font-silk text-ink text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">{PICK}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="font-press -mr-[8px] flex h-[40px] w-[40px] cursor-pointer items-center justify-center text-[16px] leading-none" style={{ color: accent.deep }}>
             x
           </button>
