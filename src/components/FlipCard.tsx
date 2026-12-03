@@ -6,6 +6,7 @@ import { hasBack, promptText, type PublicCard } from "@/content/card";
 import { MYCARD } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { cardImage, stackImages } from "@/lib/share";
+import { loadSubmissions, submissionLink } from "@/lib/submissions";
 
 const HINT_GREY = "#8e8e8e";
 /** The saved image of a card with a back: the front, this far under it the back (card px). */
@@ -29,6 +30,10 @@ const BAND = { h: 40, gap: 12 } as const;
  * so a long-press saves the card. That PNG holds both sides, the front above
  * the back (the owner asked for one save to keep both); each face shows its
  * own part of it. A card without a back saves its front.
+ *
+ * A submission that is in the conference programme is a link on the back: a
+ * tap on the title opens it in the ACM Digital Library, in a new tab, and
+ * does not turn the card (`useSubmissionLink`, <CardBack>).
  *
  * The line under the card sits where `MYCARD.hint` is for a card at `MYCARD.card`.
  */
@@ -55,7 +60,9 @@ export function FlipCard({
   const back = useRef<HTMLDivElement>(null);
   /** The saved images for the card as it is now: the front alone (ready first, and all a card without a back has) and both sides in one. */
   const [images, setImages] = useState<{ for: string; front: string | null; both: string | null }>({ for: "", front: null, both: null });
-  const shown = savable ? JSON.stringify([card, link, qr]) : "";
+  /** Where the title on the back leads (it is drawn as a link then, so the saved image is of that). */
+  const submission = useSubmissionLink(backed ? card.paper : "");
+  const shown = savable ? JSON.stringify([card, link, qr, submission]) : "";
   const deep = (isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX).accent.deep;
 
   // A hidden page keeps its state (Next 16 / React Activity): the next visit starts on the front again.
@@ -106,7 +113,7 @@ export function FlipCard({
         </div>
         {backed && (
           <div className="flip-face flip-back" aria-hidden={side !== "back"} inert={side !== "back"}>
-            <CardBack ref={back} card={card} />
+            <CardBack ref={back} card={card} submission={submission} covered={Boolean(images.both) && images.for === shown} />
             {image(images.both, `${card.name}'s HCIrti card, the back`, "bottom")}
           </div>
         )}
@@ -139,6 +146,27 @@ export function FlipCard({
 }
 
 /**
+ * Where the submission a card names is to be read: its page in the ACM Digital
+ * Library, when the title is one of the conference programme's (the list the
+ * card settings search, fetched once). Null until that is known, and for a
+ * title that is not in the programme: the title is plain text then.
+ */
+function useSubmissionLink(title: string): string | null {
+  const [found, setFound] = useState<{ for: string; href: string | null }>({ for: "", href: null });
+  useEffect(() => {
+    if (!title) return;
+    let alive = true;
+    void loadSubmissions().then((index) => {
+      if (alive) setFound({ for: title, href: submissionLink(index, title) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [title]);
+  return found.for === title ? found.href : null;
+}
+
+/**
  * The back of the card, the same 369×431 pixel frame: a band in the type's
  * colour with what this side is ("get to know me"), then each answer under its
  * question (a research question, then a sentence of "beyond conference" to
@@ -151,15 +179,38 @@ export function FlipCard({
  * the invitation is the band. Like the front it is also exported as an image,
  * so plain CSS only.
  *
+ * With `submission` (the title is in the conference programme) the title is a
+ * link to it, underlined in the type's colour: it opens in a new tab, and the
+ * tap does not reach the card, which would turn. `covered` says that the saved
+ * image lies over this side (my own card): the link is lifted over the image
+ * so that it can be tapped, and its text is see-through there, since the image
+ * under it already shows the title.
+ *
  * The text block is laid out in em and shrinks as a whole until it fits
  * (two three-line questions with 80-character answers and a 200-character
  * title still do).
  */
-export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTMLDivElement> }) {
+export function CardBack({ card, submission = null, covered = false, ref }: { card: PublicCard; submission?: string | null; covered?: boolean; ref?: React.Ref<HTMLDivElement> }) {
   const type = isTypeCode(card.type) ? TYPES[card.type] : TYPES.TSVX;
   const { soft, deep } = type.accent;
   const answers = card.prompts.length > 0;
   const band = BAND.h;
+  const title = submission ? (
+    <a
+      href={submission}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Open in ACM DL"
+      data-submission-link
+      onClick={(e) => e.stopPropagation()}
+      className="relative z-[1] cursor-pointer underline"
+      style={{ color: covered ? "transparent" : undefined, textDecorationColor: covered ? "transparent" : deep, textDecorationThickness: "0.09em", textUnderlineOffset: "0.14em", textDecorationSkipInk: "none" }}
+    >
+      {card.paper}
+    </a>
+  ) : (
+    card.paper
+  );
 
   return (
     <div ref={ref} className="relative" style={{ width: CARD_SIZE.w, height: CARD_SIZE.h }}>
@@ -194,12 +245,12 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
                 come to my session!
               </div>
               <div className="font-jersey25 tracking-[-0.2px] break-words" style={{ marginTop: "0.2em", fontSize: "1.1em", lineHeight: 1.18 }}>
-                {card.paper}
+                {title}
               </div>
             </div>
           ) : (
             <div className="font-jersey25 text-center tracking-[-0.2px] break-words" style={{ lineHeight: 1.2 }}>
-              {card.paper}
+              {title}
             </div>
           ))}
       </Fit>

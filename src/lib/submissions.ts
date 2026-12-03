@@ -6,12 +6,17 @@
  * The programme is the feed of the CHI Digital Experience Competition
  * (chidigitalexperience.org/data, CC BY-NC-SA 4.0). The game does not load the
  * feed itself (12 MB): `scripts/data/build-submissions.mjs` keeps the titles,
- * kinds and author names of one edition in `public/data/chi-submissions.json`,
+ * kinds, author names and DOIs of one edition in `public/data/chi-submissions.json`,
  * which is fetched the first time it is needed. Until CHI 2027's programme is
  * out (April 2027) that edition is CHI 2026, as a demo.
  *
+ * The same list is where a card's title is looked up when the card is shown:
+ * a title that is in the programme is a link to the submission in the ACM
+ * Digital Library (`submissionLink`).
+ *
  * Nothing here is required for a card: without the file (offline, a failed
- * request) the list of suggestions stays empty and the title is typed by hand.
+ * request) the list of suggestions stays empty and the title is typed by hand,
+ * and a title on a card is plain text.
  */
 import { LIMITS, englishOnly, oneLine } from "@/content/card";
 
@@ -33,6 +38,8 @@ export interface Submission {
   kind: string;
   /** "First Last", in the programme's order. */
   authors: string[];
+  /** Its DOI ("10.1145/…"), when the programme has one (CHI 2026: all but the journal papers). */
+  doi?: string;
 }
 
 /** A submission ready to be searched: its title and its authors' names folded, each after a space (a word starts after one). */
@@ -169,7 +176,42 @@ export function authorLine(hit: Hit): string {
   return `${authors[0]}, … ${authors.slice(hit.author).join(", ")}`;
 }
 
-/** The file as `build-submissions.mjs` writes it: [title, index into `kinds`, authors] per submission. */
+/** Where a DOI leads: for the programme's, the submission's page in the ACM Digital Library. */
+export function doiLink(doi: string): string {
+  return `https://doi.org/${doi}`;
+}
+
+/** Per list, the link of each title as a card keeps it (folded). */
+const links = new WeakMap<readonly Entry[], Map<string, string>>();
+
+/**
+ * The link of the submission a card's title names, or null: the title has to
+ * be a programme title in full, as the card keeps one (`cardTitle`), compared
+ * like the search compares (`fold`), so a title that was picked from the
+ * suggestions is found and one that was typed out the same way is too. A
+ * title that is not in the programme, or is there without a DOI, has no link.
+ */
+export function submissionLink(index: readonly Entry[], title: string): string | null {
+  const key = fold(title);
+  if (!key) return null;
+  let map = links.get(index);
+  if (!map) {
+    map = new Map();
+    for (const { item } of index) {
+      if (!item.doi) continue;
+      const k = fold(cardTitle(item.title));
+      // A paper that was also shown as a demo is in the programme twice, under one title: the paper is the one to read.
+      if (!map.has(k) || item.kind === "Paper") map.set(k, doiLink(item.doi));
+    }
+    links.set(index, map);
+  }
+  return map.get(key) ?? null;
+}
+
+/** A DOI as the file may have one: nothing that could end up as another address. */
+const DOI = /^10\.\d{4,9}\/[\w.()\-/:;]+$/;
+
+/** The file as `build-submissions.mjs` writes it: [title, index into `kinds`, authors, DOI (when there is one)] per submission. */
 export function parseSubmissions(data: unknown): Submission[] {
   if (!data || typeof data !== "object") return [];
   const { kinds, items } = data as { kinds?: unknown; items?: unknown };
@@ -177,12 +219,13 @@ export function parseSubmissions(data: unknown): Submission[] {
   const out: Submission[] = [];
   for (const row of items) {
     if (!Array.isArray(row)) continue;
-    const [title, kind, authors] = row as unknown[];
+    const [title, kind, authors, doi] = row as unknown[];
     if (typeof title !== "string" || !title) continue;
     out.push({
       title,
       kind: typeof kind === "number" && typeof kinds[kind] === "string" ? (kinds[kind] as string) : "",
       authors: Array.isArray(authors) ? authors.filter((a): a is string => typeof a === "string") : [],
+      ...(typeof doi === "string" && DOI.test(doi) ? { doi } : {}),
     });
   }
   return out;

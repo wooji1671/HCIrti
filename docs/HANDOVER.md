@@ -25,7 +25,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/`       | 시작화면 (account: name + password → START) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
-| `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, one from "beyond conference" (§15) and "my CHI’27 submission", looked up in the CHI programme while it is typed (§16); they are on the back of the card (§9) |
+| `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, one from "beyond conference" (§15) and "my CHI’27 submission", looked up in the CHI programme while it is typed (§16); they are on the back of the card (§9), where a title from the programme is a link to the ACM Digital Library (§19) |
 | `/result/explain` | no frame (the owner's sketch; words and pictures from the section "결과 설명") | done: a card per axis, swiped sideways, and under it the questions of that axis with the player's picks (§17) |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
@@ -1248,6 +1248,7 @@ they were left alone and the new ones were sent in the chat instead.
 `capture-card-flow.cjs` makes them, with one more:
 `3-card-setting-submission-search.png`, which has no frame yet. If the owner
 wants them in the file: same way as §12, and look inside each frame first.
+(They asked: all of them were made again in §19.)
 
 ## 17. Result explanation: a card per axis, swiped sideways (2026-12-03)
 
@@ -1361,7 +1362,7 @@ watch the list change, tap a dot.
 **Figma: not refreshed.** The picture on frame `205:154` ("2-1 (result
 explanation)") is still the page of before; the owner did not ask for a new
 one and the screenshots went into the chat. The section "결과 설명" was only
-read.
+read. (Refreshed in §19; that frame is no longer in the file.)
 
 ## 18. "Pick a question", "come to my session!", and the collection's "<<" (2026-12-03)
 
@@ -1414,4 +1415,84 @@ either), `card-prompts.cjs` (66), `shared-card`, `my-card`, `result-buttons`,
 
 **Figma: not refreshed**, as in §16 and §17: the screenshots on the frames of
 §12 still show "pick a research question" and "my CHI’27 submission: come to
-my session!".
+my session!". (Refreshed in §19.)
+
+## 19. A card's submission opens in the ACM Digital Library; new screenshots in Figma (2026-12-03)
+
+Two things the owner asked for in one message.
+
+**1. The submission on a card is a link.** On the back of a card (my own on
+`/card/mine`, someone else's on `/c`) a tap on the submission's title opens
+the submission in the ACM Digital Library, in a new tab.
+
+- **Where the address is from.** The programme feed has it per submission
+  (`addons.doi.url`, "Open in ACM DL", `https://doi.org/10.1145/…`).
+  `build-submissions.mjs` keeps the DOI as a fourth entry of a row
+  (`[title, kind, [authors], "10.1145/…"]`; three entries without one). CHI
+  2026: 2,719 of 2,755 have one, the 36 "Journals" entries do not. The file
+  is 564 KB now (230 KB gzipped).
+- **Nothing new is stored on a card.** The link is looked up when the card is
+  shown: `submissionLink(index, title)` in `src/lib/submissions.ts` finds the
+  programme title that the card's title *is*, whole, compared the way the
+  search compares (`fold(cardTitle(…))`). So a card made before today has its
+  link, a title typed out in full links like one picked from the suggestions,
+  and when the 2027 programme replaces the file the links follow. A paper
+  that is in the programme a second time as an "Interactive Demo" (six in CHI
+  2026: one title, two DOIs) links to the paper. A title that is not in the
+  programme, one that is only part of a programme title, and a Journals
+  entry stay plain text, as before.
+- **On the card.** `FlipCard` asks for the link (`useSubmissionLink`, with
+  `loadSubmissions()`: the list the card settings fetch, once a visit) and
+  hands it to `CardBack`, which draws the title as
+  `<a target="_blank" rel="noopener noreferrer">`, underlined in the type's
+  colour. The underline is the only sign that it can be tapped ("Open in ACM
+  DL", the feed's words, is its tooltip); no icon, no extra line, the back is
+  for the answers (§13). Its `onClick` stops the tap before it reaches the
+  card, which would turn. The face that is not up is `inert`, so the link
+  cannot be reached from the front.
+- **My own card** has the saved image over each face (§14). The link is
+  lifted over the image (`relative z-[1]`; nothing between it and the face
+  makes a stacking context, keep it so) and is see-through there (`covered`):
+  the image under it already shows the title, underlined, and drawn twice it
+  would look bolder. The image is made again once the link is known (`shown`
+  has it), so the saved PNG has the underline too. A long-press *on the
+  title* is now a long-press on a link (the browser's own menu for links);
+  everywhere else on the card it saves the image as before.
+- **Only a DOI becomes an address.** `parseSubmissions` takes the fourth
+  entry only if it is a DOI (`DOI`), and the address is always
+  `https://doi.org/` + that. Without the file (offline, a failed request)
+  the title is plain text.
+
+**2. The Figma screenshots are those of this build** (the owner asked; §16,
+§17 and §18 had left them). `capture-card-flow.cjs` (mock build), then
+`upload_assets` per frame, as in §12. What was in the section first:
+
+- `217:166` "2-1 (result explanation)" is the owner's sketch of §17 (their
+  layers): left alone. The frame the built page was on (`205:154`) and the
+  owner's dotted question list (`205:159`) are no longer in the file.
+- New pictures on the 13 frames and tiles that hold only an image: loading,
+  result (two tiles), card setting (filled, empty: both frames 1338 → 1287
+  tall), the two question lists, my card (front, back), scanner, scanned card
+  (front, back), collection.
+- Six new frames in free space of the section (`docs/FIGMA_MAP.md` has the
+  table): the result explanation's four cards with their questions
+  (`240:150` … `240:153`, a 2×2 block right of 4-4), the submission search
+  (`240:154`, under the question lists) and the back of a scanned card whose
+  submission is a link (`240:155`, under 4-3 back; "Jin Ahn", a sample card
+  the capture script adds after the collection is shot, with a CHI 2026 paper
+  title from the demo data). The section itself was not resized.
+
+**Checked**: unit tests (91: the link for a picked title, a typed one, a cut
+one, the paper before the demo, nothing for the rest; every DOI of the file
+its own, every title of the file leading to it), `card-flip.cjs` (54: the
+link on `/c` with answers and with only a title, new tab at the DOI, the card
+does not turn, Enter, a tap beside it turns; on `/card/mine` over the image,
+see-through, the saved image underlined; no link for a title that is not in
+the programme), `shared-card`, `my-card`, `card-prompts`,
+`devices.cjs --pages=my-card,shared-card`, and on the mock build
+`card-restore` and the capture. `doi.org` is answered by the script: no DOI
+was opened from here.
+
+**Not checked**: a real phone. Worth one look on an iPhone and an Android
+phone, also from inside an in-app browser (KakaoTalk, Instagram): tap the
+title, the paper opens, come back, the card is still on its back.

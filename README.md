@@ -89,15 +89,18 @@ src/
 supabase/migrations/   SQL schema (init + accounts)
 public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
 public/explain/        the four pictures of the result explanation, from Figma (scripts/assets/build-explain.py)
-public/data/chi-submissions.json   titles, kinds and authors of one CHI programme, searched for "my CHI’27 submission"
-                       on /card (scripts/data/build-submissions.mjs; see "Programme data" below)
+public/data/chi-submissions.json   titles, kinds, authors and DOIs of one CHI programme: searched for "my CHI’27 submission"
+                       on /card, and where a card's title gets its link to the ACM Digital Library
+                       (scripts/data/build-submissions.mjs; see "Programme data" below)
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 ```
 
 ## Programme data
 
 The card settings look the player's submission up in the CHI conference
-programme while its title is typed. The list they search,
+programme while its title is typed, and on the back of a card a title that is
+in the programme is a link to the submission in the ACM Digital Library. The
+list both use,
 `public/data/chi-submissions.json`, is made from the programme feed of the CHI
 Digital Experience Competition (<https://chidigitalexperience.org/data/>):
 

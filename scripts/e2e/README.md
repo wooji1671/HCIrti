@@ -11,7 +11,7 @@ node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each typ
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
 node scripts/e2e/card-prompts.cjs [dir]  # /card: a research question and one from "beyond conference" (lists of 7 and 5, the owner's words), two answers and no third, no line under "get to know me"; "my CHI’27 submission": the search its box opens (by title, by author, under my own name, a title that is not in the programme, without the programme file), English only; what the card publishes, older saves; offline
-node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, the saved image (one PNG, the front above the back); offline
+node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, the saved image (one PNG, the front above the back), the submission as a link to the ACM Digital Library (new tab, the card does not turn; doi.org is answered by the script); offline
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → long-press PNG
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
@@ -68,8 +68,9 @@ the real event so the stats start at zero.
 
 `capture-card-flow.cjs` makes the screenshots that are in Figma (Flow →
 시나리오_게임결과; `docs/FIGMA_MAP.md` lists the frames): loading, result, result
-explanation, card setting (empty, the two question lists, filled), my card (front,
-back), scanner, scanned card (front, back), collection. It answers every
+explanation (its four cards), card setting (empty, the two question lists, the
+submission search, filled), my card (front, back), scanner, scanned card (front,
+back, and the back of one whose submission is a link), collection. It answers every
 Supabase RPC itself (`page.route`), so the pages look as they do with the
 server (the stats block, short card links with a sparse QR) and nothing
 reaches the real project. The pages only talk to a server when the build has

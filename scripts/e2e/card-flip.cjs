@@ -6,7 +6,9 @@
 //  - a card without a back: no line, no peek, no flip, the buttons where they were
 //  - reduced motion: no animation, the faces just swap
 //  - /card/mine: both faces become long-pressable PNGs, the one in view is the one on top; a new visit starts on the front
-// Offline (test shortcut). Usage: node scripts/e2e/card-flip.cjs [out dir]
+//  - a submission that is in the conference programme is a link on the back: a tap opens it in the ACM Digital
+//    Library in a new tab and does not turn the card; on my own card too, over the image a long-press saves
+// Offline (test shortcut); doi.org is answered here, nothing leaves the machine. Usage: node scripts/e2e/card-flip.cjs [out dir]
 const fs = require('fs');
 const { chromium, devices } = require('playwright');
 const { fillPrompts, SAMPLE, SAMPLE_PAPER } = require('./prompts.cjs');
@@ -24,6 +26,17 @@ const TWO = { ...person, name: 'Daniel Ortiz', type: 'PQIN', prompts: [{ q: 'stu
 const OLD = { ...person, name: 'Hannah Weber', type: 'TQIX', prompts: [{ q: 'place', a: 'In a moving subway car' }, { q: 'together', a: 'build a synth out of tofu' }, { q: 'food', a: 'Tteokbokki, extra spicy' }] };
 const PAPER = { ...person, name: 'Sora Lee', type: 'PSIN', paper: 'Who Waters the Plants? Shared Care Routines in Hybrid Research Labs' };
 const PLAIN = { ...person, name: 'Yuki Tanaka', type: 'TQVN' };
+// A paper of the programme, with a title that a card keeps letter for letter (plain English characters).
+const programme = JSON.parse(fs.readFileSync('public/data/chi-submissions.json', 'utf8'));
+const listed = programme.items.find((r) => programme.kinds[r[1]] === 'Paper' && r[3] && /^[\x20-\x7e]+$/.test(r[0]) && r[0].length > 60 && r[0].length < 110);
+const LISTED = { title: listed[0], href: `https://doi.org/${listed[3]}` };
+const LINKED = { ...BOTH, name: 'Jin Ahn', paper: LISTED.title };
+/** The link never leaves the machine: the new tab gets this page. */
+const stubDoi = (context) => context.route(/^https:\/\/doi\.org\//, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>ACM Digital Library</title>' }));
+/** A tap on the link: the tab it opens. */
+const opened = async (page, tap) => { const [tab] = await Promise.all([page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null), tap()]); if (tab) await tab.waitForLoadState().catch(() => {}); return tab; };
+/** The middle of the link's first line. */
+const linkPoint = (page) => page.locator('.flip-back a[data-submission-link]').evaluate((el) => { const r = el.getClientRects()[0]; return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
 const FULL = { ...person, name: 'Maximilian von Hohenzollern-Si', type: 'TQIN', prompts: [{ q: 'rejected', a: fill('A year-long diary study with long-haul truck drivers who had no phones', 80) }, { q: 'app', a: fill('WWWW MMMM', 80) }], paper: fill('A Very Long Paper Title That Keeps Going: Understanding How Researchers in Human-Computer Interaction Write Extremely Long Titles for Their Conference Papers, and Why Reviewers Read Them Anyway', 200) };
 
 /** What the flip looks like right now: the side, each face's opacity, and the animations on the turning plane. */
@@ -40,7 +53,9 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   const browser = await chromium.launch();
   const errors = [];
   const visit = async (card, options = {}) => {
-    const page = await (await browser.newContext({ ...devices['iPhone 14'], ...options })).newPage();
+    const context = await browser.newContext({ ...devices['iPhone 14'], ...options });
+    await stubDoi(context);
+    const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`${base}/c#${enc(card)}`, { waitUntil: 'networkidle' }); await page.waitForSelector('.flip');
     return page;
@@ -89,6 +104,7 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   check('…and nothing else: no line under the title, no name or type at the bottom', !/ask me about these/i.test(back) && !/minji park|tsvx/i.test(back) && /Cast from Kitchen Silicone$/.test(back), back.slice(-40));
   check('…and nothing left of 2 truths and a lie', !/truth|\blie\b/i.test(back), back.slice(0, 60));
   check('the title is under "come to my session!" alone: no "my CHI’27 submission" before it', !/submission/i.test(back) && /tofu come to my session! squishy bits/i.test(back), back.slice(-120));
+  check('a title that is not in the programme is plain text: no link', (await page.locator('.flip-back a').count()) === 0);
   const front = await page.evaluate(() => { const f = document.querySelector('.flip-front'); return { hidden: f.getAttribute('aria-hidden'), inert: f.inert, on: document.elementFromPoint(innerWidth / 2, document.querySelector('.flip').getBoundingClientRect().top + 200).closest('.flip-face').className }; });
   check('the front is out of reach while the back is up', front.hidden === 'true' && front.inert && front.on.includes('flip-back'), JSON.stringify(front));
   await page.screenshot({ path: `${OUT}/shared-back.png`, fullPage: true });
@@ -102,6 +118,43 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   const button = page.getByRole('button', { name: 'Tap the card to flip it (shows the back)' });
   await button.focus(); await page.keyboard.press('Enter'); await settle(page); s = await flipState(page);
   check('the line under the card is a button: Enter flips it', s.side === 'back' && (await page.getByRole('button', { name: 'Tap the card to flip it (shows the front)' }).count()) === 1, JSON.stringify(s));
+  await page.context().close();
+
+  // --- a submission that is in the conference programme: the title is a link ------------------
+  page = await visit(LINKED);
+  const link = page.locator('.flip-back a[data-submission-link]');
+  await link.waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
+  const away = await page.evaluate(() => { const b = document.querySelector('.flip-back'); return { inert: b.inert, focusable: [...document.querySelectorAll('a[data-submission-link]')].some((a) => { a.focus(); return document.activeElement === a; }) }; });
+  check('a title from the programme is a link on the back, out of reach while the front is up', (await link.count()) === 1 && away.inert && !away.focusable, JSON.stringify(away));
+  await page.locator('.flip-card').tap(); await settle(page);
+  const a = await link.evaluate((el) => { const cs = getComputedStyle(el); const band = getComputedStyle(el.closest('.flip-back').querySelector('.font-silk[style*="color"]')).color; return { href: el.href, target: el.target, rel: el.rel, title: el.title, text: el.textContent, line: cs.textDecorationLine, lineColor: cs.textDecorationColor, heading: band, color: cs.color, lines: el.getClientRects().length }; });
+  check('…to the submission in the ACM Digital Library (its DOI), in a new tab', a.href === LISTED.href && a.target === '_blank' && /noopener/.test(a.rel) && /noreferrer/.test(a.rel) && a.title === 'Open in ACM DL', `${a.href} ${a.target} ${a.rel}`);
+  check('…the title as it was, underlined in the colour of the type', a.text === LISTED.title && a.line === 'underline' && a.lineColor === a.heading && a.color !== a.lineColor, `${a.line} ${a.lineColor} (heading ${a.heading}), text ${a.color}, ${a.lines} lines`);
+  const linkedBack = squash(await page.locator('.flip-back').innerText());
+  check('…and the back reads as before: the answers, "come to my session!", the title', linkedBack.toLowerCase().endsWith(`come to my session! ${LISTED.title.toLowerCase()}`), linkedBack.slice(-100));
+  await page.screenshot({ path: `${OUT}/shared-back-link.png`, fullPage: true });
+  let at = await linkPoint(page);
+  let tab = await opened(page, () => page.touchscreen.tap(at.x, at.y));
+  s = await flipState(page);
+  check('a tap on the title opens the submission in a new tab', !!tab && tab.url() === LISTED.href && (await tab.evaluate(() => window.opener === null)) && page.context().pages().length === 2, tab ? tab.url() : 'no tab');
+  check('…and does not turn the card, which is still there', s.side === 'back' && s.back === 1 && !s.animations.includes('flip-to-front') && page.url().includes('/c#'), JSON.stringify(s));
+  if (tab) await tab.close();
+  await link.focus();
+  tab = await opened(page, () => page.keyboard.press('Enter'));
+  check('…Enter on it too', !!tab && tab.url() === LISTED.href, tab ? tab.url() : 'no tab');
+  if (tab) await tab.close();
+  // beside the title the card turns as before
+  const band = await page.locator('.flip').boundingBox();
+  await page.touchscreen.tap(band.x + band.width / 2, band.y + 20 * (band.width / 369)); await settle(page); s = await flipState(page);
+  check('…a tap anywhere else on the back turns the card', s.side === 'front' && page.context().pages().length === 1, JSON.stringify(s));
+  await page.context().close();
+
+  page = await visit({ ...PAPER, paper: LISTED.title.toLowerCase() });
+  await page.locator('.flip-card').tap(); await settle(page);
+  const only = page.locator('.flip-back a[data-submission-link]');
+  await only.waitFor({ timeout: 10000 }).catch(() => {});
+  check('a back with only the title: the same link (and the title may have been typed, in any case)', (await only.count()) === 1 && (await only.getAttribute('href')) === LISTED.href && squash(await page.locator('.flip-back').innerText()).toLowerCase() === `come to my session! ${LISTED.title.toLowerCase()}`, await only.getAttribute('href').catch(() => ''));
+  await page.screenshot({ path: `${OUT}/shared-back-paper-link.png`, fullPage: true });
   await page.context().close();
 
   // --- the card's minimum: two answers, no paper --------------------------------------------
@@ -165,7 +218,9 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   await page.context().close();
 
   // --- my own card ------------------------------------------------------------------------------
-  page = await (await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true })).newPage();
+  const mineContext = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true });
+  await stubDoi(mineContext);
+  page = await mineContext.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '/', { waitUntil: 'networkidle' }); await page.waitForTimeout(1000);
   const start = await page.getByRole('button', { name: 'START' }).boundingBox();
@@ -207,6 +262,47 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   await page.goBack(); await page.waitForURL('**/card/mine'); await page.waitForTimeout(600);
   s = await flipState(page);
   check('…coming back to the page it is on its front again, peeking', s.side === 'front' && s.front === 1 && s.peek, JSON.stringify(s));
+  check('…and its title, which is not in the programme, is no link', (await page.locator('.flip-back a').count()) === 0);
+
+  // my submission picked from the programme: the title is a link on my own card too, over the image a long-press saves
+  const before = pngs[0] ? pngs[0].src : '';
+  await page.getByRole('button', { name: /edit my card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
+  await page.locator('[data-submission]').click();
+  const search = page.getByRole('dialog', { name: 'My CHI’27 submission' });
+  await search.getByLabel('Submission title').fill(LISTED.title.split(' ').slice(0, 6).join(' '));
+  await search.getByRole('button').filter({ hasText: LISTED.title }).first().click();
+  await search.waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: /create my card/i }).click(); await page.waitForURL('**/card/mine', { timeout: 15000 });
+  const mineLink = page.locator('.flip-back a[data-submission-link]');
+  await mineLink.waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
+  await page.waitForFunction((old) => { const img = document.querySelector('.flip-back img'); const a = document.querySelector('.flip-back a[data-submission-link]'); return img && img.src !== old && a && getComputedStyle(a).color === 'rgba(0, 0, 0, 0)'; }, before, { timeout: 20000 }).catch(() => {});
+  await page.locator('.flip-card').tap(); await settle(page);
+  const over = await mineLink.evaluate((el) => { const cs = getComputedStyle(el); const r = el.getClientRects()[0]; const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { href: el.href, onTop: top === el, color: cs.color, line: cs.textDecorationColor }; });
+  check('my card: a submission picked from the programme is the same link', over.href === LISTED.href, over.href);
+  check('…lying over the saved image, see-through (the image under it shows the title)', over.onTop && over.color === 'rgba(0, 0, 0, 0)' && over.line === 'rgba(0, 0, 0, 0)', JSON.stringify(over));
+  // The saved image is of the back with the link: under each line of the title a line in the colour of the band.
+  const drawn = await page.evaluate(async () => {
+    const face = document.querySelector('.flip-back'); const a = face.querySelector('a[data-submission-link]'); const f = face.getBoundingClientRect(); const k = f.width / 369;
+    const img = new Image(); img.src = face.querySelector('img').src; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const top = (431 + 16) * 3; const band = [...g.getImageData(550, top + 36, 1, 1).data];
+    const like = (d, i) => Math.abs(d[i] - band[0]) + Math.abs(d[i + 1] - band[1]) + Math.abs(d[i + 2] - band[2]) < 40 && d[i + 3] > 200;
+    const lines = [...a.getClientRects()].map((r) => {
+      const x = Math.round(((r.left - f.left) / k) * 3), y = Math.round(((r.top - f.top) / k) * 3) + top, w = Math.round((r.width / k) * 3), h = Math.round((r.height / k) * 3) + 9;
+      const d = g.getImageData(x, y, w, h).data; let rows = 0;
+      for (let row = 0; row < h; row++) { let n = 0; for (let col = 0; col < w; col++) if (like(d, (row * w + col) * 4)) n++; if (n > w * 0.9) rows++; }
+      return rows;
+    });
+    return { changed: img.naturalHeight === (431 * 2 + 16) * 3, lines };
+  });
+  check('…and that image was made again, with the title underlined', pngs[0] && (await page.evaluate(() => document.querySelector('.flip-back img').src)) !== before && drawn.changed && drawn.lines.length >= 2 && drawn.lines.every((n) => n >= 2), `underline rows per line of the title: ${drawn.lines.join(', ')}`);
+  await page.screenshot({ path: `${OUT}/mine-back-link.png` });
+  at = await linkPoint(page);
+  tab = await opened(page, () => page.touchscreen.tap(at.x, at.y));
+  s = await flipState(page);
+  check('…a tap on it opens the submission in a new tab, the card does not turn', !!tab && tab.url() === LISTED.href && s.side === 'back', tab ? tab.url() : 'no tab');
+  if (tab) await tab.close();
+  check('…everywhere else on the back a long-press still lands on the image', /the back$/.test(await top()), await top());
   check('no page errors', errors.length === 0, errors.join(' | '));
   await browser.close();
 })();

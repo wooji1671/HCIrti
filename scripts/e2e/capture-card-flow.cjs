@@ -1,7 +1,8 @@
 // Screenshots of the result scenario for Figma (Flow → 시나리오_게임결과), one per screen, TSVX sample:
 //   1 loading · 2 result · 2-1 result explanation · 3 card setting (empty, the two question lists, the
 //   submission search, filled)
-//   4-1 my card (front, back) · 4-2 scanner · 4-3 scanned card (front, back) · 4-4 collection
+//   4-1 my card (front, back) · 4-2 scanner · 4-3 scanned card (front, back; the back of one whose
+//   submission is in the conference programme, its title a link) · 4-4 collection
 // 402 wide at 2x, into scripts/e2e/out/flow/ (or the folder given).
 //
 // The server is played by this script: every Supabase RPC the pages make is answered here (mockServer), so
@@ -28,6 +29,12 @@ const FRIENDS = {
   hw7x3p5t: { name: 'Hannah Weber', affiliation: 'TU Berlin', contact: 'hannah@example.org', about: 'I build odd tools for odd jobs.', prompts: [{ q: 'stuck', a: 'Rebuild the prototype out of bicycle inner tubes' }, { q: 'teach-me', a: 'sourdough. Mine keeps dying.' }], paper: '', type: 'TSIX' },
   yt9c6r2v: { name: 'Yuki Tanaka', affiliation: 'University of Tokyo', contact: 'yuki@example.org', about: 'Fieldwork is my happy place.', prompts: [], paper: '', type: 'PSIX' },
 };
+// A card whose submission is in the conference programme (a paper with a title a card keeps letter for letter): on its
+// back the title is a link to the ACM Digital Library. Not in the collection: it is opened after that is shot.
+const programme = JSON.parse(fs.readFileSync('public/data/chi-submissions.json', 'utf8'));
+const listed = programme.items.find((r) => programme.kinds[r[1]] === 'Paper' && r[3] && /^[\x20-\x7e]+$/.test(r[0]) && r[0].length > 60 && r[0].length < 110);
+const LINKED = 'jn6w3t9k';
+FRIENDS[LINKED] = { name: 'Jin Ahn', affiliation: 'Yonsei University', contact: 'jin@example.org', about: 'Tutorials, tooltips and other small kindnesses.', prompts: [{ q: 'desperate', a: 'Handed out flyers in a moving subway car' }, { q: 'buddy', a: 'reads the appendix first' }], paper: listed[0], type: 'TQVX' };
 // Made-up numbers for "CHI 2027 HCIrti stats" (140 players).
 const STATS = { TSVX: 21, PQIN: 17, TSIX: 15, PSVN: 13, TQVX: 11, PSIX: 10, TSVN: 9, PQVX: 8, TQIN: 7, PSIN: 6, TSIN: 5, PQIX: 5, TQVN: 4, PSVX: 4, PQVN: 3, TQIX: 2 };
 const TOTAL = Object.values(STATS).reduce((a, b) => a + b, 0);
@@ -176,6 +183,11 @@ desk.filter(ImageFilter.GaussianBlur(0.9)).save('${OUT}/camera.png')
   // 4-4 collection
   await page.goto(base + '/cards', { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
   await shot(page, '4-4-collection');
+
+  // 4-3 once more: the back of a card whose submission is in the programme, the title a link
+  await page.goto(`${base}/c?id=${LINKED}`, { waitUntil: 'networkidle' }); await page.getByText('saved to my collection').waitFor({ timeout: 10000 }); await page.waitForTimeout(1200);
+  await page.locator('.flip-card').tap(); await page.locator('.flip-back a[data-submission-link]').waitFor({ timeout: 10000 }); await page.waitForTimeout(1000);
+  await shot(page, '4-3-scanned-card-back-link');
 
   const link = await page.evaluate(() => JSON.parse(localStorage.getItem('hcirti.game.v4')).state.cardLink);
   console.log(JSON.stringify({ myLink: link, collected: db.collection.map((c) => c.card.name), errors }));

@@ -67,7 +67,7 @@ Backgrounds are WebP quality 95 (they are shown washed out), sprites lossless We
 | Type colours | label pill colour of each character on the sheet (`src/content/palette.ts`: soft, derived deep, pale page tint) | type code, buttons, highlights, chips, stat cards and the result background on 15 / 16 |
 | Characters | Flow → "캐릭터" section: sheet `88:18101` (transparent 1774×887, 8×2), names/descriptions `88:18104` | `public/avatars/<code>.png` (cut out by connected components, label fragments and specks removed; drawn smoothly at one fixed scale per slot, `RESULT.avatarScale`, so all 16 characters are the same size) | | |
 
-### Screenshots of the built pages (in 시나리오_게임결과, uploaded 2026-12-03)
+### Screenshots of the built pages (in 시나리오_게임결과, uploaded 2026-12-03; all of them made again after HANDOVER §19)
 
 Frames whose only content is an image of the running app (402 wide, 2x), made
 by `scripts/e2e/capture-card-flow.cjs` (TSVX sample "Eunchae Lee"; the server
@@ -78,18 +78,22 @@ design frames 1-1, 1-2 and 2-Result have real layers and were not touched.
 | --- | --- | --- | --- |
 | 1 (loading, built) | `205:150` | `1-loading.png` | new, under 1-2 |
 | 2-Result (built) | `205:151` (tiles `205:152`, `205:153`) | `2-result.png` | new, under 2-Result; the card button with its glint and sparkles (HANDOVER §11) |
-| 2-1 (result explanation) | `205:154` (tiles `205:155` … `205:157`) | `2-1-result-explanation.png` (and `…-aim.png`, `…-argue.png`, `…-contribute.png` for the other three cards, no frames) | new, the column on the right. **The picture on the frame is the page of before HANDOVER §17** (all 11 questions under a summary): the owner did not ask for it to be replaced |
-| 3-card setting | `124:270` | `3-card-setting.png` | image replaced, frame 1157 → 1492 tall; again after §13 (no line under the button), 1484 tall; again after §15 (two answers, the new questions), 1338 tall |
-| 3-card setting (empty) | `205:158` | `3-card-setting-empty.png` | new, under 3-card setting; again after §13, 1407 → 1399 tall; again after §15, 1338 tall |
-| 3-card setting (question list) | `205:159` | — (the file of §13, no longer made) | **the owner's: leave it.** The list of "add one more question" as it was before §15, all 20 questions of the first lists, 1182 tall, with nine grey dots the owner put on it (ellipses `217:151` … `217:161`, children of the frame) |
-| 3-card setting (question list: HCI research) | `222:150` | `3-card-setting-question-list.png` | new after §15, under the one above: the list of the first slot, 6 questions |
-| 3-card setting (question list: beyond conference) | `219:150` | `3-card-setting-question-list-2.png` | new after §15, under that: the list of the second slot, 5 sentences |
-| 3-card setting (submission search) | — (no frame yet) | `3-card-setting-submission-search.png` | new after HANDOVER §16: the popup that looks "my CHI’27 submission" up in the programme. **The pictures on `124:270`, `205:158`, `222:150`, `205:160` and `205:161` are still those of §15** (the hint under "get to know me", six research questions, "my CHI’27 paper"): the owner did not ask for them to be replaced after §16, nor after §18 (both slots say "pick a question"; the back says "come to my session!" without "my CHI’27 submission:") |
+| 2-1 (result explanation) | `217:166` | — | **the owner's: leave it.** Their sketch of the page of HANDOVER §17 (frame `217:171`, the card's layout, on two crops of an older screenshot). The frame the built page used to be on (`205:154`) is no longer in the file |
+| 2-1 (result explanation, built) | `240:150` | `2-1-result-explanation.png` | new after §19, right of 4-4: the first card ("Where to Start") and its questions, 1889 tall |
+| 2-1 (result explanation, built: What to Aim for) | `240:151` | `2-1-result-explanation-aim.png` | new after §19, right of that, 1732 tall |
+| 2-1 (result explanation, built: How to Argue) | `240:152` | `2-1-result-explanation-argue.png` | new after §19, under the first, 1912 tall |
+| 2-1 (result explanation, built: Where to Contribute) | `240:153` | `2-1-result-explanation-contribute.png` | new after §19, right of that, 1687 tall |
+| 3-card setting | `124:270` | `3-card-setting.png` | image replaced, frame 1157 → 1492 tall; again after §13 (no line under the button), 1484 tall; again after §15 (two answers, the new questions), 1338 tall; again after §19 (no hint, "submission", "pick a question"), 1287 tall |
+| 3-card setting (empty) | `205:158` | `3-card-setting-empty.png` | new, under 3-card setting; again after §13, 1407 → 1399 tall; again after §15, 1338 tall; again after §19, 1287 tall |
+| 3-card setting (question list: HCI research) | `222:150` | `3-card-setting-question-list.png` | new after §15: the list of the first slot; again after §19 (7 questions, nothing but the questions) |
+| 3-card setting (question list: beyond conference) | `219:150` | `3-card-setting-question-list-2.png` | new after §15, under that: the list of the second slot, 5 sentences; again after §19 |
+| 3-card setting (submission search) | `240:154` | `3-card-setting-submission-search.png` | new after §19, under the two question lists: the popup that looks "my CHI’27 submission" up in the programme (HANDOVER §16) |
 | 4-1 (my card) | `124:271` | `4-1-my-card.png` | image replaced |
-| 4-1 (my card, back) | `205:160` | `4-1-my-card-back.png` | new, right of 4-1; again after §13 (no subtitle, no footer) and §15 (two answers) |
+| 4-1 (my card, back) | `205:160` | `4-1-my-card-back.png` | new, right of 4-1; again after §13 (no subtitle, no footer) and §15 (two answers); again after §19 ("come to my session!" alone) |
 | 4-2 (scan qr) | `124:272` | `4-2-scan-qr.png` | image replaced |
 | 4-3 (scanned card) | `124:273` | `4-3-scanned-card.png` | image replaced |
-| 4-3 (scanned card, back) | `205:161` | `4-3-scanned-card-back.png` | new, right of 4-3; again after §13 and §15 |
+| 4-3 (scanned card, back) | `205:161` | `4-3-scanned-card-back.png` | new, right of 4-3; again after §13 and §15 (the sample card has no submission) |
+| 4-3 (scanned card, back: submission link) | `240:155` | `4-3-scanned-card-back-link.png` | new after §19, under 4-3 back: a card whose submission is in the programme, its title a link to the ACM Digital Library (underlined) under "come to my session!" |
 | 4-4 (collection) | `124:274` | `4-4-collection.png` | image replaced |
 
 To refresh them: run the capture script (e2e README), then the Figma MCP
@@ -101,7 +105,9 @@ picture on a new frame beside it instead (HANDOVER §15). Figma keeps images up 
 page taller than 2048 frame pixels is cut into equal tiles (the two "tiles"
 rows; each tile is a rectangle inside the frame). If a page's height changed,
 resize its frame (and its tiles) first. The section was made taller for them
-(4521 → 5026).
+(4521 → 5026). The owner moves and removes these frames (the first question
+list, `205:159`, with their dots on it, and the first "2-1" frame are gone):
+list the section's frames before a refresh and go by what is there.
 
 Exports come from the Figma MCP `download_assets` tool; PNG exports of the
 pixel groups fill the bounding box with the frame colour, which is keyed out

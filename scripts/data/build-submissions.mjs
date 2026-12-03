@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds public/data/chi-submissions.json: the list that "my CHI’27 submission" on the card
-// settings (/card) searches as the player types. Titles, kinds and author names of one edition
-// of the CHI programme, nothing else (the whole programme is 12 MB; this is about 0.5 MB).
+// settings (/card) searches as the player types, and in which a card's title is looked up for its
+// link to the ACM Digital Library. Titles, kinds, author names and DOIs of one edition of the CHI
+// programme, nothing else (the whole programme is 12 MB; this is about 0.6 MB).
 //
 //   node scripts/data/build-submissions.mjs               the edition below (chi2026, the demo)
 //   node scripts/data/build-submissions.mjs chi2027       another edition (from April 2027)
@@ -67,7 +68,9 @@ for (const c of programme.contents ?? []) {
   seen.add(key);
   if (!kinds.includes(kind)) kinds.push(kind);
   const authors = (c.authors ?? []).map((a) => person.get(a.personId)).filter(Boolean);
-  items.push([title, kind, authors]);
+  // "Open in ACM DL": the feed gives it as https://doi.org/<DOI>; the DOI is what is kept.
+  const doi = /^https:\/\/doi\.org\/(10\.\d{4,9}\/[^\s"<>]+)$/.exec(c.addons?.doi?.url ?? "")?.[1] ?? "";
+  items.push([title, kind, authors, doi]);
 }
 if (items.length < 100) throw new Error(`Only ${items.length} submissions found in ${edition}: has the feed changed? (looked for contents whose source is not "SYS")`);
 
@@ -85,8 +88,8 @@ const head = {
   cc_licence: programme.cc_licence ?? `Content of this file is licensed under a CC BY-NC-SA 4.0 license. For details see ${LICENCE_URL}`,
   kinds,
 };
-// One submission a line: [title, index of its kind, [author, …]].
-const lines = items.map(([title, kind, authors]) => JSON.stringify([title, kinds.indexOf(kind), authors]));
+// One submission a line: [title, index of its kind, [author, …], DOI] (no DOI: three entries).
+const lines = items.map(([title, kind, authors, doi]) => JSON.stringify(doi ? [title, kinds.indexOf(kind), authors, doi] : [title, kinds.indexOf(kind), authors]));
 const json = `${JSON.stringify(head, null, 1).replace(/\n}$/, "")},\n "items": [\n${lines.join(",\n")}\n ]\n}\n`;
 JSON.parse(json);
 await mkdir(path.dirname(OUT), { recursive: true });
@@ -95,3 +98,4 @@ await writeFile(OUT, json);
 const count = (k) => items.filter((i) => i[1] === k).length;
 console.log(`${path.relative(process.cwd(), OUT)}: ${items.length} submissions of ${head.conference} (${edition}${head.revision ? `, revision ${head.revision}` : ""}), ${(json.length / 1024).toFixed(0)} KB`);
 console.log(kinds.map((k) => `  ${String(count(k)).padStart(5)}  ${k}`).join("\n"));
+console.log(`  ${items.filter((i) => i[3]).length} of them with a DOI`);
