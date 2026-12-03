@@ -11,6 +11,7 @@ node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each typ
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
 node scripts/e2e/card-prompts.cjs [dir]  # /card: 2 truths and a lie (three slots, the list of 12 questions, all or nothing), paper title, what the card publishes; offline
+node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, both faces as PNGs; offline
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → long-press PNG
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
@@ -24,7 +25,7 @@ node scripts/e2e/shared-card.cjs       # /c: opening a card saves it ("saved to 
 node scripts/e2e/screens.cjs [dir] [w] [h]  # start + every play screen, settled; 402×874 lines up 1:1 with Figma; try 393 698, 360 800, 1440 900
 node scripts/e2e/play-offline.cjs      # plays the whole game with real taps at 393×698, offline: order of screens, auto screens, result
 node scripts/e2e/start-input.cjs       # start screen: English-only name, 20-character limits; offline
-node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; my card's long-press hint; offline
+node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; the hint line under my card; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
 node scripts/e2e/devices.cjs [dir] [--only=<device>] [--no-shots]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)

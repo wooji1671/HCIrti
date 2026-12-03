@@ -4,6 +4,7 @@
 //  - after the in-app scanner (?from=scan): "saved to my collection"
 //  - my own card: "this is your card", not saved
 //  - visitor who has not played: the card and "what's my HCIrti type?" only
+// The line under a card with a back ("tap the card to flip it") is a button too: card-flip.cjs checks it, `labels` leaves it out.
 // Offline: uses the test shortcut (5 taps on START). Usage: node scripts/e2e/shared-card.cjs
 const { chromium, devices } = require('playwright');
 const base = process.env.BASE || 'http://localhost:3100';
@@ -16,7 +17,8 @@ const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines
   const page = await (await browser.newContext({ ...devices['iPhone 14'] })).newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const text = async () => (await page.locator('body').innerText()).replace(/\s+/g, ' ').toLowerCase();
-  const labels = async () => (await page.getByRole('button').allInnerTexts()).map((t) => t.trim().toLowerCase());
+  const FLIP = 'tap the card to flip it';
+  const labels = async () => (await page.getByRole('button').allInnerTexts()).map((t) => t.trim().toLowerCase()).filter((t) => t !== FLIP);
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('hcirti.game.v4')).state.collected.map((c) => c.card.name));
   const open = async (url) => { await page.goto(base + '/', { waitUntil: 'networkidle' }); await page.goto(base + url, { waitUntil: 'networkidle' }); await page.waitForTimeout(1500); };
 
@@ -30,6 +32,7 @@ const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines
   let t = await text();
   check('from my collection: just the card', t.includes('minji park') && !/saved to my collection|nice to meet you|shared their|add to my collection|in my collection/.test(t));
   check('…buttons: my card collection, back to result', JSON.stringify(await labels()) === JSON.stringify(['my card collection', 'back to result']), (await labels()).join(' | '));
+  check('…and the line that says the card flips (this one has a back)', (await text()).includes(FLIP));
   await page.screenshot({ path: 'scripts/e2e/out/shared-from-collection.png' });
   await page.getByRole('button', { name: /back to result/i }).click(); await page.waitForTimeout(1200);
   check('…back to result opens the result', new URL(page.url()).pathname === '/result');
@@ -37,6 +40,7 @@ const NEW2 = enc({ name: 'Ines Costa', affiliation: 'ITI Lisbon', contact: 'ines
   await open('/c#' + NEW); t = await text();
   check('a card I do not have: saved on opening', t.includes('noor haddad') && t.includes('saved to my collection') && (await stored()).includes('Noor Haddad'));
   check('…no "add" button, same two buttons', JSON.stringify(await labels()) === JSON.stringify(['my card collection', 'back to result']) && !/nice to meet you|add to my collection/.test(t));
+  check('…no flip line: this card has nothing on its back', !t.includes(FLIP));
   await page.screenshot({ path: 'scripts/e2e/out/shared-saved.png' });
   await page.getByRole('button', { name: /my card collection/i }).click(); await page.waitForTimeout(1200);
   check('…and it is in the collection page', new URL(page.url()).pathname === '/cards' && (await page.getByRole('button', { name: "Noor Haddad's card" }).count()) === 1);

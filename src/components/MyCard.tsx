@@ -10,16 +10,16 @@ import { TYPES, isTypeCode } from "@/content/types";
  * affiliation on top; the character with its type code and type name; the
  * greeting beside a "Tag me" QR code; and the contact line in the footer band.
  * The card's "2 truths and a lie" answers and paper title (`card.prompts`,
- * `card.paper`) are not drawn yet: the owner has not designed where they go.
- * The space under the type name held the personality and collaboration chips
+ * `card.paper`) are on its back (<CardBack>; <FlipCard> turns the two). The
+ * space under the type name held the personality and collaboration chips
  * they replaced. Tinted with the type's colours like screens 15 and 16. The
  * same component is shown to the owner, to whoever scans the QR, and is what
  * "save image" exports, so it uses plain CSS only (no masks or transforms).
  */
 export const CARD_SIZE = { w: 369, h: 431 } as const;
 
-const CREAM = "#fffdfa";
-const INK = "#1e1e1e";
+export const CREAM = "#fffdfa";
+export const INK = "#1e1e1e";
 /** QR modules stay near-black on white whatever the type colour, so every phone can read them.
  *  Long self-contained links use the lowest error correction, for bigger modules. */
 const QR_INK = "#2a2238";
@@ -119,7 +119,7 @@ function Avatar({ code }: { code: string }) {
  * greetings stay inside the card. `center` (height mode) also centres the text
  * vertically in the box.
  */
-function Fit({ mode, max, min, center = false, className, style, children }: { mode: "width" | "height"; max: number; min: number; center?: boolean; className: string; style: React.CSSProperties; children: React.ReactNode }) {
+export function Fit({ mode, max, min, center = false, className, style, children }: { mode: "width" | "height"; max: number; min: number; center?: boolean; className: string; style: React.CSSProperties; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -158,7 +158,7 @@ function Fit({ mode, max, min, center = false, className, style, children }: { m
  * A rectangle with stair-stepped pixel corners, as a CSS clip-path: each corner
  * is a `c` px staircase of `step` px stairs. `only: "bottom"` keeps the top square.
  */
-function stepped(c: number, step: number, only?: "bottom"): string {
+export function stepped(c: number, step: number, only?: "bottom"): string {
   // Top-left corner, from the left edge up to the top edge.
   const corner: [number, number][] = [[0, c]];
   for (let k = 1; k * step <= c; k++) corner.push([k * step, c - (k - 1) * step], [k * step, c - k * step]);

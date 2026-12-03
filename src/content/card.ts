@@ -125,6 +125,11 @@ export function toPublicCard(card: CardSettings, type: string): PublicCard {
   };
 }
 
+/** Whether a card has anything on its back: the "2 truths and a lie" answers and the paper title live there. */
+export function hasBack(card: Pick<PublicCard, "prompts" | "paper">): boolean {
+  return card.prompts.length > 0 || !!card.paper;
+}
+
 /** A title typed over several lines (or pasted with line breaks) as one line. */
 export function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();

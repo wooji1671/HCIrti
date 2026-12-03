@@ -12,6 +12,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { fillPrompts } = require('./prompts.cjs');
 const base = process.env.BASE || 'http://localhost:3100';
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'scripts/e2e/out/devices';
@@ -60,6 +61,8 @@ async function seed(browser) {
   await page.goto(base + '/card', { waitUntil: 'networkidle' }); await page.waitForTimeout(500);
   await page.getByPlaceholder('University HCI Lab').fill('Next Interface Lab');
   await page.getByPlaceholder('jane@university.edu').fill('tester@example.org');
+  // 2 truths and a lie and a paper: the card has a back, so /card/mine has the "tap to flip" line too.
+  await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click();
   await page.waitForURL('**/card/mine', { timeout: 10000 }); await page.waitForTimeout(400);
   const state = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).state, KEY);

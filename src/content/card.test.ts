@@ -114,6 +114,23 @@ describe("card links", () => {
   });
 });
 
+import { hasBack } from "./card";
+
+describe("the back of a card", () => {
+  it("exists when there is something to put on it: the three answers or a paper title", () => {
+    expect(hasBack(toPublicCard(settings({ name: "A" }), "TSVX"))).toBe(false);
+    expect(hasBack(toPublicCard(settings({ name: "A", prompts: THREE }), "TSVX"))).toBe(true);
+    expect(hasBack(toPublicCard(settings({ name: "A", paper: "Tangible Bits" }), "TSVX"))).toBe(true);
+    expect(hasBack(toPublicCard(settings({ name: "A", prompts: THREE, paper: "Tangible Bits" }), "TSVX"))).toBe(true);
+  });
+
+  it("not for answers that were never finished, a blank title, or a card from before there was a back", () => {
+    expect(hasBack(toPublicCard(settings({ name: "A", prompts: [THREE[0], THREE[1], { q: THREE[2].q, a: "  " }], paper: "  \n " }), "TSVX"))).toBe(false);
+    const old = decodeCard(encodeCard(toPublicCard(settings({ name: "A" }), "TSVX")));
+    expect(old && hasBack(old)).toBe(false);
+  });
+});
+
 import { cardRefFromLink, cardRefKey, cardRefPath } from "./card";
 
 describe("scanned card links", () => {

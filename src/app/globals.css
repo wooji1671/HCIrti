@@ -196,6 +196,70 @@ html {
   .pop-in, .fade-in-late, .rise-in { animation: none; }
 }
 
+/* The two-sided card (<FlipCard>) ------------------------------------------- */
+
+/* One plane turns edge-on, the faces swap, and it turns back: no preserve-3d or
+   backface-visibility. Both faces stay laid out (each is also exported as an image);
+   the one out of view is transparent, not hidden, so its export is not blank. */
+.flip {
+  perspective: 1200px;
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+}
+.flip[data-side="front"] .flip-back,
+.flip[data-side="back"] .flip-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Until its first flip a card with a back "tries to turn" by itself: the right edge
+   lifts, hangs a moment and drops back. Three times, then it rests (the line under it stays). */
+.flip[data-peek] .flip-card {
+  animation: flip-peek 4600ms 900ms 3 both;
+}
+@keyframes flip-peek {
+  0%        { transform: rotateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  7%        { transform: rotateY(-27deg); animation-timing-function: ease-in-out; }
+  11%       { transform: rotateY(-23deg); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  17%       { transform: rotateY(5deg); animation-timing-function: ease-out; }
+  21%, 100% { transform: rotateY(0); }
+}
+
+/* The flip. To the back the right edge comes forward; to the front it goes the other way round.
+   The two directions (and "hide"/"show" per face) have their own names, so every flip starts its animation anew. */
+.flip[data-turned][data-side="back"] .flip-card  { animation: flip-to-back 560ms both; }
+.flip[data-turned][data-side="front"] .flip-card { animation: flip-to-front 560ms both; }
+.flip[data-turned][data-side="back"] .flip-front,
+.flip[data-turned][data-side="front"] .flip-back { animation: flip-hide 560ms both; }
+.flip[data-turned][data-side="back"] .flip-back,
+.flip[data-turned][data-side="front"] .flip-front { animation: flip-show 560ms both; }
+@keyframes flip-to-back {
+  0%     { transform: rotateY(0); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55); }
+  50%    { transform: rotateY(-90deg); animation-timing-function: step-end; }
+  50.01% { transform: rotateY(90deg); animation-timing-function: cubic-bezier(0.1, 0.45, 0.4, 1); }
+  100%   { transform: rotateY(0); }
+}
+@keyframes flip-to-front {
+  0%     { transform: rotateY(0); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55); }
+  50%    { transform: rotateY(90deg); animation-timing-function: step-end; }
+  50.01% { transform: rotateY(-90deg); animation-timing-function: cubic-bezier(0.1, 0.45, 0.4, 1); }
+  100%   { transform: rotateY(0); }
+}
+@keyframes flip-hide {
+  0%, 50%      { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+@keyframes flip-show {
+  0%, 50%      { opacity: 0; }
+  50.01%, 100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No peek, and the faces just swap. */
+  .flip .flip-card, .flip .flip-face { animation: none !important; }
+}
+
 /* Character cut-outs are drawn below 1:1 (0.42–0.84×); nearest-neighbour would drop pixel rows and distort them. */
 .smooth,
 .pixel .smooth {

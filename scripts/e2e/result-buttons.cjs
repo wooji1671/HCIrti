@@ -1,4 +1,4 @@
-// Result page buttons around the card, and the "long-press" hint on my card:
+// Result page buttons around the card, and the hint line under my card ("tap to flip", "long-press to save"):
 //  - before a card: "Create Shareable Card", "Result Explanation" (no collection button)
 //  - after: "share my card", "my card collection", "Result Explanation", nothing overlapping below
 //  - /card/mine: the hint is 20px and sits between the card and the buttons
@@ -24,10 +24,12 @@ const check = (label, ok, detail = '') => { console.log(ok ? 'PASS' : 'FAIL', la
   await page.getByRole('button', { name: /create shareable card/i }).click(); await page.waitForURL('**/card'); await page.waitForTimeout(800);
   await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click(); await page.waitForURL('**/card/mine', { timeout: 15000 }); await page.waitForTimeout(1500);
-  const hint = page.getByText('Long-press your card to save it');
+  const hint = page.locator('[data-card-hint]');
+  const words = (await hint.innerText()).replace(/\s+/g, ' ').trim();
+  check('my card: the hint says it flips and how to save it', words === 'Tap to flip · Long-press to save', words);
   const hb = await hint.boundingBox(); const cardBottom = 86 + 431; const firstBtn = await page.getByRole('button', { name: /scan a friend/i }).boundingBox();
   const size = await hint.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  check('my card: the hint is 20px', size === 20, String(size));
+  check('…the hint is 20px', size === 20, String(size));
   check('…between the card and the buttons', hb.y >= cardBottom - 1 && hb.y + hb.height <= firstBtn.y + 1, `card ends ${cardBottom}, hint ${Math.round(hb.y)}–${Math.round(hb.y + hb.height)}, buttons from ${Math.round(firstBtn.y)}`);
   const last = await page.getByRole('button', { name: /edit my card/i }).boundingBox();
   check('…and the three buttons still fit the screen', last.y + last.height <= 874, String(Math.round(last.y + last.height)));

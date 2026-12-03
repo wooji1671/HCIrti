@@ -25,7 +25,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/`       | 시작화면 (account: name + password → START) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
-| `/card`   | 3-card setting (was "16-card setting") | done; since §8 it asks for 2 truths and a lie and a paper title, which the card itself does not show yet |
+| `/card`   | 3-card setting (was "16-card setting") | done; since §8 it asks for 2 truths and a lie and a paper title, which are on the back of the card (§9) |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
@@ -158,8 +158,9 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   the link carries the card itself (`/c#…`, `encodeCard`), denser QR.
 - Card (`MyCard`): name and affiliation; character tile; code, type name;
   greeting; "Tag me" QR; contact in the footer band. The collaboration and
-  personality chips under the type name are gone (§8); that space is empty
-  until the owner decides where the new answers go. Affiliation was added after launch of the card: it is last in
+  personality chips under the type name are gone (§8); that space is empty.
+  The answers and the paper title that replaced them are on the card's back
+  (`CardBack`; `FlipCard` turns the two, §9). Affiliation was added after launch of the card: it is last in
   the self-contained link array and the store's persist `merge` fills it in
   for older saves.
 - Result page (owner, 2026-11-30): once the card exists the card button reads
@@ -170,6 +171,8 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   third button. Test: `result-buttons.cjs`.
 - `/card/mine`: "Long-press your card to save it" is 20px between the card and
   the buttons (`MYCARD.hint`, `hubButtons`), not the small line under the title.
+  With a back the line reads "Tap to flip · Long-press to save" (§9); the line
+  is drawn by `FlipCard`, not by the page.
 - Back navigation inside the card pages is a top-left "<<" (`BackArrow`,
   Silkscreen like the story's NEXT>>): my card → result, scanner and
   collection → my card. Test: `nav-arrows.cjs`.
@@ -210,6 +213,9 @@ scan a friend's QR, my card collection, save image, edit my card) · `/scan`
   card, moved up 46px. Own card: "this is your card" (never collected).
   Buttons: "my card collection" + "back to result"; a visitor who has not
   played on the device sees only "what's my HCIrti type?" (→ `/`).
+  Under a card with a back there is the "Tap the card to flip it" line and the
+  buttons start 36px lower (§9). The sound button is the small corner chip
+  here (`compactMute`): the usual one sat on the card's corner.
   Test: `shared-card.cjs` (offline).
 - Pages that read the URL do it in an effect: on in-app navigation Next 16
   updates `window.location` only after the new page's first render.
@@ -337,15 +343,23 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 From §8 (2026-12-02), told to the owner, no answer yet:
 
-- **Where the card shows 2 truths and a lie and the paper title.** They are
-  saved and published with the card (`card.prompts`, `card.paper`) but drawn
-  nowhere: not on the 369×431 card, not on `/card/mine` or `/c`. Offered: a
-  back side of the card (tap to flip), or a panel under the card where a
-  visitor taps the answer they think is the lie.
+- ~~Where the card shows 2 truths and a lie and the paper title.~~ Answered
+  2026-12-03: the back of the card, with an animation that shows there is a
+  back (§9).
 - **The English wording of the 12 questions** (`PROMPTS` in
   `src/content/card.ts`) is our translation of the owner's Korean list.
 - **All or nothing**: a card has three answers or none; the owner did not say
   whether the section should be required.
+
+From §9 (2026-12-03), told to the owner, no answer yet:
+
+- **The back's look and words are ours**: there is no Figma frame for it.
+  "2 truths and a lie / Can you spot the lie?", "my CHI’27 paper: come to my
+  session!", the numbered answers, the name and type code in the footer.
+- **The lie is never revealed in the app.** The back only asks; people find
+  out by talking. A "tap the one you think is the lie" game was not built.
+- **The collection's thumbnails show fronts only**; a card is flipped after
+  opening it.
 
 From §7 (2026-12-01), told to the owner, no answer yet:
 
@@ -512,7 +526,7 @@ frame is 1432 tall now). Header, avatar and the four pills are unchanged. Then:
 - The store's `merge` reads the saved settings and the collected cards again
   (`promptSlots`, `parseCard`), so saves from before this change load.
 - The test shortcut's collection (`demo.ts`) has cards with and without
-  answers and papers, ready for when the card shows them.
+  answers and papers: five of the eight have a back (§9).
 
 **Checked** (all offline, no Supabase keys in this session):
 `node scripts/e2e/card-prompts.cjs` (29 checks), `devices.cjs` (1832 pass),
@@ -531,3 +545,67 @@ phone: the keyboard opening after a question is picked.
 
 **Figma**: the frame "3-card setting" (`124:270`) is a screenshot of the page
 before this change; the owner has not been given a new one to paste yet.
+
+## 9. The card's back: flip, and the "tries to turn" hint (2026-12-03)
+
+The owner's answer to §8's open question: put the answers and the paper on
+the **back of the card**, provided an animation makes it obvious that there
+is a back ("the front slightly tries to flip"); a toggle panel under the card
+was the fallback if that could not be built. It could.
+
+**Pieces** (`src/components/FlipCard.tsx`, CSS under "The two-sided card" in
+`globals.css`):
+
+- `hasBack(card)` (`content/card.ts`): three answers or a paper title. A card
+  with neither has no back: no line, no animation, nothing to tap, and its
+  pages look as they did.
+- `CardBack`: the same 369×431 pixel frame. A band in the type's colour
+  ("2 truths and a lie / Can you spot the lie?"), the three answers in soft
+  chips under their numbered questions, the paper title under "my CHI’27
+  paper: come to my session!", and the name and type code in the footer band
+  (a saved image of this side has no front to say whose it is). With only a
+  paper title the band reads "my CHI’27 paper / Come to my session!" and the
+  title is centred. The answers are in the published order (the question
+  list's) and all look the same: nothing on the back tells the lie.
+  The text block is sized in em inside `Fit` and shrinks as a whole; three
+  80-character answers and a 200-character title fit at 11.5px (answers
+  about 13px).
+- `FlipCard`: front (`MyCard`) and back in one turning plane. A tap on the
+  card, or on the line under it (a real button, for keyboards and screen
+  readers), flips it. The turn is **one plane rotating edge-on, the faces
+  swapping, and rotating back** under a `perspective`: no `preserve-3d`, no
+  `backface-visibility` (phones' browsers disagree on those, and only
+  Chromium can be tested here). It is all CSS keyframes chosen by
+  `data-side` / `data-turned`, 560ms; the two directions have their own
+  names so each flip restarts.
+- **The hint** (`flip-peek`): until the first flip the right edge lifts about
+  27°, hangs a moment and drops back, 0.9s after the card appears and again
+  every 4.6s, three times. The line under the card ("Tap the card to flip
+  it", or "Tap to flip · Long-press to save" on my own card) stays. With
+  `prefers-reduced-motion` there is no peek and the faces just swap.
+- Both faces are always laid out; the one out of view has `opacity: 0` on its
+  wrapper (plus `inert`), **not `visibility: hidden`**: html-to-image copies
+  computed styles, and an inherited `visibility` would export a blank image.
+  On `/card/mine` each face is covered by its own PNG (`savable`), so a
+  long-press saves the side in view.
+- A hidden page keeps its state (Activity): `FlipCard` goes back to the front
+  in an effect's cleanup, so every visit starts on the front and peeks again.
+- The line sits at `MYCARD.hint` relative to the card; `/c` moves its buttons
+  to `MYCARD.hubButtons.ys` when the card has a back.
+
+**Checked** (offline): `node scripts/e2e/card-flip.cjs` (32 checks: the line,
+the peek's timing and angle, flip and flip back, keyboard, the back's content
+and order, nothing that tells the lie, paper only, everything at its limit,
+no back, reduced motion, both PNGs on `/card/mine`, a new visit starts on the
+front), `devices.cjs` (its card has a back now), `result-buttons`,
+`shared-card`, `card-prompts`, `my-card`, `nav-arrows`, `demo-shortcut`,
+`collection-type-info`.
+
+**Not checked**: Safari and a real phone (the turn itself, and that a
+long-press on the card still offers "Save image" now that a tap flips it);
+the server, as in §8. `edit-rescan.cjs` fails here without the server, and
+was already out of date before this change: it still waits for the line
+"Added …'s card", which `/c` has not said since 2026-11-28.
+
+**Figma**: nothing was written. There is no frame for the back; the screenshots
+in `scripts/e2e/out/card-flip/` are what to paste if the owner wants one.

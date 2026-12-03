@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MyCard } from "@/components/MyCard";
+import { FlipCard } from "@/components/FlipCard";
 import { PixelButton } from "@/components/pixel-ui";
 import { At, Stage } from "@/components/Stage";
-import { cardRefFromLink, cardRefKey, decodeCard, type CardRef, type PublicCard } from "@/content/card";
+import { cardRefFromLink, cardRefKey, decodeCard, hasBack, type CardRef, type PublicCard } from "@/content/card";
 import { BUTTON_H, MYCARD, PAGE_END } from "@/content/layout";
 import { TYPES, isTypeCode } from "@/content/types";
 import { collect, isCollected, isOwnCard } from "@/lib/collect";
@@ -30,6 +30,10 @@ const LINE_Y = 38;
  * "saved to my collection". A card opened from the collection shows just the
  * card. Buttons: my card collection, back to result; a visitor who has not
  * played gets "what's my HCIrti type?" instead.
+ *
+ * A card with "2 truths and a lie" or a paper title has them on its back: it
+ * turns over when tapped (<FlipCard>), and the buttons start lower, under the
+ * line that says so (the places /card/mine has them).
  */
 export default function SharedCardPage() {
   const router = useRouter();
@@ -85,9 +89,12 @@ export default function SharedCardPage() {
   if (signedIn) buttons.push({ label: "my card collection", go: "/cards" });
   // My own result if I played on this device, otherwise the start of the test.
   buttons.push(played ? { label: "back to result", go: "/result" } : { label: "what's my HCIrti type?", go: "/" });
+  /** Under a card with a back there is the "tap to flip" line (M.hint), and the buttons start below it. */
+  const ys = card && hasBack(card) ? M.hubButtons.ys : M.buttons.ys;
 
   return (
-    <Stage fit="page" height={M.buttons.ys[buttons.length - 1] + dy + BUTTON_H + PAGE_END} background={type?.accent.pale ?? CREAM}>
+    // The sound button in the very corner: without a line above it the card starts at y40, under the usual place.
+    <Stage fit="page" height={ys[buttons.length - 1] + dy + BUTTON_H + PAGE_END} background={type?.accent.pale ?? CREAM} compactMute>
       {line && (
         <At x={0} y={LINE_Y} w={402} role="status" className="font-silk text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase" style={{ color: saved && state === "ok" && !own ? deep : "#1e1e1e" }}>
           {line}
@@ -100,11 +107,11 @@ export default function SharedCardPage() {
       )}
       {card && (
         <At x={M.card.x} y={M.card.y + dy}>
-          <MyCard card={card} link={typeof window === "undefined" ? null : window.location.href.replace(/[?&]from=scan/, "")} qr={!inCollection} />
+          <FlipCard card={card} link={typeof window === "undefined" ? null : window.location.href.replace(/[?&]from=scan/, "")} qr={!inCollection} />
         </At>
       )}
       {state !== "loading" &&
-        buttons.map((b, i) => <PixelButton key={b.label} x={M.buttons.x} y={M.buttons.ys[i] + dy} color={deep} label={b.label} onClick={() => router.push(b.go)} />)}
+        buttons.map((b, i) => <PixelButton key={b.label} x={M.buttons.x} y={ys[i] + dy} color={deep} label={b.label} onClick={() => router.push(b.go)} />)}
     </Stage>
   );
 }
