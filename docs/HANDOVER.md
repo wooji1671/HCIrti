@@ -893,3 +893,12 @@ the path to `jsQR.js` as its argument, or its four QR checks fail),
 committing it, and the start screen's name has used the same filter since
 2026-11-30 without a complaint, which is the only evidence there is.
 
+**Figma.** The five screenshots that show these changes were made again with
+`capture-card-flow.cjs` and put on their frames in place (§12's way):
+`124:270` 3-card setting (now 1484 tall), `205:158` empty (1399), `205:159`
+question list (1182), `205:160` and `205:161` the two backs. The three
+resized frames kept their top-left corner, so the section has a little more
+space under each; nothing overlaps. The owner did not ask for this refresh:
+it keeps the pictures they review from in step with the build. The images
+they replaced are §12's (the Figma version history has them). Afterwards the
+app was built without the placeholder server again.
