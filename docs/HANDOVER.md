@@ -369,15 +369,16 @@ From §10 (2026-12-03), told to the owner, no answer yet:
 - **The words around the questions are ours**: "get to know me", "Pick a
   question from each list and answer it. You can add one more.", the lines
   "HCI research" / "icebreaker" / "one more", "+ add one more question", the
-  line in the first two question lists, "Please type in English.", and the
-  back's "get to know me". (The owner took out the notes under the button, the
-  third list's line and the back's "Ask me about these!", §13.)
+  line in the first two question lists, and the back's "get to know me". (The
+  owner took out the notes under the button, the third list's line, the
+  back's "Ask me about these!" and the "Please type in English." note, §13.)
 - **After §13** (all three follow from what the owner asked for, none was
   asked about): an inactive "create my card" no longer says what is missing;
   the question lists of slots 1 and 2 still have their line ("Something about
   your HCI research." / "Finish the sentence: your answer goes after it."),
   only the third list's went; a saved image of the back no longer says whose
-  card it is.
+  card it is; a keystroke that is not English does nothing and nothing says
+  why.
 - **English only covers the answers and the paper title** (§13). The four
   pills (name, affiliation, contact, a little about me) still take anything.
   Accented letters (é) are dropped too, as in the name on the start screen.
@@ -864,12 +865,11 @@ the name on the start screen (§3): `englishOnly()` in `content/card.ts` keeps
 printable ASCII (letters, digits, space, punctuation) and the punctuation a
 phone's keyboard makes by itself (’ ‘ “ ” – — …; a non-breaking space becomes
 a space) and drops the rest as it is typed or pasted: Hangul, other
-alphabets, accented letters, emoji. When a keystroke is dropped the field
-says "Please type in English." (`EnglishNote`, the start screen's words and
-colour): an answer on the line over its slot, after the list's name; the
-title in place of the hint over its box. It stays until the next accepted
-keystroke or until the field is left (`rejected` in the page). The fields
-have `lang="en"`, which is a hint to the keyboard and nothing more: no
+alphabets, accented letters, emoji. **Nothing says so on the screen.** For an
+hour a dropped keystroke showed "Please type in English." over its field (the
+start screen still has its own note for the name); the owner asked for that
+to go the same day, so the filter is silent: do not add a note back. The
+fields have `lang="en"`, which is a hint to the keyboard and nothing more: no
 attribute can make a phone switch keyboards.
 
 - Only typing is filtered. A draft or a published card from before that has
@@ -879,10 +879,10 @@ attribute can make a phone switch keyboards.
   (`LIMITS`; name 30, affiliation 40, contact 60, about 60).
 
 **Checked** (offline): unit tests (62, three new for `englishOnly`),
-`card-prompts.cjs` (54 checks: no line under the button and the page ending
+`card-prompts.cjs` (53 checks: no line under the button and the page ending
 40 under it, the line in the first two lists and none in the third, Korean /
-mixed / pasted text, smart punctuation kept, where the note is and when it
-goes, for the answers and the title), `card-flip.cjs` (34: no subtitle, no
+mixed / pasted text dropped without a note and without anything moving,
+smart punctuation kept, for the answers and the title), `card-flip.cjs` (34: no subtitle, no
 name or type, the text block's height), `devices.cjs`, `my-card` (it needs
 the path to `jsQR.js` as its argument, or its four QR checks fail),
 `shared-card`, `result-buttons`, `nav-arrows`, `back-button`,

@@ -79,7 +79,8 @@ export const LIMITS = { name: 30, affiliation: 40, contact: 60, about: 60, answe
  * The answers and the paper title are typed in English, like the name on the
  * start screen: letters, digits, spaces and punctuation stay (with the curly
  * quotes, dashes and "…" a phone's keyboard puts in by itself); anything else,
- * another alphabet or an emoji, is dropped as it is typed.
+ * another alphabet or an emoji, is dropped as it is typed. Nothing says so on
+ * the screen: the owner did not want a note there.
  */
 const NOT_ENGLISH = /[^\x20-\x7E\u2018\u2019\u201C\u201D\u2013\u2014\u2026]/g;
 export function englishOnly(text: string): string {

@@ -5,7 +5,7 @@
 //  - a card needs the first two answered; a third question, once added, must be answered or removed
 //    (the button is inactive until then; no line under it says so, the owner took it out)
 //  - the answers and the paper title are typed in English: anything else is dropped as it is typed,
-//    and the line over the field says "Please type in English." until the next accepted keystroke
+//    without a note (the owner took "Please type in English." out too)
 //  - the paper title is one line of text, however it is typed
 //  - "create my card" publishes the answers in the order of the screen (two or three)
 //  - older saves: from before the questions (two empty slots), and from the day of "2 truths and a lie"
@@ -38,7 +38,8 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   /** The lines that used to explain the inactive button, and the page ending PAGE_END (40) under the button. */
   const noLine = async () => !/answer one hci research question|answer your third question/.test(await body());
   const endsUnderButton = () => create.evaluate((b) => Math.round(document.documentElement.scrollHeight - (b.getBoundingClientRect().bottom + scrollY)));
-  const english = page.getByText('Please type in English.');
+  /** Nothing on the page tells the player to type in English, and nothing on it moved. */
+  const noNote = async () => !/please type/.test(await body()) && (await page.locator('[role=status]').count()) === 0;
   const body = async () => (await page.locator('body').innerText()).toLowerCase();
   const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
@@ -135,39 +136,28 @@ const ICEBREAKERS = ['I geek out on / I go crazy for', 'My simple pleasures are'
   // 6. typed in English: the answers…
   const paper = page.getByLabel('Paper title');
   const a1 = page.getByLabel(/^Answer 1/), a3 = page.getByLabel(/^Answer 3/);
-  /** The note sits on the line over a slot (the 20px that names its list), beside the label and clear of "remove". */
-  const onLine = (n) => page.evaluate((n) => {
-    const note = [...document.querySelectorAll('[role=status]')].find((el) => el.textContent.trim() === 'Please type in English.')?.getBoundingClientRect();
-    const slot = document.querySelector(`[data-prompt-slot="${n}"]`).getBoundingClientRect();
-    const remove = document.querySelector('button[aria-label="Remove this question"]');
-    const text = remove && document.createRange(); if (text) text.selectNodeContents(remove);
-    const r = text ? text.getBoundingClientRect() : null;
-    return !!note && note.bottom <= slot.top + 1 && note.top >= slot.top - 26 && note.left >= slot.left && note.right <= slot.right && (n !== 3 || note.right < r.left);
-  }, n);
+  const hint = page.getByText('Presenting? Add your paper’s title');
+  const lines = () => page.evaluate(() => [...document.querySelectorAll('[data-prompt-slot]')].map((el) => Math.round(el.getBoundingClientRect().top + scrollY)).join());
+  const before = await lines();
   await a1.click(); await page.keyboard.press('End'); await page.keyboard.insertText('한글');
-  check('Korean is not taken in an answer, and the line over it says why', (await a1.inputValue()) === SAMPLE[0][1] && (await english.count()) === 1 && (await onLine(1)), await a1.inputValue());
+  check('Korean is not taken in an answer, and no note appears', (await a1.inputValue()) === SAMPLE[0][1] && (await noNote()) && (await lines()) === before, await a1.inputValue());
   await page.evaluate(() => scrollTo(0, 620)); await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/6-english-only.png` });
   await page.keyboard.type('!');
-  check('English is taken, the note goes', (await a1.inputValue()) === SAMPLE[0][1] + '!' && (await english.count()) === 0);
-  await page.keyboard.insertText('ㅎ'); const noted = await english.count(); await blur();
-  check('…and it goes when the field is left', noted === 1 && (await english.count()) === 0);
+  check('English is taken', (await a1.inputValue()) === SAMPLE[0][1] + '!');
   await a1.fill('Eun채 Lee 日本語é😀: 100% "ok"?');
   check('mixed or pasted text keeps only the English part', (await a1.inputValue()) === 'Eun Lee : 100% "ok"?', await a1.inputValue());
   await a1.fill('I’m “sure” – really… ok — yes');
-  check('the punctuation a phone types by itself (’ “ ” – — …) stays', (await a1.inputValue()) === 'I’m “sure” – really… ok — yes' && (await english.count()) === 0, await a1.inputValue());
+  check('the punctuation a phone types by itself (’ “ ” – — …) stays', (await a1.inputValue()) === 'I’m “sure” – really… ok — yes', await a1.inputValue());
   await a1.fill(SAMPLE[0][1]);
   await a3.click(); await page.keyboard.insertText('세번째');
-  check('the third answer too, its note clear of "remove"', (await a3.inputValue()) === SAMPLE[2][1] && (await english.count()) === 1 && (await onLine(3)), await a3.inputValue());
+  check('the third answer too', (await a3.inputValue()) === SAMPLE[2][1] && (await noNote()), await a3.inputValue());
   await blur();
   // …and the paper title: one line, 200 characters at most
-  const hint = page.getByText('Presenting? Add your paper’s title');
   await paper.click(); await page.keyboard.insertText('제목');
-  const where = await page.evaluate(() => { const note = [...document.querySelectorAll('[role=status]')].find((el) => el.textContent.trim() === 'Please type in English.')?.getBoundingClientRect(); const box = document.querySelector('textarea').getBoundingClientRect(); return !!note && note.bottom <= box.top && note.top >= box.top - 64 && note.left >= box.left; });
-  check('Korean is not taken in the paper title; the line over the box says why instead of the hint', (await paper.inputValue()) === '' && (await english.count()) === 1 && (await hint.count()) === 0 && where);
-  await page.screenshot({ path: `${OUT}/6-english-only-paper.png` });
+  check('Korean is not taken in the paper title; its hint stays as it is', (await paper.inputValue()) === '' && (await hint.count()) === 1 && (await noNote()));
   await page.keyboard.type('S');
-  check('English is taken, the hint is back', (await paper.inputValue()) === 'S' && (await english.count()) === 0 && (await hint.count()) === 1);
+  check('English is taken', (await paper.inputValue()) === 'S' && (await hint.count()) === 1);
   await paper.fill('');
   check('the fields say they are English', (await a1.getAttribute('lang')) === 'en' && (await paper.getAttribute('lang')) === 'en');
   await paper.click(); await page.keyboard.type('Squishy Bits:'); await page.keyboard.press('Enter');

@@ -24,8 +24,6 @@ const SLOTS: readonly { label: string; pick: string; about?: string }[] = [
   { label: "icebreaker", pick: "pick an icebreaker", about: "Finish the sentence: your answer goes after it." },
   { label: "one more", pick: "pick a question" },
 ];
-/** The fields that are typed in English: the answers (by slot) and the paper title. */
-type EnglishField = number | "paper";
 
 /**
  * Figma frame "3-card setting": fill in the shareable card. Who I am (four
@@ -45,8 +43,6 @@ export default function CardSettingsPage() {
   /** The slot whose question is being picked (the popup is open), or null. */
   const [picking, setPicking] = useState<number | null>(null);
   const answerInputs = useRef<(HTMLInputElement | null)[]>([]);
-  /** The field whose last keystroke was dropped (another alphabet): it says why, until the next accepted one or until it is left. */
-  const [rejected, setRejected] = useState<EnglishField | null>(null);
   // Next 16 keeps this page's state while it is hidden (React Activity), so the
   // "making..." flag from the last press must be cleared when the page is left,
   // or it is still set after "edit my card" brings the player back here. The
@@ -55,7 +51,6 @@ export default function CardSettingsPage() {
     () => () => {
       setMaking(false);
       setPicking(null);
-      setRejected(null);
     },
     [],
   );
@@ -103,13 +98,6 @@ export default function CardSettingsPage() {
 
   function setPrompt(slot: number, patch: Partial<PromptAnswer>) {
     g.setCard({ prompts: prompts.map((p, i) => (i === slot ? { ...p, ...patch } : p)) });
-  }
-
-  /** What was typed in a field, in English only: the rest is dropped and the field says so. */
-  function english(field: EnglishField, typed: string): string {
-    const kept = englishOnly(typed);
-    setRejected(kept === typed ? null : field);
-    return kept;
   }
 
   /** Open the question list for a slot; the keyboard of a field being typed in goes away first. */
@@ -163,9 +151,8 @@ export default function CardSettingsPage() {
             prompt={p}
             accent={type.accent}
             onOpen={() => openPicker(i)}
-            onAnswer={(a) => setPrompt(i, { a: english(i, a) })}
-            onLeave={() => setRejected(null)}
-            rejected={rejected === i}
+            // Typed in English: anything else is dropped as it is typed, without a word (the owner did not want a note).
+            onAnswer={(a) => setPrompt(i, { a: englishOnly(a) })}
             onRemove={i < REQUIRED_SLOTS ? undefined : () => removePrompt(i)}
             inputRef={(el) => {
               answerInputs.current[i] = el;
@@ -185,18 +172,9 @@ export default function CardSettingsPage() {
         my CHI’27 paper
       </SectionTitle>
       <Hint {...C.paper.hint} y={C.paper.hint.y + up}>
-        {rejected === "paper" ? <EnglishNote /> : "Presenting? Add your paper’s title and invite people to your session."}
+        Presenting? Add your paper’s title and invite people to your session.
       </Hint>
-      <PaperInput
-        y={C.paper.box.y + up}
-        tint={type.accent.soft}
-        value={card.paper ?? ""}
-        onType={(typed) => g.setCard({ paper: english("paper", typed) })}
-        onLeave={(paper) => {
-          g.setCard({ paper });
-          setRejected(null);
-        }}
-      />
+      <PaperInput y={C.paper.box.y + up} tint={type.accent.soft} value={card.paper ?? ""} onChange={(paper) => g.setCard({ paper: englishOnly(paper) })} />
 
       <button
         type="button"
@@ -265,15 +243,6 @@ function SectionTitle({ x, y, children }: { x: number; y: number; children: Reac
   );
 }
 
-/** Why a keystroke did nothing, in the words and colour of the start screen's note. */
-function EnglishNote() {
-  return (
-    <span role="status" className="font-jersey25 text-[16px] leading-none tracking-[-0.2px] whitespace-nowrap text-[#c2416b] normal-case">
-      Please type in English.
-    </span>
-  );
-}
-
 /** A section's helper line under its title: VT323 20px grey, like the "long-press" hint on my card. */
 function Hint({ x, y, w, children }: { x: number; y: number; w: number; children: React.ReactNode }) {
   return (
@@ -287,8 +256,7 @@ function Hint({ x, y, w, children }: { x: number; y: number; w: number; children
  * One question of the card: a line naming its list, then the slot, which is
  * the question (tap to pick or change it) over the answer field. Until a
  * question is picked the whole slot is the button and the field is only a
- * hint. The third slot's line also has "remove". The answer is typed in
- * English; when a keystroke is dropped the line says so.
+ * hint. The third slot's line also has "remove".
  */
 function PromptSlot({
   y,
@@ -299,8 +267,6 @@ function PromptSlot({
   accent,
   onOpen,
   onAnswer,
-  onLeave,
-  rejected,
   onRemove,
   inputRef,
 }: {
@@ -314,12 +280,7 @@ function PromptSlot({
   prompt: PromptAnswer;
   accent: Accent;
   onOpen: () => void;
-  /** What the field holds after a keystroke, as typed. */
   onAnswer: (a: string) => void;
-  /** The field lost the cursor. */
-  onLeave: () => void;
-  /** The last keystroke was not English. */
-  rejected: boolean;
   /** The optional slot can be taken away again. */
   onRemove?: () => void;
   inputRef: React.Ref<HTMLInputElement>;
@@ -329,10 +290,7 @@ function PromptSlot({
   return (
     <>
       <At x={P.kind.x} y={y - P.kind.h} w={P.kind.w} h={P.kind.h} className="font-silk flex items-start justify-between text-[12px] leading-none tracking-[-0.1px] uppercase" style={{ color: accent.deep }}>
-        <span className="flex items-baseline gap-[10px]">
-          {label}
-          {rejected && <EnglishNote />}
-        </span>
+        <span>{label}</span>
         {onRemove && (
           <button type="button" onClick={onRemove} aria-label="Remove this question" className="-mt-[10px] -mr-[6px] cursor-pointer px-[6px] pt-[10px] pb-[6px] text-[#545454] uppercase underline underline-offset-4">
             remove
@@ -345,7 +303,6 @@ function PromptSlot({
             ref={inputRef}
             value={prompt.a}
             onChange={(e) => onAnswer(e.target.value)}
-            onBlur={onLeave}
             // Enter ("done" on a phone keyboard) puts the keyboard away.
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             disabled={!question}
@@ -395,14 +352,14 @@ function Caret({ color }: { color: string }) {
   );
 }
 
-/** The title of the player's paper: a pixel box of three lines (titles are long), kept as one line of text, typed in English (`onType` gets it as typed, `onLeave` tidied). */
-function PaperInput({ y, tint, value, onType, onLeave }: { y: number; tint: string; value: string; onType: (v: string) => void; onLeave: (v: string) => void }) {
+/** The title of the player's paper: a pixel box of three lines (titles are long), kept as one line of text. */
+function PaperInput({ y, tint, value, onChange }: { y: number; tint: string; value: string; onChange: (v: string) => void }) {
   return (
     <At {...C.paper.box} y={y} className="pixel-chip" style={{ background: tint }}>
       <textarea
         value={value}
-        onChange={(e) => onType(e.target.value.replace(/\s*\n\s*/g, " "))}
-        onBlur={(e) => onLeave(oneLine(e.target.value))}
+        onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
+        onBlur={(e) => onChange(oneLine(e.target.value))}
         onKeyDown={(e) => {
           // A title has no line breaks: Enter closes the keyboard instead.
           if (e.key === "Enter") {
