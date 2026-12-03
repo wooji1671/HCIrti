@@ -61,7 +61,7 @@ Backgrounds are WebP quality 95 (they are shown washed out), sprites lossless We
 | Frame | Node | Route | Advance | Notes |
 | --- | --- | --- | --- | --- |
 | 15-Result | `48:26452` (402×2090; enlarged type, re-read 2026-11-28) | route `/result` | — | type, avatar + description (purple highlights per type), 4 × 10-cell axis meters (one cell per vote, filled from the winning pole), Create Shareable Card (in code it wiggles, glints and has pixel sparkles around it until the card exists: HANDOVER §11, not in the frame) / Result Explanation (→ `/result/explain`), complement, CHI 2027 stats (all 16 types, share %, total players), share test link, Test again |
-| 3-card setting (was 16-card setting) | `124:270` (402×1484: a screenshot of the built page with three answers and a paper title, uploaded 2026-12-03 and again the same day after HANDOVER §13; `205:158` is the page as it opens, `205:159` the question list; `96:4842` no longer exists) | route `/card` | — | name / affiliation / contact / about pills; since 2026-12-03 (HANDOVER §10, laid out in code; the frames are screenshots of it) "get to know me" (an HCI research question picked from 12 and an icebreaker picked from 8, each with its answer; "+ add one more question" opens a third) and "my CHI’27 paper" (title); create my card publishes the card and opens `/card/mine`. The page is 1407 tall, 1492 with a third question |
+| 3-card setting (was 16-card setting) | `124:270` (402×1338: a screenshot of the built page with its two answers and a paper title, uploaded 2026-12-03 and again the same day after HANDOVER §13 and §15; `205:158` is the page as it opens, `222:150` and `219:150` the two question lists, `205:159` the list of before §15 with the owner's marks; `96:4842` no longer exists) | route `/card` | — | name / affiliation / contact / about pills; since 2026-12-03 (HANDOVER §10, laid out in code; the frames are screenshots of it) "get to know me" (an HCI research question picked from 6 and a "beyond conference" sentence picked from 5, each with its answer; two, no third since HANDOVER §15) and "my CHI’27 paper" (title); create my card publishes the card and opens `/card/mine`. The page is 1338 tall |
 | 명함 이미지 (card) | `93:214` (369×431) in section "명함" `93:230` | `/card/mine` (my card hub), `/c` (what the QR opens), thumbnails in `/cards` | — | `src/components/MyCard.tsx`: name; character on a soft tile; code, type name (the collaboration + personality chips of the frame are gone since 2026-12-02; the answers and paper title that replaced them are on the card's **back**, `src/components/FlipCard.tsx`, which has no frame: tap the card to flip it, HANDOVER §9); greeting; "Tag me" QR (`qrcode.react`); contact in the footer band; pixel frame in the type colour. Save image = `html-to-image` 3× PNG. `/scan` and `/cards` were built without a design; frames 16-1 … 16-4 (`124:271` … `124:274`; 16-4 = collection) are screenshots of them. On 16-4 a selected type filter shows that type's description under the filters |
 | 2-1 (result explanation) | `205:154` (402×4281, screenshot of the built page in three image tiles, TSVX sample, uploaded 2026-12-03; the earlier `131:150` "15-1" is gone from the file) | `/result/explain` | — | Result Explanation, opened from 15: vote totals per axis with an "i" button that opens a popup explaining the four axes (`AXES` questions and pole descriptions), then the 11 questions in story order (×2 on the double ones), each choice with its pole tags (axis colours) and the player's pick outlined in the type's deep colour. Built plain on purpose; the owner had no design for it |
 | Type colours | label pill colour of each character on the sheet (`src/content/palette.ts`: soft, derived deep, pale page tint) | type code, buttons, highlights, chips, stat cards and the result background on 15 / 16 |
@@ -79,19 +79,24 @@ design frames 1-1, 1-2 and 2-Result have real layers and were not touched.
 | 1 (loading, built) | `205:150` | `1-loading.png` | new, under 1-2 |
 | 2-Result (built) | `205:151` (tiles `205:152`, `205:153`) | `2-result.png` | new, under 2-Result; the card button with its glint and sparkles (HANDOVER §11) |
 | 2-1 (result explanation) | `205:154` (tiles `205:155` … `205:157`) | `2-1-result-explanation.png` | new, the column on the right |
-| 3-card setting | `124:270` | `3-card-setting.png` | image replaced, frame 1157 → 1492 tall; again after §13 (no line under the button), 1484 tall |
-| 3-card setting (empty) | `205:158` | `3-card-setting-empty.png` | new, under 3-card setting; again after §13, 1407 → 1399 tall |
-| 3-card setting (question list) | `205:159` | `3-card-setting-question-list.png` | new; the list of "add one more question", both lists in full; again after §13 (no line under the title), 1214 → 1182 tall |
+| 3-card setting | `124:270` | `3-card-setting.png` | image replaced, frame 1157 → 1492 tall; again after §13 (no line under the button), 1484 tall; again after §15 (two answers, the new questions), 1338 tall |
+| 3-card setting (empty) | `205:158` | `3-card-setting-empty.png` | new, under 3-card setting; again after §13, 1407 → 1399 tall; again after §15, 1338 tall |
+| 3-card setting (question list) | `205:159` | — (the file of §13, no longer made) | **the owner's: leave it.** The list of "add one more question" as it was before §15, all 20 questions of the first lists, 1182 tall, with nine grey dots the owner put on it (ellipses `217:151` … `217:161`, children of the frame) |
+| 3-card setting (question list: HCI research) | `222:150` | `3-card-setting-question-list.png` | new after §15, under the one above: the list of the first slot, 6 questions |
+| 3-card setting (question list: beyond conference) | `219:150` | `3-card-setting-question-list-2.png` | new after §15, under that: the list of the second slot, 5 sentences |
 | 4-1 (my card) | `124:271` | `4-1-my-card.png` | image replaced |
-| 4-1 (my card, back) | `205:160` | `4-1-my-card-back.png` | new, right of 4-1; again after §13 (no subtitle, no footer) |
+| 4-1 (my card, back) | `205:160` | `4-1-my-card-back.png` | new, right of 4-1; again after §13 (no subtitle, no footer) and §15 (two answers) |
 | 4-2 (scan qr) | `124:272` | `4-2-scan-qr.png` | image replaced |
 | 4-3 (scanned card) | `124:273` | `4-3-scanned-card.png` | image replaced |
-| 4-3 (scanned card, back) | `205:161` | `4-3-scanned-card-back.png` | new, right of 4-3; again after §13 |
+| 4-3 (scanned card, back) | `205:161` | `4-3-scanned-card-back.png` | new, right of 4-3; again after §13 and §15 |
 | 4-4 (collection) | `124:274` | `4-4-collection.png` | image replaced |
 
 To refresh them: run the capture script (e2e README), then the Figma MCP
 `upload_assets` with `nodeIds` (one per file, raw PNG bytes so the layer names
-stay) sets each image on its frame. Figma keeps images up to 4096px a side: a
+stay) sets each image on its frame. **Look inside a frame before replacing its
+image or resizing it** (`children.length`): the owner draws on these
+screenshots, and a frame with their layers in it is theirs. Put the new
+picture on a new frame beside it instead (HANDOVER §15). Figma keeps images up to 4096px a side: a
 page taller than 2048 frame pixels is cut into equal tiles (the two "tiles"
 rows; each tile is a rectangle inside the frame). If a page's height changed,
 resize its frame (and its tiles) first. The section was made taller for them

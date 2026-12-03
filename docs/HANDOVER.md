@@ -1070,3 +1070,21 @@ mock server `card-restore.cjs` (15) and `capture-card-flow.cjs`.
 `edit-rescan.cjs` needs the real server (`.env.local`), which this
 environment does not have: not run.
 
+**Figma.** The screenshots that show these changes were made again and put on
+their frames (§12's way; the owner did not ask, it keeps the pictures they
+review from in step): `124:270` and `205:158` (3-card setting, filled and
+empty, now 1338 tall), `205:160` and `205:161` (the two backs), and two new
+frames for the two question lists, `222:150` (HCI research) and `219:150`
+(beyond conference), under the old list in the same column.
+
+**A mistake made and undone there, so it is not made again.** The old
+question-list frame `205:159` had nine grey dots on it that the owner had
+drawn next to questions (ellipses inside the frame). I resized that frame and
+replaced its picture with the new list before looking inside it; the check
+after the upload showed the nine children. It was put back at once: 1182
+tall, its name, and the §13 picture again (the file was still in
+`scripts/e2e/out/flow/`), the dots where they were (they were never moved or
+deleted, two of them were clipped for a few minutes). The new list went on a
+frame of its own. **Before changing a frame in the owner's file, list what is
+in it**; `docs/FIGMA_MAP.md` says so too, and marks `205:159` as the owner's.
+

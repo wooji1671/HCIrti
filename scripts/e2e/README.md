@@ -68,7 +68,7 @@ the real event so the stats start at zero.
 
 `capture-card-flow.cjs` makes the screenshots that are in Figma (Flow →
 시나리오_게임결과; `docs/FIGMA_MAP.md` lists the frames): loading, result, result
-explanation, card setting (empty, the question list, filled), my card (front,
+explanation, card setting (empty, the two question lists, filled), my card (front,
 back), scanner, scanned card (front, back), collection. It answers every
 Supabase RPC itself (`page.route`), so the pages look as they do with the
 server (the stats block, short card links with a sparse QR) and nothing
