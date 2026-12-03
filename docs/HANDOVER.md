@@ -985,6 +985,22 @@ account gets nothing, and a server without `get_my_card` behaves as before.
 It needs the build with a placeholder Supabase URL, like
 `capture-card-flow.cjs`.
 
-**Not checked**: the real server (the SQL was not run anywhere; it is nine
-lines in the style of `get_card`), and real phones.
+**The SQL was run on a local Postgres 16** with the six earlier migrations
+(stand-ins for what Supabase provides: roles `anon` / `authenticated`, schema
+`auth`, pgcrypto in `extensions`), as role `anon`: a second login gets the
+card and its id back, the same card as `get_card(id)`; an edit keeps the id;
+an unknown token, another account under the same name and an account without
+a card get no row; `anon` still cannot read `accounts`; running the file
+twice is harmless.
+
+**Not checked**: the owner's Supabase project (whether the file was run
+there; if "Create Shareable Card" still shows after a login, look for
+`[supabase] get_my_card failed` in the console: the function is missing), and
+real phones.
+
+The owner reported it again the same day as "made the card, switched the PC
+off, opened the link, logged in: the result is there but it says Create
+Shareable Card". Same cause, also on the same computer when the address
+differs: the card was in localStorage, which is per browser **and per
+address**, and every branch has its own Vercel preview address.
 
