@@ -15,6 +15,11 @@ been merged back into `focused-brown` or `main`.
 adaptive stage (§7); it has not been merged into `friendly-knuth-inptgb` yet.
 `claude/wonderful-dirac-rzeo96` is `loving-ride-eng15n` (at `78cfb4e`) plus the
 new card settings (§8): the newest code is there.
+**`main` was fast-forwarded to `claude/wonderful-dirac-rzeo96` on 2026-12-03**
+(the owner's call: "merge to main"; it had been the initial commit until
+then). `main` is what the production address shows, so from now on a change
+reaches the players only when it is on `main`: work on the branch, and bring
+`main` up to it when the owner says so.
 
 ## 1. Where things stand
 
@@ -104,11 +109,17 @@ Figma section 시나리오_게임플레이 with wide backgrounds that fill any p
   owner runs it the start screen shows only its first line. New schema goes in a new migration file;
   the owner runs it by hand in the SQL editor — tell them exactly which file. `get_type_stats` feeds the result stats;
   `save_result` writes `accounts.type_code`.
-- **Vercel**: every branch gets a preview deploy, e.g.
-  `https://hcirti-git-claude-focused-brown-nnkqft-eunchae-s-projects.vercel.app`
-  and `…-git-claude-friendly-knuth-inptgb-…` (env vars are per-environment;
-  Preview has them — not verified for the new branch). `main` is still the empty
-  README — merging to `main` = production launch, only when the owner asks.
+- **Vercel**: every branch gets a preview deploy
+  (`hcirti-git-<branch>-<team>.vercel.app`; one more address per deployment,
+  with a hash, that never changes with later pushes). The address to give to
+  players is the production one (Vercel → the project → Settings → Domains;
+  the owner changed it on 2026-12-03 so that it has no name in it): it shows
+  `main`. A card's QR code carries the address the card was made on, and the
+  login is kept per address, so everybody has to use that one address.
+  Env vars are per environment: **Production needs the two Supabase variables
+  too** (the start screen says "offline mode" when they are missing), and
+  `NEXT_PUBLIC_SITE_URL`, if set, has to be the production address (it is what
+  "share test link" sends). Not checked from here: Vercel is not reachable.
 - **Git**: commit on `claude/friendly-knuth-inptgb`, push there; identity
   `wooji1671 <wooji1671@users.noreply.github.com>`. Run
   `pnpm typecheck && pnpm lint && pnpm test` first. Never put a model name in

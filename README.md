@@ -64,7 +64,7 @@ the current screen and answers. Clients never read or write the table directly
 
 The repo is connected to Vercel (project `hcirti`).
 
-- Production: `main` → https://hcirti.vercel.app
+- Production: `main` → the project's production domain (Vercel → Settings → Domains)
 - Preview: every push to any other branch gets its own URL
   (`hcirti-git-<branch>-….vercel.app`), listed under **Deployments** in the
   Vercel dashboard and on the commit's checks on GitHub.
