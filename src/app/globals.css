@@ -50,6 +50,15 @@ body {
   overscroll-behavior: none;
 }
 
+/*
+  The Vercel Toolbar (the floating button Vercel adds to preview deployments for people signed in to
+  Vercel) covers the game on a phone: the owner does not want it. This hides it wherever it is injected;
+  the switch that stops it from loading is in the Vercel project (Settings, Vercel Toolbar).
+*/
+vercel-live-feedback {
+  display: none !important;
+}
+
 html {
   /* The art is drawn for a light page: keep "force dark" modes (Samsung Internet, Chrome) from recolouring it. */
   color-scheme: only light;

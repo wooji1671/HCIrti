@@ -22,16 +22,16 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 | 4-1 / 4-2 / 4-3 | `146:50319` / `147:86385` / `147:89919` | `4-1`, `4-2`, `4-3` | NEXT, choice, NEXT | bg2 | desk-thinking; 4-3 desk-happy "This could be an exciting new direction…" (its counter reads a leftover "3/11"; the code shows 4/11) |
 | 5-1 (transition) / 5-2 / 5-3 | `147:91686` / `146:52083` / `147:88152` | `5-2`, `5-3` | NEXT, choice | bg2 | desk-frustrated (310 wide) |
 | 6-1 / 6-2 / 6-3 | `148:150` / `146:42044` / `147:91695` | `6-1`, `6-2`, `6-3` | NEXT, NEXT, choice | bg2 | desk-phone + caption (NEXT>> `160:167111` added 2026-11-30); desk-call + pixel call bubble + caller portrait |
-| 7-1 / 7-2 / 7-3 (transition) | `146:45840` / `147:95494` / `147:98208` | `7-1`, `7-2` | auto, choice | bg2 | desk-thinking; bubble (no NEXT in 7-1: the choices follow); 7-3 = the dip out |
-| 8-1 / 8-1 / 8-2 (transition) | `147:98222` / `147:98215` / `146:53847` | `8-1a`, `8-1b`, `8-2` | auto, NEXT, auto | bg3 (−737), frame fill `#fef4ff` | plane at x −174 → −38 → 106 (it moves); caption on the second; no counter; NEXT at y798 from here on |
-| 9-1 ×3 | `147:101838` / `146:56513` / `147:98227` | `9-1a`, `9-1b`, `9-1c` | NEXT, auto, choice | bg4 (−536) | posters; caption at y655; mirrored bubble; 4 choices; counter 8/11 |
+| 7-1 / 7-2 / 7-3 (transition) | `146:45840` / `147:95494` / `147:98208` | `7-1`, `7-2` | NEXT, choice | bg2 | desk-thinking; bubble; NEXT>> on 7-1 at (269,802) since 2026-12-03 (`241:234`; it was an auto screen before); 7-3 = the dip out |
+| 8-1 / 8-2 / 8-3 (transition) (the last two were called 8-1 and 8-2 until 2026-12-03; the screen ids keep the old names) | `147:98222` / `147:98215` / `146:53847` | `8-1a`, `8-1b`, `8-2` | auto (600 ms: the plane moves on as the dip clears; it was 1400), NEXT, auto | bg3 (−737), frame fill `#fef4ff` | plane at x −174 → −38 → 106 (it moves); caption on the second; no counter; NEXT at y798 from here on |
+| 9-1 ×3 | `147:101838` / `146:56513` / `147:98227` | `9-1a`, `9-1b`, `9-1c` | NEXT, NEXT, choice | bg4 (−536) | posters; caption at y655; mirrored bubble; NEXT>> on the second at (269,798) since 2026-12-03 (`241:236`; it was an auto screen before); 4 choices; counter 8/11 |
 | 10-1 / 10-2 | `146:53852` / `147:105455` | `10-1`, `10-2` | NEXT, choice | bg4 | posters2 (mirrored node); bubble; 2 choices |
 | 11-1 / 11-2 | `146:60123` / `147:108119` | `11-1`, `11-2` | NEXT, choice | bg5 (−619) | reception-me + reception-group; bubble; 4 choices |
 | 12-1 / 12-2 / 12-3 (transition) | `146:64086` / `147:112084` / `147:164947` | `12-1`, `12-2` | NEXT, choice | bg5 | dinner; bubbles; 12-3 = the dip into the loading screen |
 | 1-1 / 1-2 (loading), 시나리오_게임결과 | `63:23128` / `63:23156` | `14-loading` | auto | flat `#fef4ff` | computes + saves the result while the bar fills |
 
 **Decisions where the frames are ambiguous** (told to the owner 2026-11-28; change if they answer):
-- Frames with no NEXT>> (2-1, 7-1, the second 9-1, the first 8-1) advance by themselves (`auto`).
+- Frames with no NEXT>> (2-1, the first 8-1) advance by themselves (`auto`). 7-1 and the second 9-1 were among them until the owner gave them a NEXT>> (2026-12-03).
 - The bubble on 9-1 and 10-1 is worded differently on its choice frame ("Wow, great work!…", "…still a bit skeptical about some parts of this paper."). One wording is used for both screens: the first frame's.
 - The counter follows the chapter's question; the frames' leftover "3/11" on 4-3, 5-1, 7-3 is not reproduced.
 - The dip (Rectangle 50, `#43344d` at 73 % in the transition frames) goes fully opaque at its peak, so the scene swaps unseen.

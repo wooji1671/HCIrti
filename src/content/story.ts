@@ -31,9 +31,8 @@ import { PILL_YS, type BackgroundName, type BubblePreset, type CaptionStyle, typ
 /** The counter in the top-left corner reads "question/TOTAL_QUESTIONS". */
 export const TOTAL_QUESTIONS = 11;
 
-/** A frame with nothing to read and no NEXT>> (the walk, the plane flying in). */
+/** A frame with nothing to read and no NEXT>> (the walk). */
 const BEAT = 1400;
-const BUBBLE_BEAT = 1700;
 
 export interface Choice {
   id: string;
@@ -214,7 +213,7 @@ export const SCENARIO: readonly Screen[] = [
     ] },
 
   // 7 · Dinner (7-1 has no NEXT>> in the frame: the choices follow the bubble; 7-3 transition)
-  { id: "7-1", figma: "7-1", background: LAB, sprites: ["desk-thinking"], advance: "auto", durationMs: BUBBLE_BEAT, bubbles: [dinner] },
+  { id: "7-1", figma: "7-1", background: LAB, sprites: ["desk-thinking"], advance: "next", bubbles: [dinner] },
   // Dinner question: N/X × V/I, confirmed by the designer.
   { id: "7-2", figma: "7-2", background: LAB, sprites: ["desk-thinking"], advance: "choice", questionId: "q-dinner", exit: "fade",
     bubbles: [dinner], ...FOUR,
@@ -226,15 +225,16 @@ export const SCENARIO: readonly Screen[] = [
     ] },
 
   // 8 · Off to CHI: the plane flies in (8-1, first frame), pauses for the line (8-1, second), flies on into the dip (8-2 transition)
-  { id: "8-1a", figma: "7-3 (transition) / 8-1 (147:98222)", background: SKY, sprites: ["plane-in"], advance: "auto", durationMs: BEAT, enter: "fade", counter: false },
-  { id: "8-1b", figma: "8-1 (147:98215)", background: SKY, sprites: ["plane"], advance: "next", counter: false, nextY: NEXT_HIGH,
+  // The plane is seen flying in: it moves on as soon as the dip has cleared (the owner found a full beat here too long).
+  { id: "8-1a", figma: "7-3 (transition) / 8-1 (147:98222)", background: SKY, sprites: ["plane-in"], advance: "auto", durationMs: 600, enter: "fade", counter: false },
+  { id: "8-1b", figma: "8-2 (147:98215; the frame was called 8-1 until 2026-12-03)", background: SKY, sprites: ["plane"], advance: "next", counter: false, nextY: NEXT_HIGH,
     caption: "Finally, it’s CHI time !\nPittsburgh, here i come !!", captionStyle: "chi" },
-  { id: "8-2", figma: "8-2 (transition)", background: SKY, sprites: ["plane-out"], advance: "auto", durationMs: 250, exit: "fade", counter: false },
+  { id: "8-2", figma: "8-3 (transition) (146:53847; the frame was called 8-2 until 2026-12-03)", background: SKY, sprites: ["plane-out"], advance: "auto", durationMs: 250, exit: "fade", counter: false },
 
   // 9 · The poster session (question 8; the second 9-1 has no NEXT>>)
   { id: "9-1a", figma: "9-1 (147:101838)", background: POSTERS, sprites: ["posters"], advance: "next", enter: "fade", nextY: NEXT_HIGH,
     caption: "Wow, there’s so much to see! ", captionStyle: "narration-low" },
-  { id: "9-1b", figma: "9-1 (146:56513)", background: POSTERS, sprites: ["posters"], advance: "auto", durationMs: BUBBLE_BEAT, bubbles: [poster] },
+  { id: "9-1b", figma: "9-1 (146:56513)", background: POSTERS, sprites: ["posters"], advance: "next", nextY: NEXT_HIGH, bubbles: [poster] },
   // Axis tags for the poster question are not in the Figma storyline; T/P × S/Q assumed (see README).
   { id: "9-1c", figma: "9-1 (147:98227)", background: POSTERS, sprites: ["posters"], advance: "choice", questionId: "q-poster",
     bubbles: [poster], ...FOUR,

@@ -412,10 +412,9 @@ Earlier:
 
 Asked on 2026-11-28, no answer yet:
 
-- **Frames without NEXT>>** (2-1, 7-1, second 9-1): built as automatic
-  screens (the owner added a NEXT>> to 6-1 on 11-30, so that one waits now).
-  If a NEXT>> was simply forgotten on the others, switch them to
-  `advance: "next"`.
+- **Frames without NEXT>>** (2-1): built as an automatic screen. The owner
+  added a NEXT>> to 6-1 on 11-30 and to 7-1 and the second 9-1 on 12-03, so
+  those wait now (§20).
 - **Bubble wording** on 9-1 / 10-1 differs from the choice frame; the first
   frame's wording is used on both. Confirm which is meant.
 - **Copy as written in the frames**: "going to be busy day...", "Finally,
@@ -1496,3 +1495,34 @@ was opened from here.
 **Not checked**: a real phone. Worth one look on an iPhone and an Android
 phone, also from inside an in-app browser (KakaoTalk, Instagram): tap the
 title, the paper opens, come back, the card is still on its back.
+
+## 20. NEXT>> on 7-1 and 9-1, a quicker 8-1, no Vercel Toolbar (2026-12-03)
+
+- **7-1 and the second 9-1 wait for NEXT>>.** The owner added the button to
+  both frames (`241:234` at 269,802; `241:236` at 269,798), so the two screens
+  are `advance: "next"` (they moved on by themselves after 1.7 s). Nothing
+  else on them changed. `BUBBLE_BEAT` had no other user and is gone.
+- **8-1 moves on sooner.** The first flight screen (`8-1a`, the plane flying
+  in, no NEXT>>) stayed for 1400 ms; it is 600 ms now: the dip from 7-2 takes
+  500 of them to clear, so the plane starts gliding to its place on the next
+  screen almost as soon as it is seen. The number is mine (the owner said
+  "faster than now"; the frames have no prototype timing): `durationMs` of
+  `8-1a` in `story.ts`. The glide itself (`MOVE_MS`, shared with the
+  camera pans) is as it was.
+- **The flight frames were renamed in Figma**: 8-1 (`147:98222`), 8-2
+  (`147:98215`, was the second 8-1), 8-3 (transition) (`146:53847`, was 8-2).
+  The screen ids are still `8-1a`, `8-1b`, `8-2`: they are saved with a
+  player's progress and the tests go by them, and nobody asked for new ones.
+  The `figma` field of the three screens and `FIGMA_MAP.md` say which is
+  which.
+- **Vercel Toolbar.** The floating button the owner saw on the phone is what
+  Vercel adds to preview deployments for people signed in to Vercel.
+  `globals.css` hides its element (`vercel-live-feedback`). That could not be
+  tried here (the toolbar only exists on Vercel, and vercel.com is not
+  reachable from the session): if it still shows, the switch is in the Vercel
+  project, Settings → Vercel Toolbar (off for Preview and Production), or
+  the environment variable `VERCEL_PREVIEW_FEEDBACK_ENABLED=0` for Preview.
+
+**Checked**: typecheck, lint, unit tests, `play-offline.cjs` (the whole game
+once, NEXT>> on the two screens). The card pages were not touched, so their
+scripts were not run (the owner asked to keep the checks to what changed).
