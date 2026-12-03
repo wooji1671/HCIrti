@@ -88,8 +88,28 @@ src/
   store/game.ts        zustand store (persisted)
 supabase/migrations/   SQL schema (init + accounts)
 public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
+public/data/chi-submissions.json   titles, kinds and authors of one CHI programme, searched for "my CHI’27 submission"
+                       on /card (scripts/data/build-submissions.mjs; see "Programme data" below)
 docs/                  ARCHITECTURE.md, FIGMA_MAP.md
 ```
+
+## Programme data
+
+The card settings look the player's submission up in the CHI conference
+programme while its title is typed. The list they search,
+`public/data/chi-submissions.json`, is made from the programme feed of the CHI
+Digital Experience Competition (<https://chidigitalexperience.org/data/>):
+
+```bash
+node scripts/data/build-submissions.mjs            # CHI 2026, the demo until the 2027 programme is out
+node scripts/data/build-submissions.mjs chi2027    # from April 2027
+```
+
+Programme data © ACM CHI 2027, licensed under CC BY-NC-SA 4.0
+(<https://creativecommons.org/licenses/by-nc-sa/4.0/>). The file in `public/data/`
+is a derivative of that data and is under the same licence, which is separate
+from this repository's code. The game shows the credit under the search's
+suggestions.
 
 ## Roadmap
 

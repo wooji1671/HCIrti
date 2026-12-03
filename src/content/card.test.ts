@@ -16,12 +16,12 @@ const OLD = [
 ];
 
 describe("the card's questions", () => {
-  it("has the owner's 6 research questions and 5 from beyond conference, each with a distinct, link-safe id", () => {
-    expect(RESEARCH_PROMPTS).toHaveLength(6);
+  it("has the owner's 7 research questions and 5 from beyond conference, each with a distinct, link-safe id", () => {
+    expect(RESEARCH_PROMPTS).toHaveLength(7);
     expect(ICEBREAKER_PROMPTS).toHaveLength(5);
     const all = [...RESEARCH_PROMPTS, ...ICEBREAKER_PROMPTS];
-    expect(new Set(all.map((p) => p.id)).size).toBe(11);
-    expect(new Set(all.map((p) => p.text)).size).toBe(11);
+    expect(new Set(all.map((p) => p.id)).size).toBe(12);
+    expect(new Set(all.map((p) => p.text)).size).toBe(12);
     for (const p of all) {
       expect(p.id).toMatch(/^[a-z][a-z-]*$/);
       expect(promptText(p.id)).toBe(p.text);
@@ -34,7 +34,9 @@ describe("the card's questions", () => {
     expect(promptText("nope")).toBeUndefined();
     expect(promptKind("nope")).toBeUndefined();
     // ids that cards are made with must stay
-    expect(RESEARCH_PROMPTS.map((p) => p.id)).toEqual(["favorite", "rejected", "desperate", "session", "stuck", "after-chi"]);
+    expect(RESEARCH_PROMPTS.map((p) => p.id)).toEqual(["favorite", "rejected", "desperate", "session", "stuck", "after-chi", "major"]);
+    // the seventh, added by the owner later the same day
+    expect(promptText("major")).toBe("What did you major in before getting into HCI?");
     expect(ICEBREAKER_PROMPTS.map((p) => p.id)).toEqual(["geek", "pittsburgh", "teach-me", "buddy", "app"]);
   });
 
@@ -54,7 +56,7 @@ describe("the card's questions", () => {
     expect(SLOT_KINDS).toEqual([["research"], ["icebreaker"]]);
     expect(PROMPT_SLOTS).toBe(2);
     expect(PROMPT_LISTS.map((l) => [l.kind, l.label, l.prompts.length])).toEqual([
-      ["research", "HCI research", 6],
+      ["research", "HCI research", 7],
       ["icebreaker", "beyond conference", 5],
     ]);
     expect(EMPTY_CARD.prompts).toHaveLength(PROMPT_SLOTS);

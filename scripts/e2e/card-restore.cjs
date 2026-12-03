@@ -112,7 +112,7 @@ function server() {
   check('phone: …with its QR (the same link as on the PC)', qr && (await state(phone)).cardLink === made.cardLink);
   await phone.screenshot({ path: `${OUT}/phone-my-card.png` });
   await phone.getByRole('button', { name: /edit my card/i }).click(); await phone.waitForURL('**/card'); await phone.waitForTimeout(600);
-  check('phone: "edit my card" has the settings of the PC', (await phone.getByLabel('name', { exact: true }).inputValue()) === 'Eunchae Lee' && (await phone.getByLabel(/^Answer 1/).inputValue()) === SAMPLE[0][1] && (await phone.getByLabel(/^Answer 2/).inputValue()) === SAMPLE[1][1] && (await phone.getByLabel('Paper title').inputValue()) === SAMPLE_PAPER && !(await phone.getByRole('button', { name: /create my card/i }).isDisabled()));
+  check('phone: "edit my card" has the settings of the PC', (await phone.getByLabel('name', { exact: true }).inputValue()) === 'Eunchae Lee' && (await phone.getByLabel(/^Answer 1/).inputValue()) === SAMPLE[0][1] && (await phone.getByLabel(/^Answer 2/).inputValue()) === SAMPLE[1][1] && (await phone.locator('[data-submission]').innerText()).trim() === SAMPLE_PAPER && !(await phone.getByRole('button', { name: /create my card/i }).isDisabled()));
 
   // --- edited on the phone: the PC gets it at its next login, even over a draft --------------------
   await phone.getByLabel('a little about me').fill('Edited on my phone'); await phone.getByRole('button', { name: /create my card/i }).click();

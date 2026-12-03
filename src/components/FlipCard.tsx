@@ -10,12 +10,12 @@ import { cardImage, stackImages } from "@/lib/share";
 const HINT_GREY = "#8e8e8e";
 /** The saved image of a card with a back: the front, this far under it the back (card px). */
 const SAVED_GAP = 16;
-/** The back's header band (one line; two on a back with only a paper title), and the space around the text under it. */
+/** The back's header band (one line; two on a back with only the submission's title), and the space around the text under it. */
 const BAND = { h: 40, tall: 56, gap: 12 } as const;
 
 /**
  * The card as an object with two sides: <MyCard> in front, and on its back
- * (<CardBack>) the questions its owner answered and their paper title. A card
+ * (<CardBack>) the questions its owner answered and the title of their submission. A card
  * with neither (one made before the questions) has no back and does not turn.
  *
  * Tapping the card (or the line under it) flips it. So that people know there
@@ -142,11 +142,12 @@ export function FlipCard({
  * The back of the card, the same 369×431 pixel frame: a band in the type's
  * colour with what this side is ("get to know me"), then each answer under its
  * question (a research question, then a sentence of "beyond conference" to
- * finish; the order of the settings screen) and the paper title as an invitation. The
- * rest of the card is theirs: no line under the band's title and no footer
- * with the name and the type (the owner asked for the room, 2026-12-03). With
- * only a paper title that is all the back shows, under a band that still says
- * "Come to my session!". Like the front it is also exported as an image, so
+ * finish; the order of the settings screen) and the title of the submission
+ * ("my CHI’27 submission": a paper, a poster, a workshop…; `card.paper`) as an
+ * invitation. The rest of the card is theirs: no line under the band's title and
+ * no footer with the name and the type (the owner asked for the room,
+ * 2026-12-03). With only a title that is all the back shows, under a band that
+ * still says "Come to my session!". Like the front it is also exported as an image, so
  * plain CSS only.
  *
  * The text block is laid out in em and shrinks as a whole until it fits
@@ -166,7 +167,7 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
 
       {/* header band: joins the frame, so the top of this side is one block of the type's colour */}
       <div className="absolute flex flex-col items-center justify-center gap-[5px]" style={{ left: 4, right: 4, top: 4, height: band, background: deep, color: CREAM }}>
-        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "my CHI’27 paper"}</span>
+        <span className="font-press text-[14px] leading-none tracking-[-0.01em] uppercase">{answers ? "get to know me" : "my CHI’27 submission"}</span>
         {!answers && <span className="font-silk text-[12px] leading-none tracking-[-0.1px] uppercase">Come to my session!</span>}
       </div>
 
@@ -190,7 +191,8 @@ export function CardBack({ card, ref }: { card: PublicCard; ref?: React.Ref<HTML
           (answers ? (
             <div style={{ marginTop: "0.8em", paddingTop: "0.65em", borderTop: `2px solid ${soft}` }}>
               <div className="font-silk font-bold tracking-[-0.1px] uppercase" style={{ fontSize: "0.69em", lineHeight: 1.38, color: deep }}>
-                my CHI’27 paper: come to my session!
+                {/* Two halves that each stay whole: where the line is too long for the card it breaks after the colon. */}
+                <span className="inline-block whitespace-nowrap">my CHI’27 submission:</span> <span className="inline-block whitespace-nowrap">come to my session!</span>
               </div>
               <div className="font-jersey25 tracking-[-0.2px] break-words" style={{ marginTop: "0.2em", fontSize: "1.1em", lineHeight: 1.18 }}>
                 {card.paper}

@@ -282,7 +282,7 @@ export const AXIS_EMPTY = "#d9d9d9";
  */
 export const CARD = {
   /** The page's height: the create button and PAGE_END under it. */
-  h: 1338,
+  h: 1287,
   title: { x: 0, y: 34, w: 402, h: 24 },
   code: { x: 0, y: 58, w: 402, h: 66 },
   name: { x: 0, y: 117, w: 402, h: 24 },
@@ -292,25 +292,24 @@ export const CARD = {
   avatarInset: 10,
   /** name, affiliation, contact, a little about me: 49px pills 4px apart. */
   pills: { x: 25, w: 352, h: 49, ys: [380, 433, 486, 539] },
-  /** Section titles and their hints start at x31 like the frame's text; hints are two 24px lines. */
+  /** Section titles (and the one hint) start at x31 like the frame's text. "get to know me" has no hint: the owner took it out, so its first slot's line follows 10px under the title. */
   prompts: {
     label: { x: 31, y: 623 },
-    hint: { x: 31, y: 652, w: 340 },
     /** The 20px line over each slot that names its list ("HCI research", "beyond conference"). */
     kind: { x: 31, w: 340, h: 20 },
     /** Two slots as wide as the pills, the second 12px under the first with its line: the question row (two lines of text fit) over the answer field. */
-    slot: { x: 25, w: 352, h: 114, ys: [728, 874] },
+    slot: { x: 25, w: 352, h: 114, ys: [677, 823] },
     question: { h: 62 },
     answer: { x: 10, y: 62, w: 332, h: 42 },
   },
-  /** 35px under the second slot, like "get to know me" under the pills. */
+  /** "my CHI’27 submission" (the stored field is still `paper`), 35px under the second slot, like "get to know me" under the pills. Its hint is two 24px lines. */
   paper: {
-    label: { x: 31, y: 1023 },
-    hint: { x: 31, y: 1052, w: 340 },
-    /** Three 22px lines of the title; a longer one scrolls inside the box. */
-    box: { x: 25, y: 1112, w: 352, h: 86 },
+    label: { x: 31, y: 972 },
+    hint: { x: 31, y: 1001, w: 340 },
+    /** Three 22px lines of the title; a longer one is cut with "…" here (the card shows all of it). */
+    box: { x: 25, y: 1061, w: 352, h: 86 },
   },
-  button: { x: 66, y: 1233, w: 270, h: 65 },
+  button: { x: 66, y: 1182, w: 270, h: 65 },
 } as const;
 
 /**

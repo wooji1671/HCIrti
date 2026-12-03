@@ -1,5 +1,6 @@
 // Screenshots of the result scenario for Figma (Flow → 시나리오_게임결과), one per screen, TSVX sample:
-//   1 loading · 2 result · 2-1 result explanation · 3 card setting (empty, the question list, filled)
+//   1 loading · 2 result · 2-1 result explanation · 3 card setting (empty, the two question lists, the
+//   submission search, filled)
 //   4-1 my card (front, back) · 4-2 scanner · 4-3 scanned card (front, back) · 4-4 collection
 // 402 wide at 2x, into scripts/e2e/out/flow/ (or the folder given).
 //
@@ -133,6 +134,13 @@ desk.filter(ImageFilter.GaussianBlur(0.9)).save('${OUT}/camera.png')
     await shot(page, name, {});
     await page.keyboard.press('Escape'); await dialog.waitFor({ state: 'detached' });
   }
+  // The search of "my CHI’27 submission", over the end of the page (the title typed here is replaced just below).
+  const search = page.getByRole('dialog', { name: 'My CHI’27 submission' });
+  await page.locator('[data-submission]').click(); await search.waitFor();
+  await search.getByLabel('Submission title').pressSequentially('tangible'); await page.waitForTimeout(700);
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await shot(page, '3-card-setting-submission-search', {});
+  await page.keyboard.press('Escape'); await search.waitFor({ state: 'detached' });
   await fillPrompts(page);
   await settle(page); await page.waitForTimeout(400);
   await shot(page, '3-card-setting');

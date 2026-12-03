@@ -1,8 +1,8 @@
-// The two-sided card (<FlipCard>): the answered questions and the paper title are on the back.
+// The two-sided card (<FlipCard>): the answered questions and the submission's title are on the back.
 //  - /c, a card with a back: the line "tap the card to flip it", the front "tries to turn" by itself
 //    (flip-peek) until the first flip, a tap turns it over and back, the line is a button too (keyboard)
-//  - the back: each answer under its question in the order of the settings screen, then the paper;
-//    two answers; only a paper; every field at its limit still fits
+//  - the back: each answer under its question in the order of the settings screen, then the submission
+//    ("my CHI’27 submission: come to my session!"); two answers; only a title; every field at its limit still fits
 //  - a card without a back: no line, no peek, no flip, the buttons where they were
 //  - reduced motion: no animation, the faces just swap
 //  - /card/mine: both faces become long-pressable PNGs, the one in view is the one on top; a new visit starts on the front
@@ -84,7 +84,7 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   check('…to the back', s.side === 'back' && s.front === 0 && s.back === 1, JSON.stringify(s));
   check('…and the peek is over for good', !s.peek && !s.animations.includes('flip-peek'), s.animations.join());
   const back = squash(await page.locator('.flip-back').innerText());
-  const order = ['done to recruit participants?', 'Handed out flyers in a moving subway car', 'research buddy who...', 'wants to build a synth out of tofu', 'come to my session', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
+  const order = ['done to recruit participants?', 'Handed out flyers in a moving subway car', 'research buddy who...', 'wants to build a synth out of tofu', 'my CHI’27 submission: come to my session!', 'Squishy Bits'].map((t) => back.toLowerCase().indexOf(t.toLowerCase()));
   check('the back: "get to know me", each answer under its question in the order of the settings screen, then the paper', /^get to know me what’s the most desperate thing you’ve ever done/i.test(back) && order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1])), back.slice(0, 110));
   check('…and nothing else: no line under the title, no name or type at the bottom', !/ask me about these/i.test(back) && !/minji park|tsvx/i.test(back) && /Cast from Kitchen Silicone$/.test(back), back.slice(-40));
   check('…and nothing left of 2 truths and a lie', !/truth|\blie\b/i.test(back), back.slice(0, 60));
@@ -122,7 +122,7 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim();
   page = await visit(PAPER);
   await page.locator('.flip-card').tap(); await settle(page);
   const paper = squash(await page.locator('.flip-back').innerText());
-  check('a card with only a paper title (made before the questions): the back is the invitation', /^my chi’27 paper come to my session! who waters the plants\? shared care routines in hybrid research labs$/i.test(paper) && !/get to know me/i.test(paper), paper.slice(0, 90));
+  check('a card with only a title (made before the questions): the back is the invitation, to "my CHI’27 submission"', /^my chi’27 submission come to my session! who waters the plants\? shared care routines in hybrid research labs$/i.test(paper) && !/get to know me/i.test(paper), paper.slice(0, 90));
   await page.screenshot({ path: `${OUT}/shared-back-paper.png`, fullPage: true });
   await page.context().close();
 

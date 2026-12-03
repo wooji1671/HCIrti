@@ -25,7 +25,7 @@ Everything from frame 0 to frame 16 is built, tested and pushed:
 | `/`       | 시작화면 (account: name + password → START) | done   |
 | `/play`   | 0 … 12-2 (11 questions) + loading    | done, 1:1 with the frames |
 | `/result` | 15-Result (402×2090)                 | done, 1:1 with the frame |
-| `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, an icebreaker (and an optional third) and a paper title (§8, §10), which are on the back of the card (§9) |
+| `/card`   | 3-card setting (was "16-card setting") | done; it asks for a research question, one from "beyond conference" (§15) and "my CHI’27 submission", looked up in the CHI programme while it is typed (§16); they are on the back of the card (§9) |
 | `/result/explain` | no frame (Result Explanation) | done: questions, pole tags per choice, the player's picks |
 
 The shareable card is built (§4). The play screens were rebuilt from the final
@@ -1088,3 +1088,153 @@ deleted, two of them were clipped for a few minutes). The new list went on a
 frame of its own. **Before changing a frame in the owner's file, list what is
 in it**; `docs/FIGMA_MAP.md` says so too, and marks `205:159` as the owner's.
 
+## 16. A seventh research question, no hint, "submission", and the programme search (2026-12-03)
+
+Four things the owner asked for in one message.
+
+**1. One more HCI research question**: "What did you major in before getting
+into HCI?" (`major`, the seventh of `RESEARCH_PROMPTS`, at the end). It fits
+its slot in two lines like the others; the list of seven still fits the
+screen.
+
+**2. "Pick a question from each list and answer it." is gone** from under "get
+to know me". The first slot's line ("HCI research") follows the title 10px
+under it; everything below moved up 51px: slots at y677 and y823, the
+submission's title at 972, the button at 1182, `CARD.h` 1287. `Hint` lost its
+`balance` prop (that sentence was its only user). The hint of the submission
+section stays; the owner did not ask for it to go.
+
+**3. "My CHI’27 paper" is "my CHI’27 submission"**, since it may be a poster,
+a workshop, a demo: the section title, its hint ("Presenting? Add your
+submission and invite people to your session."), and on the back of the card
+"my CHI’27 submission: come to my session!" (two halves that each stay whole,
+so the line breaks after the colon where it is too long) and the band of a
+back with only a title. **The stored field is still `paper`** (device, server,
+card links): renaming it would lose the titles of the cards that exist.
+
+**4. The title is looked up in the conference programme while it is typed.**
+
+*The data.* The owner pointed to the programme feed of the CHI Digital
+Experience Competition: one JSON file per edition at
+`https://chidigitalexperience.org/data/<edition>/latest.json`, no key, with a
+`version.json` beside it; CHI 2026 is frozen, real data, and CHI 2027 comes in
+April 2027 at the same URL and shape (`schemeVersion: 7`: `contents` with
+`title`, `typeId`, `authors[].personId`, `source`; `contentTypes`; `people`
+with `firstName` / `middleInitial` / `lastName`). The owner asked for 2026 as
+the demo.
+
+The game does not load the feed (12 MB). `scripts/data/build-submissions.mjs`
+reads `version.json`, takes the programme from the immutable revision file it
+names (as the feed asks), and writes `public/data/chi-submissions.json`: per
+submission its title, its kind in the feed's own words ("Paper", "Posters",
+"Workshop", "Interactive Demos", …) and its authors' names. 2,755 submissions
+of CHI 2026, 0.5 MB (about 0.2 MB gzipped), one a line so that a later
+programme changes few lines.
+
+- Only what was submitted: contents whose `source` is `"SYS"` are left out
+  (keynotes, award talks, and 18 second copies of posters). In 2026 every
+  submission has `source: "PCS"`; 2025 and the sandbox feed have the same two
+  values (the sandbox also `"SANDBOX"`), so the rule is "not SYS". The script
+  stops if it finds fewer than 100, which would mean the feed changed.
+- A title is in the list once per kind: five papers are also demos, and both
+  are listed.
+- **For CHI 2027**: `node scripts/data/build-submissions.mjs chi2027`, commit
+  the file. Nothing else names the edition. (Here, behind the proxy, Node's
+  `fetch` needs `NODE_USE_ENV_PROXY=1`; `--file programme.json` builds from a
+  downloaded copy.)
+
+*The licence* is CC BY-NC-SA 4.0. What it asks and where that is:
+
+- Attribution, somewhere visible: the feed's own line, "Programme data © ACM
+  CHI 2027, licensed under CC BY-NC-SA 4.0." (`/data/LICENCE` gives this line
+  for every edition, 2026 included), under the suggestions of the search
+  (`ATTRIBUTION` in `lib/submissions.ts`). It is there as soon as the search
+  opens; with a full list of suggestions it is at the list's end.
+- ShareAlike for a derivative of the data: the JSON file carries the feed's
+  `cc_licence` field and the attribution, and the README says the file is under
+  that licence, apart from the code.
+- NonCommercial: the game is not commercial. **If that ever changes, the file
+  and the search have to go.**
+
+*The search* (`lib/submissions.ts`, pure and unit-tested). Text is compared
+folded: lower case, accents off ("Dörrenbächer" is found by "dorrenbacher"),
+punctuation as spaces. Every typed word has to start a word of the title or of
+an author's name. A title that begins with what was typed comes first, then
+one that has the words in a row, then apart; a title before an author; of
+equals the shorter title. Two letters are needed; eight suggestions are
+listed (`MAX_RESULTS`), the player types on rather than scrolls. All 2,755 are
+searched on every letter (about 1.5 ms a search here).
+
+*The screen.* The title's box on `/card` is a button now (a magnifier in its
+corner, "Type your title or name" while it is empty, the title in three lines
+once there is one). It opens `<SubmissionSearch>`, a popup rendered into
+`<body>` like the question list, but **at the top of the screen**: the field
+is under the title bar and the suggestions under the field, so they are above
+the phone's keyboard, which takes the bottom. Each suggestion is the title
+(three lines at most), then its kind and authors in one line; when the author
+who was searched for is far down a long author list they are written right
+after the first ("Tae Soo Kim, … Juho Kim").
+
+- Tapping a suggestion closes the search with the programme's title.
+- **What is typed is the title all along** (it shows in the box behind), so a
+  submission that is not in the programme is simply typed, and "done" (Enter),
+  the x, a tap outside or Escape close the search with it. This matters for
+  the demo: nobody's CHI 2027 submission is in the 2026 programme.
+- Before anything is typed, the submissions with an author of the card's own
+  name are offered (every word of the name, whole words; a name of one word is
+  too little to go by). The owner asked for the search to find "my submission"
+  by itself; this is the part of that which needs no typing.
+- Opened again, the title is selected: typing replaces it.
+- Dragging the list takes the cursor out of the field, which puts a phone's
+  keyboard away and shows the rest of the list (the popup cannot know how tall
+  the keyboard is: `viewport.ts` deliberately keeps `--vh` still while a field
+  has the focus).
+- The file is fetched when `/card` opens, so it is there by the time the box
+  is tapped. If it cannot be had the list of suggestions stays empty, the
+  title is typed, and the next visit tries again.
+
+Decisions that were mine, tell the owner if they come up:
+
+- **A programme title is kept in English characters** (`cardTitle`), like a
+  typed one: the owner's rule for this field. 23 of the 2,755 titles change:
+  12 have a no-break hyphen (written "-"), 7 an accent or a sign ("é" → "e",
+  "×" → "x", "≠" → "!=", "²" → "2", "µ" → "u", "ﬀ" → "ff"), 2 have Chinese
+  characters, which are left out ("God-Saeng (God生)" → "(God)", "留白
+  (Liubai) at…" → "(Liubai) at…"), and 2 are too long (next point). The
+  list shows the titles as the programme prints them.
+- **Two titles are longer than 200 characters** (`LIMITS.paper`); they end at
+  a word with "…". Raising the limit means checking the back of the card
+  again.
+- **The card does not say what kind of submission it is.** The search shows
+  the kind so that the right one can be picked; the card keeps only the
+  title, as before. Showing "Poster" on the back would be a new stored field.
+- **The wording** of the hint, of "Type your title or name" and of the
+  popup's title is mine (the owner gave the word "submission").
+- **The kinds are the feed's names as they are**, plural or not ("Paper",
+  "Posters"): nothing to keep in step when the 2027 feed names them
+  differently.
+
+**The environment.** `chidigitalexperience.org` was not reachable from the
+cloud session; the owner approved adding it to the "HCIrti" environment's
+allowed hosts. Only the build script needs it, not the game.
+
+**Checked**: unit tests (81; `lib/submissions.test.ts` has the search, the
+titles for the card, and the real file: its licence fields, every title in a
+form the card can keep, a sample found by its first words),
+`card-prompts.cjs` (66: the seven questions, no hint and the page 1287 tall,
+the search by title, by author and under my own name, a title that is not in
+the programme, English only, the three ways to close, and without the
+programme file), `card-flip.cjs` (37), `my-card` (14), `shared-card` (14),
+`nav-arrows`, `result-buttons`, `back-button`,
+`devices.cjs --pages=card,my-card,shared-card` (520; on every phone the
+popup is inside the screen and, with a keyboard of 336px up, its field and
+first suggestion are above it), and with the mock server `card-restore.cjs`
+(15) and `capture-card-flow.cjs`.
+
+**Not checked: a real phone.** Headless Chromium has no on-screen keyboard;
+the device check shrinks the page instead, which is what Chrome on iPhone and
+in-app browsers do. On Safari and Android Chrome the keyboard covers the page
+without shrinking it, and the popup is built for that (top of the screen,
+drag to put the keyboard away), but nobody has seen it there yet. Worth one
+look on an iPhone and an Android phone: tap the box, type three letters, tap
+a suggestion.

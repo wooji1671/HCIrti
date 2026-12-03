@@ -1,14 +1,15 @@
 /**
  * Shareable-card settings (Figma Flow page → "3-card setting" and the "명함"
- * section): who I am, a few questions I answer, and my paper at the conference.
+ * section): who I am, two questions I answer, and my submission at the conference.
  */
 
 /**
  * Questions for the card (the owner's idea, after Hinge's profile prompts): the
  * player picks one about their HCI research and one from "beyond conference"
  * and answers them. The answers are on the back of the card. Both lists are
- * the owner's wording and order (2026-12-03; the first lists had twelve and
- * eight, and for a few days a third answer could be added from either).
+ * the owner's wording and order (2026-12-03, the seventh research question
+ * later that day; the first lists had twelve and eight, and for a few days a
+ * third answer could be added from either).
  *
  * Ids are persisted (device, server, card links): never rename them. A question
  * that was reworded kept its id.
@@ -20,6 +21,7 @@ export const RESEARCH_PROMPTS = [
   { id: "session", text: "Which CHI ’27 session are you most excited about?" },
   { id: "stuck", text: "What’s your go-to routine when you’re stuck on your research?" },
   { id: "after-chi", text: "What was the first thing you did after submitting to CHI ’27?" },
+  { id: "major", text: "What did you major in before getting into HCI?" },
 ] as const;
 
 /** Sentence starters: the answer finishes the sentence. In the code this list is still the "icebreaker" kind, its first name. */
@@ -117,7 +119,10 @@ export interface CardSettings {
   about: string;
   /** The questions I answer: always PROMPT_SLOTS slots, each from the lists in SLOT_KINDS. */
   prompts: PromptAnswer[];
-  /** Title of the paper I present at the conference, so people can come to the session ("" = none). */
+  /**
+   * Title of what I present at the conference, so people can come to the session ("" = none).
+   * The screen calls it "my CHI’27 submission" (a paper, a poster, a workshop…); the field kept its name, which is persisted.
+   */
   paper: string;
 }
 
@@ -166,7 +171,7 @@ export interface PublicCard {
   about: string;
   /** The answered questions, in the order of the settings screen: PROMPT_SLOTS of them, or none (a card from before them). */
   prompts: CardPrompt[];
-  /** Title of the paper the owner presents ("" = none). */
+  /** Title of the owner's submission ("" = none); "paper" is the persisted name. */
   paper: string;
   /** HCIrti type code, e.g. "TSVX". */
   type: string;

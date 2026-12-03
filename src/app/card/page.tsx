@@ -9,8 +9,10 @@ import { LIMITS, PROMPT_LISTS, SLOT_KINDS, cardLink, cardRefFromLink, englishOnl
 import { CARD } from "@/content/layout";
 import type { Accent } from "@/content/palette";
 import { Tinted } from "@/components/pixel-ui";
+import { SubmissionSearch } from "@/components/SubmissionSearch";
 import { TYPES, isTypeCode, type TypeDef } from "@/content/types";
 import { computeResult, isComplete } from "@/lib/scoring";
+import { loadSubmissions } from "@/lib/submissions";
 import { saveCard } from "@/lib/sync";
 import { useGame, useHydrated } from "@/store/game";
 
@@ -27,7 +29,8 @@ const SLOTS = [
 /**
  * Figma frame "3-card setting": fill in the shareable card. Who I am (four
  * pills), then the two questions I answer (one about my HCI research, one from
- * "beyond conference"; SLOT_KINDS) and the title of my paper.
+ * "beyond conference"; SLOT_KINDS) and the title of my submission, which is
+ * looked up in the conference programme while it is typed (<SubmissionSearch>).
  */
 export default function CardSettingsPage() {
   const router = useRouter();
@@ -42,17 +45,26 @@ export default function CardSettingsPage() {
   /** The slot whose question is being picked (the popup is open), or null. */
   const [picking, setPicking] = useState<number | null>(null);
   const answerInputs = useRef<(HTMLInputElement | null)[]>([]);
+  /** The search for my submission is open. */
+  const [searching, setSearching] = useState(false);
+  const searchInput = useRef<HTMLInputElement | null>(null);
   // Next 16 keeps this page's state while it is hidden (React Activity), so the
   // "making..." flag from the last press must be cleared when the page is left,
   // or it is still set after "edit my card" brings the player back here. The
-  // same goes for the question popup, which lives outside the page (in <body>).
+  // same goes for the question popup and the submission search, which live
+  // outside the page (in <body>).
   useEffect(
     () => () => {
       setMaking(false);
       setPicking(null);
+      setSearching(false);
     },
     [],
   );
+  // The programme the submission is looked up in (0.5 MB): fetched while the rest of the card is filled in.
+  useEffect(() => {
+    void loadSubmissions();
+  }, []);
 
   /**
    * Publish the card and open it with its QR code. The server keeps one short
@@ -111,6 +123,19 @@ export default function CardSettingsPage() {
     answerInputs.current[slot]?.focus();
   }
 
+  /** Open the search for my submission with the cursor in its field, still inside the tap. Typing replaces a title that is there. */
+  function openSearch() {
+    flushSync(() => setSearching(true));
+    searchInput.current?.focus();
+    searchInput.current?.select();
+  }
+
+  /** The title is one line of text, however it was typed or pasted. */
+  function closeSearch() {
+    setSearching(false);
+    g.setCard({ paper: oneLine(useGame.getState().card.paper ?? "") });
+  }
+
   return (
     <Stage fit="page" height={C.h} background={CREAM} compactMute>
       <At {...C.title} className="font-silk text-ink text-center text-[16px] leading-[1.5] tracking-[-0.2px] uppercase">
@@ -130,9 +155,6 @@ export default function CardSettingsPage() {
       <PillInput y={C.pills.ys[3]} tint={type.accent.soft} label="a little about me" placeholder="nice to meet you!" value={card.about} maxLength={LIMITS.about} onChange={(about) => g.setCard({ about })} />
 
       <SectionTitle {...C.prompts.label}>get to know me</SectionTitle>
-      <Hint {...C.prompts.hint} balance>
-        Pick a question from each list and answer it.
-      </Hint>
       {prompts.map((p, i) => (
         <PromptSlot
           key={i}
@@ -151,9 +173,9 @@ export default function CardSettingsPage() {
         />
       ))}
 
-      <SectionTitle {...C.paper.label}>my CHI’27 paper</SectionTitle>
-      <Hint {...C.paper.hint}>Presenting? Add your paper’s title and invite people to your session.</Hint>
-      <PaperInput y={C.paper.box.y} tint={type.accent.soft} value={card.paper ?? ""} onChange={(paper) => g.setCard({ paper: englishOnly(paper) })} />
+      <SectionTitle {...C.paper.label}>my CHI’27 submission</SectionTitle>
+      <Hint {...C.paper.hint}>Presenting? Add your submission and invite people to your session.</Hint>
+      <SubmissionBox accent={type.accent} value={card.paper ?? ""} onOpen={openSearch} />
 
       <button
         type="button"
@@ -173,6 +195,20 @@ export default function CardSettingsPage() {
           accent={type.accent}
           onPick={(q) => pick(picking, q)}
           onClose={() => setPicking(null)}
+        />
+      )}
+      {searching && (
+        <SubmissionSearch
+          value={card.paper ?? ""}
+          owner={card.name}
+          accent={type.accent}
+          inputRef={searchInput}
+          onChange={(paper) => g.setCard({ paper })}
+          onPick={(paper) => {
+            g.setCard({ paper });
+            setSearching(false);
+          }}
+          onClose={closeSearch}
         />
       )}
     </Stage>
@@ -219,10 +255,10 @@ function SectionTitle({ x, y, children }: { x: number; y: number; children: Reac
   );
 }
 
-/** A section's helper line under its title: VT323 20px grey, like the "long-press" hint on my card. `balance` evens out its two lines when the second would be a word or two. */
-function Hint({ x, y, w, balance, children }: { x: number; y: number; w: number; balance?: boolean; children: React.ReactNode }) {
+/** A section's helper line under its title: VT323 20px grey, like the "long-press" hint on my card. */
+function Hint({ x, y, w, children }: { x: number; y: number; w: number; children: React.ReactNode }) {
   return (
-    <At x={x} y={y} w={w} className={`font-vt323 text-[20px] leading-[24px] tracking-[-0.2px] text-[#8e8e8e] ${balance ? "text-balance" : ""}`}>
+    <At x={x} y={y} w={w} className="font-vt323 text-[20px] leading-[24px] tracking-[-0.2px] text-[#8e8e8e]">
       {children}
     </At>
   );
@@ -310,30 +346,39 @@ function Caret({ color }: { color: string }) {
   );
 }
 
-/** The title of the player's paper: a pixel box of three lines (titles are long), kept as one line of text. */
-function PaperInput({ y, tint, value, onChange }: { y: number; tint: string; value: string; onChange: (v: string) => void }) {
+/**
+ * The title of my submission: a pixel box of three lines (titles are long).
+ * It is a button: the title is typed, and looked up in the programme, in the
+ * search it opens (<SubmissionSearch>).
+ */
+function SubmissionBox({ accent, value, onOpen }: { accent: Accent; value: string; onOpen: () => void }) {
   return (
-    <At {...C.paper.box} y={y} className="pixel-chip" style={{ background: tint }}>
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
-        onBlur={(e) => onChange(oneLine(e.target.value))}
-        onKeyDown={(e) => {
-          // A title has no line breaks: Enter closes the keyboard instead.
-          if (e.key === "Enter") {
-            e.preventDefault();
-            e.currentTarget.blur();
-          }
-        }}
-        aria-label="Paper title"
-        placeholder="The title of the paper I’m presenting"
-        lang="en"
-        maxLength={LIMITS.paper}
-        rows={3}
-        enterKeyHint="done"
-        className="font-jersey25 text-ink-soft absolute inset-0 h-full w-full resize-none bg-transparent px-[16px] py-[10px] text-[18px] leading-[22px] tracking-[-0.2px] outline-none select-text placeholder:text-[#8e8e8e]"
-      />
+    <At {...C.paper.box} className="pixel-chip" style={{ background: accent.soft }}>
+      <button
+        type="button"
+        data-submission
+        onClick={onOpen}
+        aria-label={value ? `My CHI’27 submission: ${value} Change it` : "Find my CHI’27 submission"}
+        className="absolute inset-0 flex w-full cursor-pointer items-start gap-[10px] px-[16px] py-[10px] text-left active:translate-y-[1px]"
+      >
+        <span className={`font-jersey25 line-clamp-3 min-w-0 flex-1 text-[18px] leading-[22px] tracking-[-0.2px] ${value ? "text-ink-soft" : "text-[#545454]/70"}`}>{value || "Type your title or name"}</span>
+        <Magnifier color={accent.deep} />
+      </button>
     </At>
+  );
+}
+
+/** A pixel magnifying glass (12×12): a 2px ring and its handle. */
+function Magnifier({ color }: { color: string }) {
+  return (
+    <svg aria-hidden width={12} height={12} viewBox="0 0 12 12" shapeRendering="crispEdges" className="mt-[5px] shrink-0" fill={color}>
+      <rect x={2} y={0} width={4} height={2} />
+      <rect x={0} y={2} width={2} height={4} />
+      <rect x={6} y={2} width={2} height={4} />
+      <rect x={2} y={6} width={4} height={2} />
+      <rect x={7} y={7} width={3} height={3} />
+      <rect x={9} y={9} width={3} height={3} />
+    </svg>
   );
 }
 

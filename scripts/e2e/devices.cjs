@@ -72,7 +72,7 @@ async function seed(browser) {
   await page.goto(base + '/card', { waitUntil: 'networkidle' }); await page.waitForTimeout(500);
   await page.getByPlaceholder('University HCI Lab').fill('Next Interface Lab');
   await page.getByPlaceholder('jane@university.edu').fill('tester@example.org');
-  // Three answers and a paper: the settings page at its tallest, and a full back for /card/mine.
+  // Two answers and a submission: a full back for /card/mine.
   await fillPrompts(page);
   await page.getByRole('button', { name: /create my card/i }).click();
   await page.waitForURL('**/card/mine', { timeout: 10000 }); await page.waitForTimeout(400);
@@ -218,6 +218,29 @@ const PAGES = (full) => [
     await ctx.close();
   }
 
+  // The search of "my CHI’27 submission" on /card: a popup at the top of the
+  // screen, so that its field and the first suggestion are above the keyboard.
+  async function submissionSearch(device, page, before) {
+    const id = `${device.name} / card, submission search + keyboard`;
+    await page.locator('[data-submission]').tap();
+    const search = page.getByRole('dialog', { name: 'My CHI’27 submission' });
+    const field = search.getByLabel('Submission title');
+    await page.setViewportSize({ width: device.w, height: device.h - KEYBOARD });
+    await field.fill('tangible'); await page.waitForTimeout(500);
+    const above = (box) => !!box && box.y >= 0 && box.y + box.height <= device.h - KEYBOARD + 1;
+    const [panel, input, first] = [await search.boundingBox(), await field.boundingBox(), await search.locator('li button').first().boundingBox()];
+    const during = await measure(page);
+    check(`${id}: the popup is inside the screen's width`, !!panel && panel.x >= 0 && panel.x + panel.width <= device.w + 0.5, panel ? `x ${panel.x.toFixed(0)}…${(panel.x + panel.width).toFixed(0)} of ${device.w}` : 'no popup');
+    check(`${id}: the field and the first suggestion are above the keyboard`, above(input) && above(first), first ? `suggestion y ${first.y.toFixed(0)}…${(first.y + first.height).toFixed(0)} of ${device.h - KEYBOARD}` : 'no suggestion');
+    check(`${id}: the stage keeps its size`, near(during.frame.scale, before.frame.scale, 0.005), `${before.frame.scale.toFixed(3)} → ${during.frame.scale.toFixed(3)}`);
+    if (shots) await page.screenshot({ path: path.join(out, `card-search-keyboard__${device.slug}.png`) });
+    await page.setViewportSize({ width: device.w, height: device.h });
+    await page.keyboard.press('Escape'); await search.waitFor({ state: 'detached' });
+    await page.waitForTimeout(500);
+    const after = await measure(page);
+    check(`${id}: back to the same layout once it closes`, near(after.frame.scale, before.frame.scale, 0.005) && near(after.frame.x, before.frame.x), `${before.frame.scale.toFixed(3)} → ${after.frame.scale.toFixed(3)}`);
+  }
+
   // The on-screen keyboard, on browsers that shrink the page for it (Chrome on
   // iPhone, in-app browsers, Firefox): the stage must keep its size, and the
   // field being typed in must still be reachable above the keyboard.
@@ -245,6 +268,7 @@ const PAGES = (full) => [
       await page.waitForTimeout(500);
       const after = await measure(page);
       check(`${id}: back to the same layout once it closes`, near(after.frame.scale, before.frame.scale, 0.005) && near(after.frame.x, before.frame.x), `${before.frame.scale.toFixed(3)} → ${after.frame.scale.toFixed(3)}`);
+      if (name === 'card') await submissionSearch(device, page, before);
       await ctx.close();
     }
   }
@@ -325,7 +349,7 @@ const PAGES = (full) => [
   // One contact sheet per page: every device side by side at the same physical scale.
   if (shots) {
     const sheet = await (await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 })).newPage();
-    const names = [...pages.map((p) => p[0]), 'start-keyboard', 'card-keyboard', 'collection-zoomed', 'start-under-bars'];
+    const names = [...pages.map((p) => p[0]), 'start-keyboard', 'card-keyboard', 'card-search-keyboard', 'collection-zoomed', 'start-under-bars'];
     for (const name of names) {
       const cells = devices.map((d) => {
         const file = path.join(out, `${name}__${d.slug}.png`);
