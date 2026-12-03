@@ -126,10 +126,12 @@ export default function ResultPage() {
       ))}
 
       {/* Once the card exists, this opens it instead of the settings, and the collection gets a button of its own. */}
+      {/* Until then it is the one thing here that moves: the card is what the page is for next. */}
       <PixelButton
         box={R.cardButton}
         label={hasCard ? "share my card" : "Create Shareable Card"}
         color={type.accent.deep}
+        attention={!hasCard}
         onClick={() => router.push(hasCard ? "/card/mine" : "/card")}
       />
       {hasCard && (
@@ -299,18 +301,52 @@ function Avatar({ type, box, scale, room, inset, maxW, centerY, priority = false
   );
 }
 
-/** Pixelated Rectangle 8 (270×65) in the type's colour with a Silkscreen label. */
-function PixelButton({ box, label, color, onClick }: { box: { x: number; y: number; w: number; h: number }; label: string; color: string; onClick: () => void }) {
+/**
+ * Pixel sparkles around the button that asks for attention: where each one's
+ * centre pixel is, from the button's top-left corner, the size of its pixels
+ * and when in the 1.8s cycle it lights up. All of them are outside the button
+ * and inside the 402 frame; the 16px between this button and the next is left
+ * empty.
+ */
+const SPARKLES = [
+  { x: -20, y: -10, u: 4, delay: 0 },
+  { x: 294, y: 46, u: 4, delay: 900 },
+  { x: 285, y: -13, u: 3, delay: 450 },
+  { x: -31, y: 42, u: 3, delay: 1350 },
+  { x: 204, y: -19, u: 3, delay: 1125 },
+] as const;
+
+/**
+ * Pixelated Rectangle 8 (270×65) in the type's colour with a Silkscreen label.
+ * With `attention` it wiggles for a moment every few seconds, a glint
+ * crosses it in between, and pixel sparkles twinkle around it (`.cta-wiggle`,
+ * `.cta-shine`, `.cta-sparkle` in globals.css; still, with the sparkles lit,
+ * under prefers-reduced-motion). The sparkles are beside the button, not in
+ * it, so they do not wiggle or take taps.
+ */
+function PixelButton({ box, label, color, onClick, attention = false }: { box: { x: number; y: number; w: number; h: number }; label: string; color: string; onClick: () => void; attention?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="absolute cursor-pointer active:translate-y-[2px]"
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-    >
-      <Tinted asset="button_270x65" color={color} />
-      <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{label}</span>
-    </button>
+    <>
+      {attention && (
+        <span aria-hidden data-sparkles className="pointer-events-none absolute" style={{ left: box.x, top: box.y, width: box.w, height: box.h, color }}>
+          {SPARKLES.map((s) => (
+            <span key={s.delay} className="cta-sparkle" style={{ left: s.x, top: s.y, "--u": `${s.u}px`, "--twinkle-delay": `${s.delay}ms` } as React.CSSProperties} />
+          ))}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={onClick}
+        data-attention={attention || undefined}
+        className={`absolute cursor-pointer active:translate-y-[2px] ${attention ? "cta-wiggle" : ""}`}
+        style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+      >
+        <Tinted asset="button_270x65" color={color} />
+        {/* The glint, cut to the button's pixel outline by the same mask. */}
+        {attention && <Tinted asset="button_270x65" color="transparent" className="cta-shine" />}
+        <span className="font-silk absolute inset-0 flex items-center justify-center text-[16px] tracking-[-0.2px] text-white uppercase">{label}</span>
+      </button>
+    </>
   );
 }
 

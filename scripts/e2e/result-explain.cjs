@@ -38,7 +38,7 @@ const ANSWERS = {
     s.state.currentSceneId = "14-loading";
     localStorage.setItem(k, JSON.stringify(s));
   }, ANSWERS);
-  await page.goto(base + "/play", { waitUntil: "networkidle" });
+  await page.goto(base + "/play?direct=1", { waitUntil: "networkidle" }); // only START enters /play; direct=1 is the test door
   await page.waitForURL("**/result", { timeout: 20000 });
   await page.waitForTimeout(800);
   await page.getByRole("button", { name: /result explanation/i }).click();

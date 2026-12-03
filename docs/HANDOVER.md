@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -340,6 +340,12 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 
 ## 6. Open questions for the owner
+
+From §11 (2026-12-03), told to the owner, no answer yet:
+
+- **The button does three things** (wiggle, glint, sparkles); the owner asked
+  for "sparkle or wiggle, something like that". Each is one class and can go
+  on its own. It keeps going for as long as there is no card.
 
 From §10 (2026-12-03), told to the owner, no answer yet:
 
@@ -707,3 +713,49 @@ were edited where they make a card but need the server.
 
 **Figma**: nothing was written; "3-card setting" (`124:270`) is still the
 screenshot from before §8.
+
+## 11. The result's "Create Shareable Card" button asks for attention (2026-12-03)
+
+The owner (a separate request from §10): on 2-result, the eye should go to
+"Create Shareable Card"; something like a sparkle or a wiggle.
+
+**What it does** (`PixelButton` with `attention` in `src/app/result/page.tsx`;
+CSS under "The button that asks for attention" in `globals.css`). Only while
+there is no card (`!hasCard`): afterwards the button is "share my card" and
+still, like the others.
+
+- **Wiggle** (`.cta-wiggle`): every 3.2s the button tilts ±3° and grows 5%
+  for about 0.7s, then sits exactly in its Figma place. First time 1.2s after
+  the page appears.
+- **Glint** (`.cta-shine`): in the same cycle, between two wiggles, two
+  slanted bands of light cross the button from left to right in 18 steps. It
+  is a second `<Tinted>` layer (transparent, with a moving gradient), so the
+  button's mask cuts it to the pixel outline; the label is above it.
+- **Sparkles** (`.cta-sparkle`, positions in `SPARKLES`): five four-point
+  pixel stars around the button, in the type's deep colour, each on a 1.8s
+  cycle at its own moment. A sparkle is one element (its centre pixel) plus
+  box-shadows in whole pixels, stepping dot → plus → star and back, so it is
+  never scaled. They are siblings of the button, not children (they do not
+  tilt with it), `aria-hidden`, take no taps, stay inside the 402 frame and
+  out of the 16px between this button and "Result Explanation".
+- `prefers-reduced-motion`: nothing moves; the sparkles are lit and still.
+- No layout change: the button's box is `RESULT.cardButton` as before.
+
+The button is at y 916 of the frame, just under the first screenful on most
+phones, so the animation has to be running when the player scrolls to it:
+that is why it repeats instead of playing once.
+
+**Checked** (offline): `result-buttons.cjs` (18 checks; the new ones: the
+cycle, the tilt at the wiggle's peak and none between, the glint's position,
+five sparkles with their own delays, where they are, nothing on "Result
+Explanation", nothing once the card exists, reduced motion), `devices.cjs`,
+`nav-arrows`, `demo-shortcut`, `back-button`, `play-offline`, and
+`result-explain` (it had stopped running: it opened `/play` without
+`?direct=1`, which only START may do, §5; fixed). The contact sheets
+`docs/screen15-*.png` were rebuilt from `screens16.cjs`: they were from an
+older, shorter result page. The new ones were made offline, so the stats
+block is empty in them, and the screenshots catch the button mid-wiggle.
+
+**Not checked**: Safari and a real phone.
+
+**Figma**: nothing was written; frame 15-Result has a plain button.

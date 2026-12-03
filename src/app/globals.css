@@ -260,6 +260,77 @@ html {
   .flip .flip-card, .flip .flip-face { animation: none !important; }
 }
 
+/* The button that asks for attention (result: "Create Shareable Card") ------- */
+
+/*
+ * One 3.2s cycle: a short wiggle, a rest, a glint across the button, a rest.
+ * Mostly still, so the page can be read.
+ */
+.cta-wiggle {
+  animation: cta-wiggle 3200ms 1200ms ease-in-out infinite;
+}
+@keyframes cta-wiggle {
+  0%, 24%, 100% { transform: none; }
+  4%  { transform: rotate(-3deg) scale(1.05); }
+  8%  { transform: rotate(3deg) scale(1.05); }
+  12% { transform: rotate(-2.5deg) scale(1.05); }
+  16% { transform: rotate(2deg) scale(1.03); }
+  20% { transform: rotate(-1deg) scale(1.01); }
+}
+
+/*
+ * The glint: two slanted bands of light on a layer cut to the button's shape
+ * (<Tinted>), waiting off its left edge and crossing to the right in steps.
+ */
+.cta-shine {
+  background-image: linear-gradient(112deg, transparent 43%, rgb(255 255 255 / 0.42) 43% 49%, transparent 49% 52%, rgb(255 255 255 / 0.26) 52% 54%, transparent 54%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+  animation: cta-shine 3200ms 1200ms steps(18, end) infinite;
+}
+@keyframes cta-shine {
+  0%, 46% { background-position: 100% 0; }
+  70%, 100% { background-position: 0% 0; }
+}
+
+/*
+ * A pixel sparkle: the element is its centre pixel (--u wide) and the rest is
+ * box-shadows in whole pixels, so it grows as pixel art does, dot → plus →
+ * four-point star and back, in steps instead of being scaled. Colour comes
+ * from `color`. Without the animation it is the star, lit.
+ */
+.cta-sparkle {
+  --p: var(--u, 3px);
+  --n: calc(var(--p) * -1);
+  --p2: calc(var(--p) * 2);
+  --n2: calc(var(--p) * -2);
+  --p3: calc(var(--p) * 3);
+  --n3: calc(var(--p) * -3);
+  --plus: var(--p) 0, var(--n) 0, 0 var(--p), 0 var(--n);
+  --star:
+    var(--plus), var(--p2) 0, var(--n2) 0, 0 var(--p2), 0 var(--n2), var(--p3) 0, var(--n3) 0, 0 var(--p3), 0 var(--n3),
+    var(--p) var(--p), var(--n) var(--p), var(--p) var(--n), var(--n) var(--n);
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+  background: currentColor;
+  box-shadow: var(--star);
+  animation: cta-twinkle 1800ms var(--twinkle-delay, 0ms) step-end infinite both;
+}
+@keyframes cta-twinkle {
+  0%   { opacity: 0; box-shadow: none; }
+  8%   { opacity: 1; box-shadow: none; }
+  16%  { opacity: 1; box-shadow: var(--plus); }
+  24%  { opacity: 1; box-shadow: var(--star); }
+  44%  { opacity: 1; box-shadow: var(--plus); }
+  52%  { opacity: 1; box-shadow: none; }
+  60%, 100% { opacity: 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-wiggle, .cta-shine, .cta-sparkle { animation: none; }
+}
+
 /* Character cut-outs are drawn below 1:1 (0.42–0.84×); nearest-neighbour would drop pixel rows and distort them. */
 .smooth,
 .pixel .smooth {
