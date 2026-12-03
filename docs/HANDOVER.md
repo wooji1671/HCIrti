@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-03 (card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -341,6 +341,15 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 ## 6. Open questions for the owner
 
+From §12 (2026-12-03), told to the owner, no answer yet:
+
+- **Where the new frames are and what they are called** is ours ("… (built)",
+  "… (empty)", "… (question list)", "… (back)", "2-1 (result explanation)").
+  The five screenshots that were there were replaced in place; Figma's
+  version history has the old ones.
+- **The data in them is a sample**: the stats (140 players) and the three
+  friends come from the capture script, not from the real server.
+
 From §11 (2026-12-03), told to the owner, no answer yet:
 
 - **The button does three things** (wiggle, glint, sparkles); the owner asked
@@ -566,8 +575,8 @@ edited for the new fields but need the server, so they were not run either
 (nor `scan-collect` and `edit-rescan`, which were not touched). And a real
 phone: the keyboard opening after a question is picked.
 
-**Figma**: the frame "3-card setting" (`124:270`) is a screenshot of the page
-before this change; the owner has not been given a new one to paste yet.
+**Figma**: the frame "3-card setting" (`124:270`) was a screenshot of the page
+before this change; replaced in §12.
 
 ## 9. The card's back: flip, and the "tries to turn" hint (2026-12-03)
 
@@ -633,8 +642,8 @@ the server, as in §8. `edit-rescan.cjs` fails here without the server, and
 was already out of date before this change: it still waits for the line
 "Added …'s card", which `/c` has not said since 2026-11-28.
 
-**Figma**: nothing was written. There is no frame for the back; the screenshots
-in `scripts/e2e/out/card-flip/` are what to paste if the owner wants one.
+**Figma**: no design frame for the back; since §12 there are screenshots of it
+("4-1 (my card, back)", "4-3 (scanned card, back)").
 
 ## 10. Card questions: a research question and an icebreaker, no lie (2026-12-03)
 
@@ -711,8 +720,8 @@ my card" now, since a card needs its two answers.
 `scan-collect`, `edit-rescan`, `capture-card-flow` and `collection-search`
 were edited where they make a card but need the server.
 
-**Figma**: nothing was written; "3-card setting" (`124:270`) is still the
-screenshot from before §8.
+**Figma**: no design frame; since §12 "3-card setting" (`124:270`) and two
+frames under it are screenshots of this screen.
 
 ## 11. The result's "Create Shareable Card" button asks for attention (2026-12-03)
 
@@ -758,4 +767,60 @@ block is empty in them, and the screenshots catch the button mid-wiggle.
 
 **Not checked**: Safari and a real phone.
 
-**Figma**: nothing was written; frame 15-Result has a plain button.
+**Figma**: the design frame 2-Result has a plain button; since §12 "2-Result
+(built)" under it is a screenshot with the glint and the sparkles.
+
+## 12. Screenshots of every result-scenario screen, uploaded to Figma (2026-12-03)
+
+The owner: take a screenshot of each screen and put them in Figma's
+시나리오_게임결과. Until now the owner pasted them herself.
+
+**What is in the section now** (`48:31182`; node ids and files in
+`docs/FIGMA_MAP.md` → "Screenshots of the built pages"):
+
+- The design frames with real layers, **untouched**: 1-1, 1-2 (loading),
+  2-Result.
+- The five frames that already were screenshots (3-card setting, 4-1 … 4-4)
+  got the current page as their image, **in place** (same node ids, same
+  places; 3-card setting is 1492 tall now). They showed the personality /
+  collaboration chips and the card of then.
+- Seven new frames next to the screen they belong to: "1 (loading, built)",
+  "2-Result (built)", "2-1 (result explanation)" (the earlier screenshot of
+  that page, `131:150`, was no longer in the file), "3-card setting (empty)",
+  "3-card setting (question list)", "4-1 (my card, back)", "4-3 (scanned
+  card, back)". The section is 5026 tall instead of 4521 to hold them;
+  nothing else is below it on the page.
+
+**How they were made.** `scripts/e2e/capture-card-flow.cjs`, rewritten: it
+used to need the real server (and left test accounts there); now it answers
+every RPC of `src/lib/sync.ts` itself through `page.route` (`mockServer`), so
+the pages render as with a server (the stats block on the result, short card
+links and a sparse QR, a collection that comes "from the server") and nothing
+is written anywhere. The pages only call a server when the build has a
+Supabase URL, so the script needs a build with a placeholder one (the e2e
+README has the three commands; **build without it again afterwards**, the
+offline checks expect that). Details worth knowing:
+
+- Stills of animated things are taken at a chosen moment: the result's card
+  button at 3.2s of its cycle (standing straight, glint half-way, sparkles
+  lit), the cards with the "tries to turn" hint paused flat.
+- The scanner's camera is a generated picture of a friend's card on a desk
+  with the QR blurred, fed to Chromium as the fake camera
+  (`--use-file-for-fake-video-capture`); blurred so the scanner does not read
+  it and leave the screen.
+- The question list is taken on a screen tall enough to show all 20
+  questions (the popup scrolls on a phone).
+
+**How they got into Figma.** The Figma MCP: `use_figma` made the empty frames
+(and the tiles), `upload_assets` with `nodeIds` put each PNG on its frame as
+raw bytes (a multipart upload would rename the layer after the file). Images
+over 4096px a side are scaled down by Figma, so the two tall pages are tiles.
+The upload goes to `mcp.figma.com`, which this environment reached.
+
+**Checked**: every target has one image fill, no two frames of the section
+overlap, none sticks out of it; a screenshot of the section was looked at.
+After the capture the app was built without the placeholder again and
+`result-buttons.cjs` passed on it.
+
+**Not done**: no design frames were drawn for the new screens (the back, the
+questions); these are pictures of the build, not editable layers.

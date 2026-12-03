@@ -16,7 +16,7 @@ node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decode
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
-set -a; . ./.env.local; set +a; node scripts/e2e/capture-card-flow.cjs  # screenshots of frames 16–21 (TSVX sample) for Figma
+node scripts/e2e/capture-card-flow.cjs [dir]  # one screenshot per screen of the result scenario for Figma (TSVX sample); plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/nav-arrows.cjs       # "<<" arrows and the result's "view my card" button
 node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: 11 questions, one pick each, pole tags, "<<" back
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
@@ -48,6 +48,21 @@ Chromium only, so a real iPhone is still worth a look.
 They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
 Supabase project (see `.env.local`); delete those rows from `accounts` before
 the real event so the stats start at zero.
+
+`capture-card-flow.cjs` makes the screenshots that are in Figma (Flow →
+시나리오_게임결과; `docs/FIGMA_MAP.md` lists the frames): loading, result, result
+explanation, card setting (empty, the question list, filled), my card (front,
+back), scanner, scanned card (front, back), collection. It answers every
+Supabase RPC itself (`page.route`), so the pages look as they do with the
+server (the stats block, short card links with a sparse QR) and nothing
+reaches the real project. The pages only talk to a server when the build has
+one, so build with a placeholder first, and without it again afterwards:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://supabase.mock NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=mock pnpm build && pnpm start -p 3100
+node scripts/e2e/capture-card-flow.cjs      # → scripts/e2e/out/flow/*.png
+pnpm build && pnpm start -p 3100             # the offline build the other scripts expect
+```
 
 `prompts.cjs` is not a check: it holds `fillPrompts(page)`, which the scripts
 above use to fill in the questions and the paper title on `/card`
