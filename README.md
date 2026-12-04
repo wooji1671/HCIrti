@@ -1,32 +1,117 @@
 # HCIrti — What's your HCI researcher type?
 
-A story-driven, choose-your-path quiz for **CHI 2027**. Players walk through a day
-in the life of an HCI researcher, make ten choices, and receive one of sixteen
-**HCIrti** types (e.g. `TSVX · Tech Integrator`) plus their complementary type,
-to help them understand themselves and the people they meet at the conference.
+A story-driven, choose-your-path game for **CHI 2027** attendees. You walk
+through the life of an HCI researcher, from a day at the lab to the conference
+in Pittsburgh, make eleven choices, and receive one of sixteen
+**HCIrti** types (for example `TSVX · Tech Integrator`) together with the type
+that complements yours. Then you make a card with your type on it, and trade
+cards with the people you meet by scanning each other's QR codes.
 
+It is a mobile web app: attendees open a link or scan a QR code, with nothing to
+install.
+
+![The start screen, two story screens, the result, the result explanation, a collected card and the card collection](docs/screenshots.png)
+
+## How it plays
+
+1. **Start.** Type a name and a password. That pair is your account: the same
+   pair on another phone brings your progress, your card and your collection
+   back. No e-mail address is asked for.
+2. **The story.** Pixel-art scenes with eleven questions, each a situation a
+   researcher runs into: tablets nobody at the senior center uses, two juniors
+   who each want you as a co-author, a phone call from a tired colleague, a
+   poster session, a table to pick at the conference reception.
+3. **The result.** Your four-letter type, its description, a bar per axis, your
+   complementary type, and how many players at CHI 2027 share each type.
+   "Result Explanation" shows, axis by axis, which of your answers counted for
+   which side.
+4. **Your card.** Add your affiliation, a contact, a greeting, two "get to know
+   me" answers and the title of your CHI 2027 submission (looked up in the
+   conference programme as you type). The card has a QR code on the front and
+   your answers on the back.
+5. **Trading cards.** Scan somebody's card with the in-app scanner or the
+   phone's camera and it is kept in your collection, which you can search by
+   name and affiliation and filter by type. A submission on a card is a link to
+   the paper in the ACM Digital Library.
+
+To look around without playing: on the start screen, tap **START** five times
+quickly while the name and password are empty. It opens a sample result with
+eight made-up cards in the collection, and nothing is sent to the server.
+
+## The sixteen types
+
+A type is one letter from each of four axes:
+
+| Axis                             | One pole       | The other pole  |
+| -------------------------------- | -------------- | --------------- |
+| Where do you start?              | **T** Tech     | **P** People    |
+| What do you aim to create?       | **S** Solution | **Q** Question  |
+| How do you build your arguments? | **V** Validate | **I** Interpret |
+| Who do you talk to?              | e**X**ternal   | i**N**ternal    |
+
+|      |                      |      |                          |      |                    |      |                      |
+| ---- | -------------------- | ---- | ------------------------ | ---- | ------------------ | ---- | -------------------- |
+| TSVN | Precision Engineer   | TQVN | Theory Examiner          | PSVN | Usability Fixer    | PQVN | Big-Picture Analyst  |
+| TSVX | Tech Integrator      | TQVX | Tech Detective           | PSVX | Evidence Advocate  | PQVX | Social Diagnostician |
+| TSIN | Technology Craftsman | TQIN | Object Experimenter      | PSIN | Story Collector    | PQIN | Future Thinker       |
+| TSIX | Crossover Maker      | TQIX | Boundary-Breaking Artist | PSIX | Field Collaborator | PQIX | Social Critic        |
+
+Every choice in the story votes for one or two poles. Three questions count
+double so that each axis receives exactly five votes, which makes a tie
+impossible; a test goes through all 65,536 ways of answering to prove it
+(`src/lib/scoring.ts`, `src/lib/scoring.test.ts`). Your complementary type is
+the one with the opposite letter on every axis.
+
+<details>
+<summary>All sixteen result screens</summary>
+
+![Result screens of the eight T types](docs/types-1.png)
+![Result screens of the eight P types](docs/types-2.png)
+
+</details>
+
+## Built for a conference
+
+- **Any phone, no install.** Every screen is one 402×874 frame scaled as a
+  whole, so the composition is the same on a small iPhone, a foldable, a tablet
+  and a desktop browser. It is checked on 16 device profiles, with the on-screen
+  keyboard, pinch-zoom and notches (`scripts/e2e/devices.cjs`). It can be added
+  to the home screen.
+- **Works without a server.** With no backend configured, or no connection, the
+  whole game runs in the browser: progress is kept on the device and a card's
+  QR code carries the card itself.
+- **Screen readers.** Each story screen is told in one paragraph (the place,
+  the picture, who says what), pages announce their titles, and the card
+  explains how it turns and how cards change hands.
+- **Reduced motion** is respected, and the background music has a switch that
+  is the first control on every page.
 
 ## Stack
 
-| Layer      | Choice                                                | Why                                                                        |
-| ---------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
-| App        | Next.js 16 (App Router) + React 19 + TypeScript       | Mobile web + installable PWA: attendees open a QR code, no app store needed |
-| Styling    | Tailwind CSS 4, pixel-art tokens in `globals.css`     | Matches the Figma pixel-art / pastel design                                |
-| State      | zustand (persisted to `localStorage`)                 | Progress survives refreshes even without a server                          |
-| Server     | Supabase (Postgres + anonymous auth + RLS)            | Saves progress & results per player; aggregate "CHI 2027 stats"            |
-| Tests      | Vitest + Testing Library                              | Scoring engine and storyline integrity are unit-tested                     |
-| Deploy     | Vercel (recommended) + Supabase cloud                 | Zero-ops hosting for a conference-week audience                            |
-
-The game is **fully playable without a server**: when the Supabase env vars are
-empty everything stays in the browser. Adding the env vars turns on saving and stats.
+| Layer   | Choice                                         | Why                                                                |
+| ------- | ---------------------------------------------- | ------------------------------------------------------------------ |
+| App     | Next.js 16 (App Router), React 19, TypeScript  | A mobile web app that can be installed to the home screen          |
+| Styling | Tailwind CSS 4, design tokens in `globals.css` | Pixel art laid out in the design's own coordinates                 |
+| State   | zustand, persisted to `localStorage`           | Progress survives a reload, with or without a server               |
+| Server  | Supabase (Postgres, row level security, RPC)   | Accounts, results, cards, collections and the conference's stats   |
+| Tests   | Vitest, Testing Library, Playwright scripts    | Scoring and story integrity as unit tests; browser checks per page |
+| Hosting | Vercel and Supabase                            | Nothing to operate during the conference week                      |
 
 ## Getting started
 
+Node 22 and pnpm 10.
+
 ```bash
 pnpm install
-cp .env.example .env.local   # optional: fill in Supabase keys
-pnpm dev                     # http://localhost:3000
 ```
+
+```bash
+pnpm dev
+```
+
+The game is at <http://localhost:3000>. With no environment variables it runs
+in offline mode. To use a server, copy `.env.example` to `.env.local` and fill
+it in (see the next section).
 
 Other scripts:
 
@@ -38,88 +123,95 @@ pnpm format        # prettier
 pnpm build         # production build
 ```
 
+The browser checks under `scripts/e2e/` run against a production build; see
+[`scripts/e2e/README.md`](scripts/e2e/README.md).
+
 ## Server setup (Supabase)
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Apply the migrations in order (SQL Editor → paste each file → Run):
-   `20261125000000_init.sql`, `20261127000000_accounts.sql`,
-   `20261127000100_accounts_search_path.sql`, `20261128000000_results.sql`
-   (every file under `supabase/migrations/`, in order).
-3. Put the Project URL and the publishable key (`sb_publishable_…`) into
-   `.env.local` / Vercel env vars. Never use the `sb_secret_…` key in the app.
+2. Apply every file under `supabase/migrations/` in the order of their names
+   (SQL Editor → paste the file → Run, or `supabase db push`).
+3. Put the project URL and the **publishable** key (`sb_publishable_…`) into
+   `.env.local`, and into the host's environment variables for a deployment.
+   The secret key (`sb_secret_…`) is never used by the app and must not be
+   given to it.
 
-### Accounts (frame 0)
+| Variable                               | What it is                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | The Supabase project URL                                                                                  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's publishable (browser) key                                                                   |
+| `NEXT_PUBLIC_SITE_URL`                 | Optional: the address in shared links and QR codes. On Vercel it defaults to the deployment's own address |
 
-There is no e-mail sign-up. **Name + password is the player's account**: the
-same pair resumes the same progress from any device, a different password under
-the same name is a different player. `login(name, password)` (a security-definer
-RPC) finds or creates the row in `accounts`, with the password hashed by
-pgcrypto/bcrypt, and returns a bearer `token`; `save_progress(token, …)` writes
-the current screen and answers. Clients never read or write the table directly
-(row level security, no policies).
+On Vercel, set the variables for each environment (Production, Preview). A
+build without them is the offline game.
 
-## Deployment (Vercel)
+## Data and privacy
 
-The repo is connected to Vercel (project `hcirti`).
+- **An account is a name and a password**, chosen by the player. Passwords are
+  stored as bcrypt hashes (pgcrypto). There is no e-mail sign-up and no
+  third-party sign-in, and the app has no analytics or advertising scripts.
+- **What the server keeps per account:** the name, the password hash, the
+  place in the story and the answers, the resulting type, the card if one was
+  made, and which cards were collected.
+- **A card holds only what its owner typed into it** (name, affiliation,
+  contact, a greeting, two answers, a submission title). It is published under
+  a short random id; whoever has that id, which is what the QR code carries,
+  can read that one card. Nothing lists the cards.
+- **The tables the game uses are closed to the browser** (row level security
+  with no policies). Reads and writes go through `security definer` functions
+  that take the player's token, and the statistics on the start and result
+  screens are counts only.
+- **Without a server nothing leaves the device.**
 
-- Production: `main` → the project's production domain (Vercel → Settings → Domains)
-- Preview: every push to any other branch gets its own URL
-  (`hcirti-git-<branch>-….vercel.app`), listed under **Deployments** in the
-  Vercel dashboard and on the commit's checks on GitHub.
-- Environment variables (Config): `NEXT_PUBLIC_SUPABASE_URL`,
-  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Vercel scopes variables per
-  environment (Settings → Environments → Production / Preview / Development),
-  so set them in **each** environment; a build without them runs the game in
-  offline mode (progress stays on the device). Variables apply to builds
-  started after they were saved. `NEXT_PUBLIC_SITE_URL` is optional on
-  Vercel: it defaults to the deployment URL.
+The schema and functions are in `supabase/migrations/`; the design is described
+in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Project layout
 
 ```
 src/
-  app/                 routes: / (start, account) → /play (frames 0 … 12-2, loading) → /result → /card …
-  components/          Stage (402×874 frame scaled to the phone), Scene (wide background + sprites), pixel-ui
-  content/             story.ts (SCENARIO), layout.ts (Figma geometry), axes.ts, types.ts
-  lib/sync.ts          login() / saveProgress() RPC calls (no-op without env)
-  lib/supabase/        browser client, RPC row types
-  store/game.ts        zustand store (persisted)
-supabase/migrations/   SQL schema (init + accounts)
-public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
-public/explain/        the four pictures of the result explanation, from Figma (scripts/assets/build-explain.py)
-public/icons/          the app's logo (app-logo.png) and the home-screen icons made from it; the tab and iOS icons
-                       are src/app/favicon.ico, icon.png and apple-icon.png (scripts/assets/build-icons.py)
-public/data/chi-submissions.json   titles, kinds, authors and DOIs of one CHI programme: searched for "my CHI’27 submission"
-                       on /card, and where a card's title gets its link to the ACM Digital Library
-                       (scripts/data/build-submissions.mjs; see "Programme data" below)
-docs/                  ARCHITECTURE.md, FIGMA_MAP.md
+  app/                 routes: / (start) → /play (the story) → /result → /result/explain
+                       /card (settings) → /card/mine (my card) · /scan · /cards (collection) · /c (a shared card)
+  components/          Stage (the scaled frame), Scene (background and sprites), FlipCard, MyCard, pixel-ui …
+  content/             the game as data: story.ts (every screen), layout.ts (geometry), axes.ts, types.ts, card.ts …
+  lib/                 scoring.ts, sync.ts (server calls; no-ops offline), submissions.ts, viewport.ts …
+  store/game.ts        the zustand store (persisted)
+supabase/migrations/   the database schema and functions
+public/                pixel art (scenes, sprites, avatars, ui), music (audio), icons, programme data (data)
+scripts/assets/        how the art, the icons and the audio in public/ were prepared
+scripts/data/          builds public/data/chi-submissions.json from the programme feed
+scripts/e2e/           Playwright checks
+docs/                  ARCHITECTURE.md, screenshots
 ```
+
+The app's icon is [`public/icons/app-logo.png`](public/icons/app-logo.png)
+(512×512 and maskable versions are beside it).
 
 ## Programme data
 
-The card settings look the player's submission up in the CHI conference
-programme while its title is typed, and on the back of a card a title that is
-in the programme is a link to the submission in the ACM Digital Library. The
-list both use,
-`public/data/chi-submissions.json`, is made from the programme feed of the CHI
-Digital Experience Competition (<https://chidigitalexperience.org/data/>):
+The card settings look a player's submission up in the CHI conference programme
+while its title is typed, and on the back of a card a title that is in the
+programme is a link to the submission in the ACM Digital Library. Both use
+`public/data/chi-submissions.json`, which is made from the programme feed of
+the [CHI Digital Experience Competition](https://chidigitalexperience.org/):
 
 ```bash
 node scripts/data/build-submissions.mjs            # CHI 2026, the demo until the 2027 programme is out
-node scripts/data/build-submissions.mjs chi2027    # from April 2027
+```
+
+```bash
+node scripts/data/build-submissions.mjs chi2027    # once the 2027 programme is published
 ```
 
 Programme data © ACM CHI 2027, licensed under CC BY-NC-SA 4.0
-(<https://creativecommons.org/licenses/by-nc-sa/4.0/>). The file in `public/data/`
-is a derivative of that data and is under the same licence, which is separate
-from this repository's code. The game shows the credit under the search's
-suggestions.
+(<https://creativecommons.org/licenses/by-nc-sa/4.0/>). The file in
+`public/data/` is a derivative of that data and is under the same licence,
+which is separate from the licence of this repository's code. The game shows
+the credit under the search's suggestions.
 
-## Roadmap
+## Working on the code
 
-Frames are built in order from the Figma Flow page. Done: 0 … 15-Result and 16-card setting (all 11 questions, loading, result, card form).
-Next: the shareable card image itself (frame "명함 이미지"); see `docs/HANDOVER.md`.
-
-Scoring follows the Figma Flow page → "채점 로직" section: 1 vote per pole per
-choice, with 2-2, 4-2 and 6-2 counting double so every axis has 5 votes and
-ties are impossible (`src/lib/scoring.ts`, exhaustively tested).
+[`CLAUDE.md`](CLAUDE.md) lists the conventions of the codebase (the game as
+data, the stage, what is persisted and must not be renamed, which check to run
+after which change). It is written for AI coding agents, which were used in
+building the game, and it reads just as well for people.

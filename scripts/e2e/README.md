@@ -10,14 +10,14 @@ node scripts/e2e/playthrough.cjs      # plays 0 → 12-2 → loading → /result
 node scripts/e2e/screens16.cjs        # logs in as 16 accounts, injects each type's answers, screenshots /result and /card for all 16
 node scripts/e2e/result-1to1.cjs      # /result at a 402×874 viewport (scale 1) so pixels == Figma pixels; overlay on the frame screenshot
 node scripts/e2e/card-1to1.cjs        # same for /card
-node scripts/e2e/card-prompts.cjs [dir]  # /card: a research question and one from "beyond conference" (lists of 7 and 5, the owner's words), two answers and no third, no line under "get to know me"; "my CHI’27 submission": the search its box opens (by title, by author, under my own name, a title that is not in the programme, without the programme file), English only; what the card publishes, older saves; offline
+node scripts/e2e/card-prompts.cjs [dir]  # /card: a research question and one from "beyond conference" (lists of 7 and 5), two answers and no third, no line under "get to know me"; "my CHI’27 submission": the search its box opens (by title, by author, under my own name, a title that is not in the programme, without the programme file), English only; what the card publishes, older saves; offline
 node scripts/e2e/card-flip.cjs [dir]     # the card's back: the "tries to turn" hint, tap to flip and back, what the back shows, no back, reduced motion, the saved image (one PNG, the front above the back), the submission as a link to the ACM Digital Library (new tab, the card does not turn; doi.org is answered by the script); offline
 node scripts/e2e/my-card.cjs /path/to/jsQR.js  # card flow: create → QR decodes → opens on another phone → long-press PNG
 set -a; . ./.env.local; set +a; node scripts/e2e/scan-collect.cjs  # A's QR on a fake camera → B collects it; photo scan; visitor
 set -a; . ./.env.local; set +a; node scripts/e2e/collection-search.cjs  # search (name + affiliation) and type filters
 node scripts/e2e/edit-rescan.cjs     # edit my card keeps the QR and re-enables the button; two scans in a row
 node scripts/e2e/card-restore.cjs [dir]  # my card follows the account: made in one browser, shown in another after login; plays the server itself, needs a build with any Supabase URL (see below)
-node scripts/e2e/capture-card-flow.cjs [dir]  # one screenshot per screen of the result scenario for Figma (TSVX sample); plays the server itself, needs a build with any Supabase URL (see below)
+node scripts/e2e/capture-card-flow.cjs [dir]  # one screenshot per screen of the result scenario (TSVX sample); plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/nav-arrows.cjs       # "<<" arrows (the collection's goes back to where it was opened from: my card or the result) and the result's "share my card" button
 node scripts/e2e/result-explain.cjs  # 15 → Result Explanation: a card per axis (swipe, dots, mouse drag, arrow keys), under it that axis's questions with one pick outlined and one tag per choice, the column's alignment, "<<" back; offline
 node scripts/e2e/back-button.cjs      # phone Back: previous question, from loading, from /result, before Q1
@@ -30,12 +30,12 @@ node scripts/e2e/screen-reader.cjs     # what a screen reader is given: the stor
 node scripts/e2e/start-taglines.cjs [dir]  # start screen: the three lines under the logo, 4.5 s each, with the server's numbers; plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; "Create Shareable Card" asking for attention (wiggle, glint, sparkles; none once the card exists or with reduced motion); the hint line under my card; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
-node scripts/e2e/app-icons.cjs         # the app's icon: every page links the tab and iOS icons and the manifest, each icon is the owner's logo in the size it says, the maskable one inside the safe circle; offline
+node scripts/e2e/app-icons.cjs         # the app's icon: every page links the tab and iOS icons and the manifest, each icon is the logo in the size it says, the maskable one inside the safe circle; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
 node scripts/e2e/devices.cjs [dir] [--pages=a,b] [--quick] [--only=<device>] [--shots] [--jobs=N]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)
 ```
 
-`devices.cjs` is the check for screen sizes (HANDOVER §7). For each device
+`devices.cjs` is the check for screen sizes (see "One frame, scaled" in `docs/ARCHITECTURE.md`). For each device
 (iPhone 17, 17 Pro Max, 16, X, SE; Galaxy S26, S26 Ultra, Z Flip 7 and its
 cover, Z Flip 6, Z Fold 7 open; iPad Mini; desktop; a phone on its side; with
 the browser's bars, and as a home-screen app with the notch insets) it opens
@@ -69,8 +69,8 @@ They create accounts named `Type XXXX`, `E2E …`, `(Name)` on the configured
 Supabase project (see `.env.local`); delete those rows from `accounts` before
 the real event so the stats start at zero.
 
-`capture-card-flow.cjs` makes the screenshots that are in Figma (Flow →
-시나리오_게임결과; `docs/FIGMA_MAP.md` lists the frames): loading, result, result
+`capture-card-flow.cjs` makes one screenshot per screen of the result
+scenario, for the design file: loading, result, result
 explanation (its four cards), card setting (empty, the two question lists, the
 submission search, filled), my card (front, back), scanner, scanned card (front,
 back, and the back of one whose submission is a link), collection. It answers every
