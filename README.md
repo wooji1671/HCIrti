@@ -209,6 +209,21 @@ Programme data © ACM CHI 2027, licensed under CC BY-NC-SA 4.0
 which is separate from the licence of this repository's code. The game shows
 the credit under the search's suggestions.
 
+## Licence
+
+The **source code** is under the [MIT License](LICENSE), © 2026 Eunchae Lee,
+Gahyeon Bae.
+
+That licence covers the code only. Two other kinds of files are in the
+repository so that the game can be built and run:
+
+- **Art, story and music.** The pixel art, characters, logo and icons, the
+  story's text and the music under `public/` (and `src/app/*.png`,
+  `src/app/favicon.ico`) are not covered by the MIT licence and remain the
+  work of their authors. Please ask before using them outside this game.
+- **Programme data.** `public/data/chi-submissions.json` is under CC BY-NC-SA
+  4.0, as described under "Programme data" above.
+
 ## Working on the code
 
 [`CLAUDE.md`](CLAUDE.md) lists the conventions of the codebase (the game as
