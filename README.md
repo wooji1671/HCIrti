@@ -7,6 +7,9 @@ in Pittsburgh, make eleven choices, and receive one of sixteen
 that complements yours. Then you make a card with your type on it, and trade
 cards with the people you meet by scanning each other's QR codes.
 
+**Play it: <https://hcirti.vercel.app/>** (made for a phone; it works in a
+desktop browser too).
+
 It is a mobile web app: attendees open a link or scan a QR code, with nothing to
 install.
 
@@ -92,9 +95,11 @@ the one with the opposite letter on every axis.
 | Tests   | Vitest, Testing Library                        | The scoring, the story's integrity and the card format as unit tests |
 | Hosting | Vercel and Supabase                            | Nothing to operate during the conference week                        |
 
-## Getting started
+## Running the code yourself
 
-Node 22 and pnpm 10.
+The game is live at <https://hcirti.vercel.app/>; nothing below is needed to
+play it. This section is for running the code on your own computer, to read it
+or to change it. It needs Node 22 and pnpm 10.
 
 ```bash
 pnpm install
@@ -104,7 +109,7 @@ pnpm install
 pnpm dev
 ```
 
-The game is at <http://localhost:3000>. With no environment variables it runs
+Your own copy is then at <http://localhost:3000>. With no environment variables it runs
 in offline mode. To use a server, copy `.env.example` to `.env.local` and fill
 it in (see the next section).
 
