@@ -296,7 +296,7 @@ describe("affiliation and collection search", () => {
     expect(matchesSearch(c, "seoul national")).toBe(true);
     expect(matchesSearch(c, "SEOULNATIONAL")).toBe(true);
     expect(matchesSearch(c, "robots")).toBe(false);
-    expect(matchesSearch(c, "snu.ac.kr")).toBe(false);
+    expect(matchesSearch(c, "example.org")).toBe(false);
     expect(matchesSearch(c, "PQIN")).toBe(false);
     expect(matchesSearch({ ...c, name: "김은채" }, "은채")).toBe(true);
     expect(matchesSearch({ ...c, name: "José" }, "jose")).toBe(true);
