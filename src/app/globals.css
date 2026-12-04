@@ -84,7 +84,7 @@ html {
   /* Sizes are frame pixels: no browser text inflation (landscape iPhones, Android's text scaling). */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* A double tap is two taps (five quick taps on START, hurried NEXT>> taps), never a zoom. Pinch still works. */
+  /* A double tap is two taps (hurried NEXT>> taps), never a zoom. Pinch still works. */
   touch-action: manipulation;
   /* No grey flash over the pixel buttons on Android and iOS. */
   -webkit-tap-highlight-color: transparent;

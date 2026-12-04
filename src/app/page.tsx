@@ -4,10 +4,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { At, Stage } from "@/components/Stage";
-import { DEMO_NAME, DEMO_TAPS, DEMO_TAP_GAP_MS, DEMO_TYPE, answersFor, demoCollection } from "@/content/demo";
 import { START } from "@/content/layout";
 import { STATS_REFRESH_MS, TAGLINE_MS, taglines, type StartStats } from "@/content/start";
-import { lastChoiceId } from "@/content/story";
 import { isSupabaseConfigured } from "@/lib/env";
 import { preloadGame } from "@/lib/preload";
 import { markEntered } from "@/lib/session";
@@ -51,10 +49,7 @@ export default function StartPage() {
     void preloadGame();
   }, []);
 
-  // Test shortcut: five quick taps on START while it is inactive (name or
-  // password missing) open the result as if the game had been played, with
-  // cards already in the collection. Local only; see content/demo.ts.
-  const taps = useRef({ n: 0, at: 0 });
+  // A tap on START while it is inactive.
   function onInactiveTap() {
     // A name with a password that is too short: the reason START does nothing.
     if (name.trim() && password.length < MIN_PASSWORD) {
@@ -62,13 +57,6 @@ export default function StartPage() {
       window.clearTimeout(tooShortTimer.current);
       tooShortTimer.current = window.setTimeout(() => setTooShort(false), SHORT_NOTE_MS);
     }
-    const now = Date.now();
-    taps.current = { n: now - taps.current.at <= DEMO_TAP_GAP_MS ? taps.current.n + 1 : 1, at: now };
-    if (taps.current.n < DEMO_TAPS) return;
-    taps.current = { n: 0, at: 0 };
-    g.loadDemo({ name: name.trim() || DEMO_NAME, currentSceneId: lastChoiceId(), answers: answersFor(DEMO_TYPE), typeCode: DEMO_TYPE, collected: demoCollection() });
-    markEntered();
-    router.push("/result");
   }
 
   async function onStart(e: React.FormEvent) {
@@ -180,7 +168,7 @@ export default function StartPage() {
         <p id="start-how" className="sr-only">
           Type a name and a password of at least {MIN_PASSWORD} characters, then press START. The same name and password continue your game later.
         </p>
-        {/* Not `disabled` when inactive: it still has to count taps for the test shortcut. */}
+        {/* Not `disabled` when inactive: a tap still has to say why START does nothing (the password note). */}
         <button
           type="submit"
           aria-disabled={!ready}

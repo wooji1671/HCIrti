@@ -45,8 +45,6 @@ interface GameState {
   /** Add or refresh collected cards (by key), keeping newest first. */
   addCollected: (cards: CollectedCard[]) => void;
   setCollectionFrom: (from: "result" | "card") => void;
-  /** Test shortcut (content/demo.ts): a finished game on this device only, with a ready-made collection. */
-  loadDemo: (demo: { name: string; currentSceneId: string; answers: Answers; typeCode: string; collected: CollectedCard[] }) => void;
   signOut: () => void;
   /** The player turned the background music off (a device setting, kept across accounts). */
   muted: boolean;
@@ -99,7 +97,6 @@ export const useGame = create<GameState>()(
         }),
       setCollectionFrom: (collectionFrom) => set({ collectionFrom }),
       // No account and no token: nothing of the test player reaches the server.
-      loadDemo: (demo) => set({ ...demo, accountId: null, token: null, startedAt: Date.now(), card: EMPTY_CARD, cardLink: null }),
       signOut: () => set({ ...initial }),
       muted: false,
       setMuted: (muted) => set({ muted }),

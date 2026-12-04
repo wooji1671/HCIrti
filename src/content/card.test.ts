@@ -257,7 +257,7 @@ import { cardRefFromLink, cardRefKey, cardRefPath } from "./card";
 
 describe("scanned card links", () => {
   it("reads short ids and self-contained links from any HCIrti host", () => {
-    expect(cardRefFromLink("https://hcirti.vercel.app/c?id=74unuytA")).toEqual({ kind: "id", id: "74unuytA" });
+    expect(cardRefFromLink("https://hcirti.vercel.app/c?id=Ab3dE9xY")).toEqual({ kind: "id", id: "Ab3dE9xY" });
     const card = toPublicCard(settings({ name: "Kim", about: "hi" }), "TSIX");
     const ref = cardRefFromLink(cardLink("http://localhost:3100", card, null));
     expect(ref?.kind).toBe("hash");
@@ -290,7 +290,7 @@ describe("affiliation and collection search", () => {
   });
 
   it("searches name and affiliation only", () => {
-    const c = { name: "Eunchae Lee", affiliation: "Seoul National Univ.", contact: "lee@snu.ac.kr", about: "robots", prompts: [], paper: "Robots at home", type: "PQIN" };
+    const c = { name: "Eunchae Lee", affiliation: "Seoul National Univ.", contact: "lee@example.org", about: "robots", prompts: [], paper: "Robots at home", type: "PQIN" };
     expect(matchesSearch(c, "")).toBe(true);
     expect(matchesSearch(c, "eunchae")).toBe(true);
     expect(matchesSearch(c, "seoul national")).toBe(true);

@@ -118,7 +118,7 @@ export function computeResult(answers: Answers): GameResult {
 
 /**
  * Answers that yield a given type: pick, per question, the first choice
- * whose poles are all on the wanted side. Used by tests and the demo tool.
+ * whose poles are all on the wanted side. Used by tests.
  */
 export function answersForType(code: TypeCode): Answers {
   const wanted = new Set(code.split("") as Pole[]);

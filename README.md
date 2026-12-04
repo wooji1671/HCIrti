@@ -34,10 +34,6 @@ install.
    name and affiliation and filter by type. A submission on a card is a link to
    the paper in the ACM Digital Library.
 
-To look around without playing: on the start screen, tap **START** five times
-quickly while the name and password are empty. It opens a sample result with
-eight made-up cards in the collection, and nothing is sent to the server.
-
 ## The sixteen types
 
 A type is one letter from each of four axes:
@@ -74,9 +70,8 @@ the one with the opposite letter on every axis.
 
 - **Any phone, no install.** Every screen is one 402×874 frame scaled as a
   whole, so the composition is the same on a small iPhone, a foldable, a tablet
-  and a desktop browser. It is checked on 16 device profiles, with the on-screen
-  keyboard, pinch-zoom and notches (`scripts/e2e/devices.cjs`). It can be added
-  to the home screen.
+  and a desktop browser, and it stays in place while the on-screen keyboard is
+  up or the page is pinch-zoomed. It can be added to the home screen.
 - **Works without a server.** With no backend configured, or no connection, the
   whole game runs in the browser: progress is kept on the device and a card's
   QR code carries the card itself.
@@ -88,14 +83,14 @@ the one with the opposite letter on every axis.
 
 ## Stack
 
-| Layer   | Choice                                         | Why                                                                |
-| ------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| App     | Next.js 16 (App Router), React 19, TypeScript  | A mobile web app that can be installed to the home screen          |
-| Styling | Tailwind CSS 4, design tokens in `globals.css` | Pixel art laid out in the design's own coordinates                 |
-| State   | zustand, persisted to `localStorage`           | Progress survives a reload, with or without a server               |
-| Server  | Supabase (Postgres, row level security, RPC)   | Accounts, results, cards, collections and the conference's stats   |
-| Tests   | Vitest, Testing Library, Playwright scripts    | Scoring and story integrity as unit tests; browser checks per page |
-| Hosting | Vercel and Supabase                            | Nothing to operate during the conference week                      |
+| Layer   | Choice                                         | Why                                                                  |
+| ------- | ---------------------------------------------- | -------------------------------------------------------------------- |
+| App     | Next.js 16 (App Router), React 19, TypeScript  | A mobile web app that can be installed to the home screen            |
+| Styling | Tailwind CSS 4, design tokens in `globals.css` | Pixel art laid out in the design's own coordinates                   |
+| State   | zustand, persisted to `localStorage`           | Progress survives a reload, with or without a server                 |
+| Server  | Supabase (Postgres, row level security, RPC)   | Accounts, results, cards, collections and the conference's stats     |
+| Tests   | Vitest, Testing Library                        | The scoring, the story's integrity and the card format as unit tests |
+| Hosting | Vercel and Supabase                            | Nothing to operate during the conference week                        |
 
 ## Getting started
 
@@ -122,9 +117,6 @@ pnpm lint          # eslint
 pnpm format        # prettier
 pnpm build         # production build
 ```
-
-The browser checks under `scripts/e2e/` run against a production build; see
-[`scripts/e2e/README.md`](scripts/e2e/README.md).
 
 ## Server setup (Supabase)
 
@@ -180,7 +172,6 @@ supabase/migrations/   the database schema and functions
 public/                pixel art (scenes, sprites, avatars, ui), music (audio), icons, programme data (data)
 scripts/assets/        how the art, the icons and the audio in public/ were prepared
 scripts/data/          builds public/data/chi-submissions.json from the programme feed
-scripts/e2e/           Playwright checks
 docs/                  ARCHITECTURE.md, screenshots
 ```
 
@@ -227,6 +218,5 @@ repository so that the game can be built and run:
 ## Working on the code
 
 [`CLAUDE.md`](CLAUDE.md) lists the conventions of the codebase (the game as
-data, the stage, what is persisted and must not be renamed, which check to run
-after which change). It is written for AI coding agents, which were used in
+data, the stage, what is persisted and must not be renamed). It is written for AI coding agents, which were used in
 building the game, and it reads just as well for people.

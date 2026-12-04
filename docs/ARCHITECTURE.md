@@ -156,7 +156,4 @@ is stored for that.
 
 - `pnpm test`: unit tests for the scoring, the story's integrity, the card
   encoding, the programme search and the viewport logic.
-- `scripts/e2e/`: Playwright scripts that drive a production build, one per
-  feature, and `devices.cjs`, which opens every page on 16 device profiles
-  (see [`scripts/e2e/README.md`](../scripts/e2e/README.md)).
 - CI (`.github/workflows/ci.yml`) runs lint, type check, unit tests and a build.
