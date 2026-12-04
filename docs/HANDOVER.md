@@ -1799,3 +1799,14 @@ it in the game. Only this text changed.
 over a 1× render of the frame (the four answers' ink within 1px, one line);
 `result-explain.cjs` (194; the page shows the new answer with its pole),
 `play-offline.cjs`, `devices.cjs --pages=play-1-3` (195).
+
+**`screen-reader.cjs` is not steady** (found here, not fixed): 27 of 27 in 19
+runs of 23, and in the other four one of the two checks "the title is what is
+announced" (the result, the explanation) failed, because the title was said
+twice: `<PageAnnouncer>` and Next's own announcer both spoke. §22 counts on
+Next's announcer staying silent; it does not always. The build before this
+change passed 16 runs of 16, but it was served from another checkout, and
+nothing here touches titles or announcements, so it reads as a matter of
+timing (whether Next's announcer already sees the new title when the page
+changes), not of the wording. A player with a screen reader then hears a
+page's title twice. Proposed to the owner as a task of its own.
