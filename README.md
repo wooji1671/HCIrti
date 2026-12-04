@@ -205,15 +205,32 @@ the credit under the search's suggestions.
 The **source code** is under the [MIT License](LICENSE), © 2026 Eunchae Lee,
 Gahyeon Bae.
 
-That licence covers the code only. Two other kinds of files are in the
+That licence covers the code only. Three other kinds of files are in the
 repository so that the game can be built and run:
 
-- **Art, story and music.** The pixel art, characters, logo and icons, the
-  story's text and the music under `public/` (and `src/app/*.png`,
-  `src/app/favicon.ico`) are not covered by the MIT licence and remain the
-  work of their authors. Please ask before using them outside this game.
+- **Art and story.** The pixel art, characters, logo and icons and the story's
+  text under `public/` (and `src/app/*.png`, `src/app/favicon.ico`) are not
+  covered by the MIT licence and remain the work of their authors. Please ask
+  before using them outside this game.
+- **Music.** The three tracks in `public/audio/` are by other musicians and
+  are under the Creative Commons licences listed in "Credits" below.
 - **Programme data.** `public/data/chi-submissions.json` is under CC BY-NC-SA
   4.0, as described under "Programme data" above.
+
+## Credits
+
+Music, found on [OpenGameArt.org](https://opengameart.org):
+
+| In the game                          | Track                              | By                                                        | Licence                                                       |
+| ------------------------------------ | ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| Start screen (`start.mp3`)           | "Pixel adventures"                 | [Marcelo Fernandez](http://www.marcelofernandezmusic.com) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/)      |
+| The story (`play.mp3`)               | "The Adventure Begins 8-bit Remix" | [Bart Kelsey](https://www.patreon.com/cw/opengameart)     | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)     |
+| Result and card pages (`result.mp3`) | "Bossa Nova"                       | [Jordan Pool](https://www.paypal.com/paypalme/jothmusic)  | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+The tracks were changed for the game: each was made quieter, to one common
+loudness, and encoded again as MP3 (`scripts/assets/build-audio.sh`).
+
+Programme data © ACM CHI 2027, licensed under CC BY-NC-SA 4.0.
 
 ## Working on the code
 
