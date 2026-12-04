@@ -89,6 +89,8 @@ src/
 supabase/migrations/   SQL schema (init + accounts)
 public/scenes, sprites, ui   art from Figma (scripts/assets/build-scenes.py)
 public/explain/        the four pictures of the result explanation, from Figma (scripts/assets/build-explain.py)
+public/icons/          the app's logo (app-logo.png) and the home-screen icons made from it; the tab and iOS icons
+                       are src/app/favicon.ico, icon.png and apple-icon.png (scripts/assets/build-icons.py)
 public/data/chi-submissions.json   titles, kinds, authors and DOIs of one CHI programme: searched for "my CHI’27 submission"
                        on /card, and where a card's title gets its link to the ACM Digital Library
                        (scripts/data/build-submissions.mjs; see "Programme data" below)

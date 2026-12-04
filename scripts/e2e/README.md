@@ -30,6 +30,7 @@ node scripts/e2e/screen-reader.cjs     # what a screen reader is given: the stor
 node scripts/e2e/start-taglines.cjs [dir]  # start screen: the three lines under the logo, 4.5 s each, with the server's numbers; plays the server itself, needs a build with any Supabase URL (see below)
 node scripts/e2e/result-buttons.cjs     # result: share my card / my card collection / explanation; "Create Shareable Card" asking for attention (wiggle, glint, sparkles; none once the card exists or with reduced motion); the hint line under my card; offline
 node scripts/e2e/music.cjs             # background music: silent before the first tap, one track per part, pauses when hidden; offline
+node scripts/e2e/app-icons.cjs         # the app's icon: every page links the tab and iOS icons and the manifest, each icon is the owner's logo in the size it says, the maskable one inside the safe circle; offline
 node scripts/e2e/demo-shortcut.cjs     # 5 quick taps on the inactive START → /result (TSVX) with 8 cards in the collection; offline
 node scripts/e2e/devices.cjs [dir] [--pages=a,b] [--quick] [--only=<device>] [--shots] [--jobs=N]  # every page on 16 phones / foldables / tablets / desktop; offline (see below)
 ```

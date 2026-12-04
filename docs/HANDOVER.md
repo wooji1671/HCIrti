@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-04 (new wording on 1-3, 2-4, 7-2 and 9-1, §23) on branch `claude/nifty-dijkstra-mfz3xj`; before that 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-04 (the app's icon is the owner's logo, §24) on branch `claude/tender-ritchie-kkae9f`; before that the same day (new wording on 1-3, 2-4, 7-2 and 9-1, §23) on branch `claude/nifty-dijkstra-mfz3xj`; before that 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -21,6 +21,8 @@ then). `main` is what the production address shows, so from now on a change
 reaches the players only when it is on `main`: work on the branch, and bring
 `main` up to it when the owner says so. (Done again on 2026-12-04 for §23,
 from `claude/nifty-dijkstra-mfz3xj`: "push to main".)
+`claude/tender-ritchie-kkae9f` is `main` (at `f3b1d54`) plus the app's icon
+(§24); it is **not on `main` yet**, the owner has not asked for it.
 
 ## 1. Where things stand
 
@@ -1720,3 +1722,49 @@ changed: pills, colours, positions, bubbles and art are as they were.
 `screen-reader.cjs` (27), `result-explain.cjs` (194; the page shows the new
 answers with the right pole), `play-offline.cjs`, `devices.cjs
 --pages=play-1-3` (195).
+
+## 24. The app's icon is the owner's logo (2026-12-04)
+
+The owner handed over a square logo (684×684, exported from Figma: an orange,
+a pink, a green and a purple shape on black) and asked for it to be the web
+app's logo. Until then the browser tab showed Next's default "N"
+(`src/app/favicon.ico` from the project template) and the manifest pointed at
+`/icons/icon-192.png` and `/icons/icon-512.png`, which did not exist
+(`public/icons/` held a `.gitkeep`): a phone had no icon to put on the home
+screen.
+
+- **`public/icons/app-logo.png`** is the logo as it was handed over, byte for
+  byte. Everything else is made from it by
+  `python3 -I scripts/assets/build-icons.py` (scaled down, nothing redrawn):
+  `src/app/favicon.ico` (16, 32, 48), `src/app/icon.png` (96),
+  `src/app/apple-icon.png` (180; iOS rounds the corners itself),
+  `public/icons/icon-192.png`, `icon-512.png` and `icon-maskable-512.png`.
+  When the logo changes: replace `app-logo.png`, run the script, commit all of
+  them.
+- The three files in `src/app/` are Next's file convention
+  (`node_modules/next/dist/docs/…/01-metadata/app-icons.md`): Next writes the
+  `<link rel="icon">` and `<link rel="apple-touch-icon">` of every page from
+  them, so there is nothing about icons in `layout.tsx`. The manifest
+  (`src/app/manifest.ts`) lists the three in `public/icons/`.
+- **The maskable icon** is the one Android cuts to its launcher's shape (a
+  circle, a rounded square). The logo's shapes reach almost to its edge (0.576
+  of its width from the centre, at the corners), so in that file the logo is
+  68 % of its size on the same black: everything drawn is inside the circle no
+  mask cuts (40 % of the icon). The other icons are the logo edge to edge.
+- **`favicon.ico` must be written with an alpha channel** (the script does):
+  `next build` stops on an `.ico` whose pictures are RGB ("The PNG is not in
+  RGBA format!").
+- **Not changed**: the wordmark on the start and loading screens
+  (`public/ui/logo.png`, from the Figma frames) is another picture and stays;
+  no screen shows the new logo. The manifest's `background_color` and
+  `theme_color` are as they were. There is still no `og:image` (the picture a
+  messenger shows for a shared link); the owner has not asked for one.
+- A phone that already has the game on its home screen keeps the icon it took
+  then; browsers also keep a tab's icon for a while.
+
+**Checked**: typecheck, lint, unit tests, `pnpm build`; the new
+`scripts/e2e/app-icons.cjs` (27: every page links the three icons and the
+manifest, each icon has the size it says and is the logo, the maskable one is
+inside the safe circle). The icons were looked at side by side at 16, 32 and
+48px on a light and a dark tab, under an iOS corner mask and under a circle.
+No layout changed, so `devices.cjs` was not run.
