@@ -32,7 +32,7 @@ install.
    me" answers and the title of your CHI 2027 submission (looked up in the
    conference programme as you type). The card has a QR code on the front and
    your answers on the back.
-5. **Trading cards.** Scan somebody's card with the in-app scanner or the
+5. **Profile cards.** Scan somebody's card with the in-app scanner or the
    phone's camera and it is kept in your collection, which you can search by
    name and affiliation and filter by type. A submission on a card is a link to
    the paper in the ACM Digital Library.
