@@ -150,7 +150,11 @@ is stored for that.
   NEXT>>, or by moving the focus to the paragraph when the focus was lost.
 - Every page has its own title, announced when the page opens.
 - The music switch is the first control on every page.
-- Animations are reduced under `prefers-reduced-motion`.
+- Under `prefers-reduced-motion` the bubbles and choices appear without
+  animation, the card swaps sides without turning, and the attention animation
+  on the result's button is off. The transitions between scenes (the sliding
+  background, the fade between chapters) and the walking sprite are not
+  covered yet.
 
 ## Checks
 

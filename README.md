@@ -81,8 +81,12 @@ the one with the opposite letter on every axis.
 - **Screen readers.** Each story screen is told in one paragraph (the place,
   the picture, who says what), pages announce their titles, and the card
   explains how it turns and how cards change hands.
-- **Reduced motion** is respected, and the background music has a switch that
-  is the first control on every page.
+- **Reduced motion, in part.** When the system asks for less motion, the
+  bubbles and choices appear without animation, the card changes sides without
+  turning and the result's button stops moving. The transitions between scenes
+  (the background sliding, the fade between chapters) still play.
+- **Music** has a switch that is the first control on every page, and never
+  starts before the first tap.
 
 ## Stack
 
