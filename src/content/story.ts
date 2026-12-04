@@ -166,7 +166,7 @@ export const SCENARIO: readonly Screen[] = [
       { id: "tv", poles: ["T", "V"], text: "Build a senior-friendly version and compare" },
       { id: "ti", poles: ["T", "I"], text: "Tinker with playful prototypes and reflect." },
       { id: "pv", poles: ["P", "V"], text: "Match tablet logs to life at the center." },
-      { id: "pi", poles: ["P", "I"], text: "Read seniors' drawings of life with tablets." },
+      { id: "pi", poles: ["P", "I"], text: "Read seniors' sketches of their dream tablet." },
     ] },
 
   // 2 · The juniors (2-1: walking on, no text and no NEXT>> in the frame)

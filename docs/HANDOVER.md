@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-04 (the app's icon is the owner's logo, §24) on branch `claude/tender-ritchie-kkae9f`; before that the same day (new wording on 1-3, 2-4, 7-2 and 9-1, §23) on branch `claude/nifty-dijkstra-mfz3xj`; before that 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-04 (1-3's fourth answer, §25; the app's icon is the owner's logo, §24) on branch `claude/tender-ritchie-kkae9f`; before that the same day (new wording on 1-3, 2-4, 7-2 and 9-1, §23) on branch `claude/nifty-dijkstra-mfz3xj`; before that 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -22,7 +22,8 @@ reaches the players only when it is on `main`: work on the branch, and bring
 `main` up to it when the owner says so. (Done again on 2026-12-04 for §23,
 from `claude/nifty-dijkstra-mfz3xj`: "push to main".)
 `claude/tender-ritchie-kkae9f` is `main` (at `f3b1d54`) plus the app's icon
-(§24); `main` was brought up to it the same day ("main에 올려").
+(§24) and 1-3's fourth answer (§25); `main` was brought up to it both times,
+the same day ("main에 올려", "main에 푸시해").
 
 ## 1. Where things stand
 
@@ -1772,3 +1773,29 @@ maskable one is inside the safe circle). The icons were looked at side by side
 at 16, 32 and 48px on a light and a dark tab, under an iOS corner mask, under
 a circle and on the manifest's `background_color`.
 No layout changed, so `devices.cjs` was not run.
+
+## 25. 1-3's fourth answer: "sketches of their dream tablet" (2026-12-04)
+
+The owner reworded the last answer of frame 1-3 (the green pill) and asked for
+it in the game. Only this text changed.
+
+| Screen | Was | Is (verbatim) |
+| --- | --- | --- |
+| 1-3 `pi` | Read seniors' drawings of life with tablets. | Read seniors' sketches of their dream tablet. |
+
+- The frame already had it (`146:34093`, the text `146:38316`); the other
+  three answers and the bubble are as they were. The id `pi` and its poles
+  (People, Interpret) did not change, so scoring, saved answers and the result
+  explanation are untouched.
+- **Figma "채점 로직"** (`84:159`): row 1's short label "seniors' drawings PI"
+  is "seniors' sketches PI" now (one word; the text's style and size kept).
+- `result-explain.cjs` quoted the old answer and quotes the new one.
+- Background: the owner is looking at how the first players' answers spread
+  over the choices (of 12, two had picked `pi`), so more answers may be
+  reworded; that is a guess from the day's requests, not something the owner
+  said.
+
+**Checked**: typecheck, lint, unit tests, `pnpm build`; 1-3 at 402×874 laid
+over a 1× render of the frame (the four answers' ink within 1px, one line);
+`result-explain.cjs` (194; the page shows the new answer with its pole),
+`play-offline.cjs`, `devices.cjs --pages=play-1-3` (195).

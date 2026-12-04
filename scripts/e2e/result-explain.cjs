@@ -143,7 +143,7 @@ function checkAxis(v, at, how) {
   check("the winner of the first axis is People", /People/.test(v.won) && /4/.test(v.won), oneLine(v.won));
   const q1 = v.questions[0];
   check("Q1 counts twice (×2), the others once", /×2/.test(q1.text) && v.questions.slice(1).every((q) => !/×/.test(q.text)));
-  check("Q1's pick is the seniors' drawings", /^Read seniors' drawings of life with tablets\.\s*PEOPLE$/.test(q1.pick), JSON.stringify(q1.pick));
+  check("Q1's pick is the seniors' sketches", /^Read seniors' sketches of their dream tablet\.\s*PEOPLE$/.test(q1.pick), JSON.stringify(q1.pick));
   check('no "my pick" label anywhere', !/my pick/i.test(v.body));
   check("no summary of the four axes, no second tag: the page says nothing of the other axes", !/How each of your answers counted|Questions marked/.test(v.body) && !/VALIDATE|INTERPRET|SOLUTION|EXTERNAL/.test(v.questions.map((q) => q.text).join(" ")));
 
