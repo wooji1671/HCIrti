@@ -17,7 +17,7 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 | 1-1 | `147:77579` | `1-1` | NEXT | bg1 (−487) | pair (355×282 at 20,278); caption |
 | 1-2 / 1-3 | `147:69625` / `146:34093` | `1-2`, `1-3` | NEXT, choice | bg1 (−487) | the same pair (since 2026-11-30); labmate bubble; 4 choices at y 583 / 642 / 701 / 760 (26px lower than the other four-choice frames) |
 | 2-1 | `147:79102` | `2-1` | auto | bg1 (−487) | walk GIF; no text, no NEXT in the frame |
-| 2-2 / 2-3 / 2-4 | `147:79107` / `146:38319` / `147:73852` | `2-2`, `2-3`, `2-4` | NEXT, NEXT, choice | bg1 (−594) | juniors; caption; two bubbles; 20px question + 2 choices |
+| 2-2 / 2-3 / 2-4 | `147:79107` / `146:38319` / `147:73852` | `2-2`, `2-3`, `2-4` | NEXT, NEXT, choice | bg1 (−594) | juniors; caption; two bubbles; 20px question + 2 choices (since the rewording of 2026-12-04 the Validate answer is the upper one; the ids `v` / `i` keep their poles, HANDOVER §23) |
 | 3-1 (transition) / 3-2 / 3-3 | `147:82843` / `146:48553` / `147:84610` | `3-2`, `3-3` | NEXT, choice | bg2 (−486) | desk-happy; thought bubble; 3-1 = the dip into the lab |
 | 4-1 / 4-2 / 4-3 | `146:50319` / `147:86385` / `147:89919` | `4-1`, `4-2`, `4-3` | NEXT, choice, NEXT | bg2 | desk-thinking; 4-3 desk-happy "This could be an exciting new direction…" (its counter reads a leftover "3/11"; the code shows 4/11) |
 | 5-1 (transition) / 5-2 / 5-3 | `147:91686` / `146:52083` / `147:88152` | `5-2`, `5-3` | NEXT, choice | bg2 | desk-frustrated (310 wide) |
@@ -33,6 +33,7 @@ Columns of the section are chapters, rows are steps. Screen ids are the frame na
 **Decisions where the frames are ambiguous** (told to the owner 2026-11-28; change if they answer):
 - Frames with no NEXT>> (2-1, the first 8-1) advance by themselves (`auto`). 7-1 and the second 9-1 were among them until the owner gave them a NEXT>> (2026-12-03).
 - The bubble on 9-1 and 10-1 is worded differently on its choice frame ("Wow, great work!…", "…still a bit skeptical about some parts of this paper."). One wording is used for both screens: the first frame's.
+- Answers are worded as the frames have them, punctuation included: no full stop on 1-3's first answer, curly quotation marks on 9-1's third only (2026-12-04, HANDOVER §23).
 - The counter follows the chapter's question; the frames' leftover "3/11" on 4-3, 5-1, 7-3 is not reproduced.
 - The dip (Rectangle 50, `#43344d` at 73 % in the transition frames) goes fully opaque at its peak, so the scene swaps unseen.
 

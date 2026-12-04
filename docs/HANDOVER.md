@@ -1,6 +1,6 @@
 # Handover — HCIrti (for the next agent)
 
-Updated 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
+Updated 2026-12-04 (new wording on 1-3, 2-4, 7-2 and 9-1, §23) on branch `claude/nifty-dijkstra-mfz3xj`; before that 2026-12-03 (new question lists, 6 + 5, and two answers only, no "add one more question", §15; a long-press saves both sides of my card; my card follows the account to other devices, which needs migration `20261203000000_my_card.sql` applied, §14; less text on the card settings and the card's back, answers typed in English, a device check that takes two minutes instead of twelve, §13; card questions: a research question + an icebreaker, no lie, §10; the result's card button asks for attention, §11; screenshots of every result-scenario screen uploaded to Figma, §12; the card's back, §9; card settings, §8) on branch `claude/wonderful-dirac-rzeo96`; before that 2026-12-01 (screens of any size, §7) on branch `claude/loving-ride-eng15n`; before that 2026-11-30 (final play screens; the owner edits Figma between sessions — diff `get_metadata` of section `146:34076` against the last read) on branch `claude/friendly-knuth-inptgb`
 (first written 2026-11-27 on `claude/focused-brown-nnkqft`).
 Read `CLAUDE.md`, `docs/FIGMA_MAP.md` and this file before touching anything.
 
@@ -19,7 +19,8 @@ new card settings (§8): the newest code is there.
 (the owner's call: "merge to main"; it had been the initial commit until
 then). `main` is what the production address shows, so from now on a change
 reaches the players only when it is on `main`: work on the branch, and bring
-`main` up to it when the owner says so.
+`main` up to it when the owner says so. (Done again on 2026-12-04 for §23,
+from `claude/nifty-dijkstra-mfz3xj`: "push to main".)
 
 ## 1. Where things stand
 
@@ -355,6 +356,15 @@ API does not expose: for those the Figma renders are used, not the raw files.
 
 
 ## 6. Open questions for the owner
+
+From §23 (2026-12-04), told to the owner, no answer yet:
+
+- **Copy as written in the frames**: 1-3's first answer has no full stop
+  ("Build a senior-friendly version and compare", the other three have one);
+  9-1's third answer is in curly quotation marks (“This could really help so
+  many people!”), the other three in straight ones. Kept verbatim.
+- **2-4: which answer is which pole** is read from the wording ("Test if…" =
+  Validate, "Interview…" = Interpret); the frame does not say.
 
 From §12 (2026-12-03), told to the owner, no answer yet:
 
@@ -1661,3 +1671,52 @@ answer, does a finger on the picture find the story, is a page's title said
 when it opens, does the title's announcement stay out of the story's way.
 Not done: headings on the pages (there is no `h1`), and nothing for low
 vision (the pale text's contrast, `maximum-scale=1`).
+
+## 23. New wording on 1-3, 2-4, 7-2 and 9-1 (2026-12-04)
+
+The owner reworded four question frames in 시나리오_게임플레이 and asked for
+the game to follow. Every text layer of the section was read and compared
+with `SCENARIO`: these four frames are the only ones that differ. Only text
+changed: pills, colours, positions, bubbles and art are as they were.
+
+| Screen | Was | Is (verbatim) |
+| --- | --- | --- |
+| 1-3 `tv` | Build a voice interface and track usage. | Build a senior-friendly version and compare |
+| 1-3 `ti` | Turn tablets into something else and observe. | Tinker with playful prototypes and reflect. |
+| 1-3 `pv` | Survey 100 seniors about non-use. | Match tablet logs to life at the center. |
+| 1-3 `pi` | Spend a month chatting with seniors. | Read seniors' drawings of life with tablets. |
+| 2-4 question | Whose family communication device study would you co-author? | Whose dating app study would you co-author? |
+| 2-4 `v` (now on top) | Track device usage across 1000 families for 3 weeks. | Test if couples who reply faster are more likely to meet. |
+| 2-4 `i` (now below) | Study one family closely and observe their stories over 3 years. | Interview couples about when they first clicked. |
+| 7-2 `nv` | My usual spot, my usual dish | A restaurant that fits my criteria. |
+| 7-2 `xv` | A new place with 10,000 reviews | The spot with 4.8 stars and 1,000 reviews. |
+| 7-2 `ni` | My usual spot, whatever feels right today | A place that fits my mood tonight. |
+| 7-2 `xi` | A no-name alley spot, on gut feeling | That little place where locals line up. |
+| 9-1 `ts` | "I wanna use what you built in my own project!" | "You really brought out the tech’s potential!" |
+| 9-1 `ps` | "This would really help my grandma!" | “This could really help so many people!” |
+
+- **Ids and poles did not change**, so scoring, saved answers and the result
+  explanation are untouched. Which new answer belongs to which id is read
+  from the wording: on 1-3, 7-2 and 9-1 the four answers keep their places.
+- **On 2-4 the two answers changed places**: the frame now has the study that
+  tests on top and the one that interviews under it (before: Interpret on
+  top). `v` is still Validate and `i` Interpret; only their order in
+  `choices` (= on screen) is the other way round. The pill colours go by
+  place (orange on top, blue below), as in the frame.
+- 9-1's bubble still reads "Wow, great work!…" on the choice frame and "What
+  a great work!…" on the frame before; the game keeps the first frame's on
+  both, as before (§6).
+- **Figma "채점 로직"** (`84:159`, the table of questions): the short labels of
+  the answers of rows 1, 2, 7 and 8 were brought up to the new wording (same
+  poles). The rest of that section was left: it still names the screens by
+  the numbers of the earlier scenario (2-2, 3-3, 4-2 … 13-2), as `CLAUDE.md`,
+  the README and `scoring.ts` do for the three questions that count double
+  (in today's frame names they are 1-3, 3-3 and 5-3).
+- Two test scripts quoted the old answers of 1-3 (`screen-reader.cjs`,
+  `result-explain.cjs`) and quote the new ones now.
+
+**Checked**: typecheck, lint, unit tests; `screens.cjs` at 402×874 laid over
+1× renders of the four frames (the answers' ink within 1px);
+`screen-reader.cjs` (27), `result-explain.cjs` (194; the page shows the new
+answers with the right pole), `play-offline.cjs`, `devices.cjs
+--pages=play-1-3` (195).

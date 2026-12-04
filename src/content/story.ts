@@ -163,10 +163,10 @@ export const SCENARIO: readonly Screen[] = [
     // Below the pair, which stands lower here than the characters of the other four-choice frames.
     bubbles: [tablets], ...FOUR, pillYs: [583, 642, 701, 760],
     choices: [
-      { id: "tv", poles: ["T", "V"], text: "Build a voice interface and track usage." },
-      { id: "ti", poles: ["T", "I"], text: "Turn tablets into something else and observe." },
-      { id: "pv", poles: ["P", "V"], text: "Survey 100 seniors about non-use." },
-      { id: "pi", poles: ["P", "I"], text: "Spend a month chatting with seniors." },
+      { id: "tv", poles: ["T", "V"], text: "Build a senior-friendly version and compare" },
+      { id: "ti", poles: ["T", "I"], text: "Tinker with playful prototypes and reflect." },
+      { id: "pv", poles: ["P", "V"], text: "Match tablet logs to life at the center." },
+      { id: "pi", poles: ["P", "I"], text: "Read seniors' drawings of life with tablets." },
     ] },
 
   // 2 · The juniors (2-1: walking on, no text and no NEXT>> in the frame)
@@ -177,11 +177,13 @@ export const SCENARIO: readonly Screen[] = [
     caption: "OH? You spot two junior lab members heading your way." },
   { id: "2-3", figma: "2-3", background: CORRIDOR_2, sprites: ["juniors"], advance: "next", bubbles: juniors },
   { id: "2-4", figma: "2-4", background: CORRIDOR_2, sprites: ["juniors"], advance: "choice", questionId: "q-coauthor", exit: "fade",
-    bubbles: juniors, caption: "Whose family communication device study \nwould you co-author?", captionStyle: "question",
+    bubbles: juniors, caption: "Whose dating app study \nwould you co-author?", captionStyle: "question",
     ...two("orange", "blue"),
+    // Since the frame's rewording (2026-12-04) the study that tests is on top and the one that interviews under it:
+    // the other way round from before. The ids keep their poles ("v" validates, "i" interprets), only the order changed.
     choices: [
-      { id: "i", poles: ["I"], text: "Study one family closely \nand observe their stories over 3 years." },
-      { id: "v", poles: ["V"], text: "Track device usage \nacross 1000 families for 3 weeks." },
+      { id: "v", poles: ["V"], text: "Test if couples who reply faster \nare more likely to meet." },
+      { id: "i", poles: ["I"], text: "Interview couples about \nwhen they first clicked." },
     ] },
 
   // 3 · Paper reading day (3-1 transition: the dip into the lab)
@@ -240,10 +242,10 @@ export const SCENARIO: readonly Screen[] = [
   { id: "7-2", figma: "7-2", background: LAB, sprites: ["desk-thinking"], advance: "choice", questionId: "q-dinner", exit: "fade",
     bubbles: [dinner], ...FOUR,
     choices: [
-      { id: "nv", poles: ["N", "V"], text: "My usual spot, my usual dish" },
-      { id: "xv", poles: ["X", "V"], text: "A new place with 10,000 reviews" },
-      { id: "ni", poles: ["N", "I"], text: "My usual spot, whatever feels right today" },
-      { id: "xi", poles: ["X", "I"], text: "A no-name alley spot, on gut feeling" },
+      { id: "nv", poles: ["N", "V"], text: "A restaurant that fits my criteria." },
+      { id: "xv", poles: ["X", "V"], text: "The spot with 4.8 stars and 1,000 reviews." },
+      { id: "ni", poles: ["N", "I"], text: "A place that fits my mood tonight." },
+      { id: "xi", poles: ["X", "I"], text: "That little place where locals line up." },
     ] },
 
   // 8 · Off to CHI: the plane flies in (8-1, first frame), pauses for the line (8-1, second), flies on into the dip (8-2 transition)
@@ -266,9 +268,10 @@ export const SCENARIO: readonly Screen[] = [
   { id: "9-1c", figma: "9-1 (147:98227)", background: POSTERS, sprites: ["posters"], advance: "choice", questionId: "q-poster",
     bubbles: [poster], ...FOUR,
     choices: [
-      { id: "ts", poles: ["T", "S"], text: "\"I wanna use what you built in my own project!\"" },
+      { id: "ts", poles: ["T", "S"], text: "\"You really brought out the tech’s potential!\"" },
       { id: "tq", poles: ["T", "Q"], text: "\"Your demo changed how I see this tech.\"" },
-      { id: "ps", poles: ["P", "S"], text: "\"This would really help my grandma!\"" },
+      // The frame's own quotation marks: curly on this answer, straight on the other three.
+      { id: "ps", poles: ["P", "S"], text: "“This could really help so many people!”" },
       { id: "pq", poles: ["P", "Q"], text: "\"It made me wonder what people really need.\"" },
     ] },
 

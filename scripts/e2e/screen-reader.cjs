@@ -64,9 +64,9 @@ const tree = (page) => page.locator('body').ariaSnapshot();
   await page.keyboard.press('Enter'); await page.waitForTimeout(900);
   t = await told(page);
   check('a question: NEXT>> is gone, the focus goes to the story, which ends with the number of answers', t.focus === 'told' && t.live === '' && /What should we do\? Choose one of 4 answers\.$/.test(t.text), JSON.stringify(t));
-  check('…the paragraph ends above the first answer, which a finger still finds', t.box.join() === '0,0,402,583' && t.pill.startsWith('button:Build a voice'), JSON.stringify([t.box, t.pill]));
+  check('…the paragraph ends above the first answer, which a finger still finds', t.box.join() === '0,0,402,583' && t.pill.startsWith('button:Build a senior'), JSON.stringify([t.box, t.pill]));
   snap = await tree(page);
-  check('…after it come the four answers, as buttons', /Choose one of 4 answers\."?\n- button "Build a voice interface and track usage\."\n- button "Turn tablets[^\n]*\n- button "Survey 100[^\n]*\n- button "Spend a month/.test(snap), snap);
+  check('…after it come the four answers, as buttons', /Choose one of 4 answers\."?\n- button "Build a senior-friendly version and compare"\n- button "Tinker with[^\n]*\n- button "Match tablet logs[^\n]*\n- button "Read seniors/.test(snap), snap);
 
   // an answer, then the screen that passes by itself, then the next one
   await page.locator('button[aria-pressed]').first().focus(); await page.keyboard.press('Enter');
