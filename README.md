@@ -5,8 +5,6 @@ in the life of an HCI researcher, make ten choices, and receive one of sixteen
 **HCIrti** types (e.g. `TSVX · Tech Integrator`) plus their complementary type,
 to help them understand themselves and the people they meet at the conference.
 
-Design & storyline: [Figma — HCIrti 디자인](https://www.figma.com/design/TASJFCTDYKl0CK7vQjTTmH/HCIrti-%EB%94%94%EC%9E%90%EC%9D%B8).
-See [docs/FIGMA_MAP.md](docs/FIGMA_MAP.md) for which Figma node backs which screen.
 
 ## Stack
 
