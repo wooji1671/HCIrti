@@ -1,6 +1,6 @@
 """Build the app's icons (browser tab, home screen, web manifest) from the logo.
 
-Input: public/icons/app-logo.png, the square logo the owner made (684×684, four shapes on black).
+Input: public/icons/app-logo.png, the square logo the owner made (684×684, four shapes on white).
 It is in the repo as it was handed over; when the logo changes, replace that file and run this.
 
 Nothing is redrawn: every icon is the logo scaled down. The one exception is the "maskable" icon,

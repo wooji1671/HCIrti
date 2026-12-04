@@ -22,7 +22,7 @@ reaches the players only when it is on `main`: work on the branch, and bring
 `main` up to it when the owner says so. (Done again on 2026-12-04 for §23,
 from `claude/nifty-dijkstra-mfz3xj`: "push to main".)
 `claude/tender-ritchie-kkae9f` is `main` (at `f3b1d54`) plus the app's icon
-(§24); it is **not on `main` yet**, the owner has not asked for it.
+(§24); `main` was brought up to it the same day ("main에 올려").
 
 ## 1. Where things stand
 
@@ -1726,8 +1726,10 @@ answers with the right pole), `play-offline.cjs`, `devices.cjs
 ## 24. The app's icon is the owner's logo (2026-12-04)
 
 The owner handed over a square logo (684×684, exported from Figma: an orange,
-a pink, a green and a purple shape on black) and asked for it to be the web
-app's logo. Until then the browser tab showed Next's default "N"
+a pink, a green and a purple shape on white) and asked for it to be the web
+app's logo. (The first one sent had the same shapes on black; it was replaced
+within the hour, before anything reached `main`: the white one is the logo.)
+Until then the browser tab showed Next's default "N"
 (`src/app/favicon.ico` from the project template) and the manifest pointed at
 `/icons/icon-192.png` and `/icons/icon-512.png`, which did not exist
 (`public/icons/` held a `.gitkeep`): a phone had no icon to put on the home
@@ -1747,10 +1749,11 @@ screen.
   them, so there is nothing about icons in `layout.tsx`. The manifest
   (`src/app/manifest.ts`) lists the three in `public/icons/`.
 - **The maskable icon** is the one Android cuts to its launcher's shape (a
-  circle, a rounded square). The logo's shapes reach almost to its edge (0.576
+  circle, a rounded square). The logo's shapes reach almost to its edge (0.575
   of its width from the centre, at the corners), so in that file the logo is
-  68 % of its size on the same black: everything drawn is inside the circle no
-  mask cuts (40 % of the icon). The other icons are the logo edge to edge.
+  68 % of its size on the same white (the script takes the colour from the
+  logo's corner): everything drawn is inside the circle no mask cuts (40 % of
+  the icon). The other icons are the logo edge to edge.
 - **`favicon.ico` must be written with an alpha channel** (the script does):
   `next build` stops on an `.ico` whose pictures are RGB ("The PNG is not in
   RGBA format!").
@@ -1764,7 +1767,8 @@ screen.
 
 **Checked**: typecheck, lint, unit tests, `pnpm build`; the new
 `scripts/e2e/app-icons.cjs` (27: every page links the three icons and the
-manifest, each icon has the size it says and is the logo, the maskable one is
-inside the safe circle). The icons were looked at side by side at 16, 32 and
-48px on a light and a dark tab, under an iOS corner mask and under a circle.
+manifest, each icon has the size it says and is the logo on white, the
+maskable one is inside the safe circle). The icons were looked at side by side
+at 16, 32 and 48px on a light and a dark tab, under an iOS corner mask, under
+a circle and on the manifest's `background_color`.
 No layout changed, so `devices.cjs` was not run.
